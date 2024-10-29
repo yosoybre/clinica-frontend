@@ -10,9 +10,7 @@
     <mat-error *ngIf="loginForm.get('code')?.hasError('required')">
       El código es requerido.
     </mat-error>
-    <mat-error *ngIf="loginForm.get('code')?.hasError('pattern')">
-      El código debe contener exactamente 6 dígitos.
-    </mat-error>
+   
   </mat-form-field>
   <br />
   <button

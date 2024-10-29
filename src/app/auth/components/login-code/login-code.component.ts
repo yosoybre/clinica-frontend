@@ -10,9 +10,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { ApiService } from '../../../../services/api/api.service';
 import { lastValueFrom } from 'rxjs';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-login-code',
@@ -32,13 +32,13 @@ export class LoginCodeComponent {
   loginForm: FormGroup;
   loading = false;
 
-  private apiService = inject(ApiService);
+  private authService = inject(AuthService);
   private _snackBar = inject(MatSnackBar);
 
   constructor(private formBuilder: FormBuilder) {
     // Inicializar el formulario
     this.loginForm = this.formBuilder.group({
-      code: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]], // Valida que el código tenga 6 dígitos
+      code: ['', [Validators.required]], // Valida que el código tenga 6 dígitos
     });
   }
 
@@ -54,19 +54,22 @@ export class LoginCodeComponent {
       };
 
       try {
-        await lastValueFrom(this.apiService.post('auth/login', data));
+        const res = await lastValueFrom(this.authService.login(data));
       } catch (e) {
-        this.openSnackBar('No fue posible iniciar sesión', 'OK');
+        // @ts-ignore
+        const message = e?.error?.message || 'No fue posible iniciar sesión';
+        this.openSnackBar(message, 'OK');
       }
 
       this.loading = false;
-    } else {
-      console.log('Formulario no válido');
     }
   }
 
-
-  openSnackBar(message: string, action: string) {
-    this._snackBar.open(message, action);
+  private openSnackBar(message: string, action: string) {
+    this._snackBar.open(message, action, {
+      horizontalPosition: 'right',
+      verticalPosition: 'top',
+      duration: 5000,
+    });
   }
 }
