@@ -1,0 +1,31 @@
+<form class="p-3 py-5" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+  <mat-form-field appearance="fill" class="w-100">
+    <mat-label>Código</mat-label>
+    <input
+      matInput
+      formControlName="code"
+      placeholder="Ingresa tu código"
+      type="tel"
+    />
+    <mat-error *ngIf="loginForm.get('code')?.hasError('required')">
+      El código es requerido.
+    </mat-error>
+    <mat-error *ngIf="loginForm.get('code')?.hasError('pattern')">
+      El código debe contener exactamente 6 dígitos.
+    </mat-error>
+  </mat-form-field>
+  <br />
+  <button
+    class="w-100 mt-4"
+    mat-flat-button
+    color="primary"
+    type="submit"
+    [disabled]="!loginForm.valid || loading"
+  >
+    @if (loading) {
+    <mat-spinner class="mx-2 float-start" diameter="24"></mat-spinner> INGRESANDO...
+    } @else {
+    <span class="float-end">INGRESAR</span>
+    }
+  </button>
+</form>

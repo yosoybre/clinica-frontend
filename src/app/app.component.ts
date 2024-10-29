@@ -4,29 +4,17 @@ import { RouterOutlet } from '@angular/router';
 import { environment } from '../environments/environment.development';
 import { lastValueFrom } from 'rxjs';
 import { CommonModule } from '@angular/common';
+import {MatButtonModule} from '@angular/material/button';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, CommonModule],
+  imports: [RouterOutlet, CommonModule, MatButtonModule],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
-export class AppComponent implements OnInit{
+export class AppComponent {
   title = 'RailwayTestFrontend';
-  httpClient = inject(HttpClient)
-  private baseUrl = environment.baseUrl;
 
   public countries = [];
-
-
-  async ngOnInit(): Promise<void> {
-    this.countries = await lastValueFrom(this.fetchCountries());
-  }
-
-
-  fetchCountries() {
-    return this.httpClient
-      .get<any>(`${this.baseUrl}countries`)
-  }
 }
