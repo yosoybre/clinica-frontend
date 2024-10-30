@@ -18,8 +18,9 @@
       *ngIf="item.subItems"
       class="menu-item"
       (click)="item.expanded = !item.expanded"
-      routerLinkActive="active"
       [routerLink]="item.path"
+      [queryParams]="item.queryParams"
+
     >
       <mat-icon matListItemIcon class="menu-icon">{{ item.icon }}</mat-icon>
 

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, ViewEncapsulation } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
@@ -19,7 +19,7 @@ interface MenuItem {
   standalone: true,
   imports: [CommonModule, MatListModule, MatIconModule, RouterModule, MatButtonModule],
   templateUrl: './side-menu.component.html',
-  styleUrl: './side-menu.component.scss'
+  styleUrl: './side-menu.component.scss',
 })
 export class SideMenuComponent {
   menuItems: MenuItem[] = [
@@ -32,6 +32,7 @@ export class SideMenuComponent {
       title: 'Personas',
       icon: 'supervisor_account',
       path: 'people',
+      queryParams: { type: 'all' },
       subItems: [
         { title: 'Ver Todos', icon: 'groups', path: '', queryParams: { type: 'all' } },
         { title: 'Usuarios', icon: 'manage_accounts', path: '/', queryParams: { type: 'user' } }

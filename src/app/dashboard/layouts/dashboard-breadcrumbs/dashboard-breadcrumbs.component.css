@@ -1,0 +1,17 @@
+nav {
+    font-size: 14px;
+  
+    a {
+      color: #007bff;
+      text-decoration: none;
+  
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  
+    span {
+      color: #6c757d;
+    }
+  }
+  

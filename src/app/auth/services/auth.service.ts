@@ -3,6 +3,7 @@ import { Observable, tap, switchMap, catchError, of } from 'rxjs';
 import { Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ApiService } from '../../core/services/api/api.service';
+import { Profile } from '../../shared/models/profile.model';
 
 @Injectable({
   providedIn: 'root',
@@ -17,7 +18,7 @@ export class AuthService {
 
 
   // Getter y setter para el token en sessionStorage
-  private  get token(): string | null {
+  public  get token(): string | null {
     return sessionStorage.getItem(this.tokenStorageKey);
   }
 
@@ -30,7 +31,7 @@ export class AuthService {
   }
 
   // Getter y setter para el perfil de usuario en sessionStorage
-  private  get userProfile(): any | null {
+  public  get userProfile(): Profile | null {
     const profile = sessionStorage.getItem(this.profileStorageKey);
     return profile ? JSON.parse(profile) : null;
   }
@@ -81,5 +82,10 @@ export class AuthService {
       verticalPosition: 'top',
     });
     return of(error);
+  }
+
+  public logout() {
+    this.token = null;
+    this.router.navigate(['/login']);
   }
 }
