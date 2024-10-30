@@ -1,0 +1,50 @@
+// Estilos del menú
+$white-color: #e2f1e7;
+
+.menu-item {
+  .menu-title, .menu-icon {
+    color: $white-color; // Color de texto e iconos en blanco
+  }
+  color: $white-color; // Color de texto e iconos en blanco
+  
+  cursor: pointer;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.1); // Fondo al pasar el mouse
+  }
+}
+
+.sub-menu-item {
+  .menu-title,  .menu-icon {
+    color: $white-color; // Color de texto e iconos en blanco
+  }
+  color: $white-color; // Color de texto e iconos en blanco
+
+  cursor: pointer;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.1); // Fondo al pasar el mouse
+  }
+}
+
+// Iconos del menú
+.menu-icon {
+  color: white; // Color de los iconos en blanco
+}
+
+// Botón de expansión
+.expand-button {
+
+  color: white; // Color del icono de expansión en blanco
+}
+
+.submenu-list {
+  margin-left: 20px !important;
+}
+
+.active {
+  color: #ffffff; // Ajusta según el esquema de color
+  font-weight: bold;
+  background-color: #387478; // Color de fondo para el enlace activo
+  border-radius: 4px;
+}

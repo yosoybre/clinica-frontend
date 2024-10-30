@@ -1,0 +1,58 @@
+<div class="w-100 text-center my-5">
+  <img src="images/logo.png" alt="Logo" />
+</div>
+
+<mat-nav-list>
+  <ng-container *ngFor="let item of menuItems">
+    <mat-list-item
+      *ngIf="!item.subItems"
+      [routerLink]="item.path"
+      class="menu-item"
+      routerLinkActive="active"
+    >
+      <mat-icon matListItemIcon class="menu-icon">{{ item.icon }}</mat-icon>
+      <div matListItemTitle class="menu-title">{{ item.title }}</div>
+    </mat-list-item>
+
+    <mat-list-item
+      *ngIf="item.subItems"
+      class="menu-item"
+      (click)="item.expanded = !item.expanded"
+      routerLinkActive="active"
+      [routerLink]="item.path"
+    >
+      <mat-icon matListItemIcon class="menu-icon">{{ item.icon }}</mat-icon>
+
+      <div matListItemTitle class="menu-title">
+        <div class="float-start mt-2">{{ item.title }}</div>
+
+        <button
+          mat-icon-button
+          (click)="item.expanded = !item.expanded"
+          [attr.aria-label]="item.expanded ? 'Cerrar submenú' : 'Abrir submenú'"
+          class="expand-button float-end"
+        >
+          <mat-icon>{{
+            item.expanded ? "expand_less" : "expand_more"
+          }}</mat-icon>
+        </button>
+      </div>
+    </mat-list-item>
+
+    <mat-nav-list class="submenu-list" *ngIf="item.subItems && item.expanded">
+      <ng-container *ngFor="let subItem of item.subItems">
+        <mat-list-item
+          [routerLink]="item.path + subItem.path"
+          class="sub-menu-item"
+          routerLinkActive="active"
+          [queryParams]="subItem.queryParams"
+        >
+          <mat-icon matListItemIcon class="menu-icon">{{
+            subItem.icon
+          }}</mat-icon>
+          <span matListItemTitle class="menu-title">{{ subItem.title }}</span>
+        </mat-list-item>
+      </ng-container>
+    </mat-nav-list>
+  </ng-container>
+</mat-nav-list>

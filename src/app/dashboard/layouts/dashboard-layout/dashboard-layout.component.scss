@@ -1,0 +1,31 @@
+mat-drawer-container {
+  height: 100vh;
+}
+
+mat-drawer {
+  width: 250px;
+  &.mat-drawer-over {
+    width: 70px;
+  }
+}
+
+mat-toolbar {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 16px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.dashboard-content {
+  background-color: #f9f7f7;
+}
+
+.example-spacer {
+  flex: 1 1 auto;
+}
+.side-content {
+  background-color: #243642;
+}

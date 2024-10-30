@@ -1,0 +1,40 @@
+<mat-drawer-container autosize>
+  <mat-drawer #drawer mode="side" [opened]="!isSmallScreen" class="side-content">
+    <!-- Contenido del menú, puede incluir íconos y texto -->
+    <app-side-menu></app-side-menu>
+  </mat-drawer>
+  <mat-drawer-content class="dashboard-content">
+    <mat-toolbar [class.mat-elevation-z2]="true">
+      @if (isSmallScreen) {
+      <button
+        mat-icon-button
+        (click)="drawer.toggle()"
+        aria-label="Toggle sidenav"
+      >
+        <mat-icon>menu</mat-icon>
+      </button>
+      }
+      <span>Bienvenido/a</span>
+      <span class="example-spacer"></span>
+      <button mat-button [matMenuTriggerFor]="userMenu" >
+        <app-avatar class="float-start"  [name]="['John', 'Doe']" [size]="28"></app-avatar> &nbsp; Nombre
+       <!-- Variable para mostrar el nombre del usuario -->
+      </button>
+      
+      
+      <mat-menu #userMenu="matMenu">
+        <button mat-menu-item>
+          <mat-icon>settings</mat-icon>
+          <span>Configuración</span>
+        </button>
+        <button mat-menu-item>
+          <mat-icon>exit_to_app</mat-icon>
+          <span>Cerrar sesión</span>
+        </button>
+      </mat-menu>
+    </mat-toolbar>
+    <!-- Contenido principal -->
+
+    <router-outlet></router-outlet>
+  </mat-drawer-content>
+</mat-drawer-container>

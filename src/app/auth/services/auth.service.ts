@@ -1,5 +1,7 @@
 import { inject, Injectable } from '@angular/core';
-import { Observable, tap } from 'rxjs';
+import { Observable, tap, switchMap, catchError, of } from 'rxjs';
+import { Router } from '@angular/router';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { ApiService } from '../../core/services/api/api.service';
 
 @Injectable({
@@ -7,6 +9,39 @@ import { ApiService } from '../../core/services/api/api.service';
 })
 export class AuthService {
   private readonly apiService = inject(ApiService);
+  private readonly router = inject(Router);
+  private readonly snackBar = inject(MatSnackBar);
+
+  private tokenStorageKey = 'token';
+  private profileStorageKey = 'profile';
+
+
+  // Getter y setter para el token en sessionStorage
+  private  get token(): string | null {
+    return sessionStorage.getItem(this.tokenStorageKey);
+  }
+
+  private  set token(value: string | null) {
+    if (value) {
+      sessionStorage.setItem(this.tokenStorageKey, value);
+    } else {
+      sessionStorage.removeItem(this.tokenStorageKey);
+    }
+  }
+
+  // Getter y setter para el perfil de usuario en sessionStorage
+  private  get userProfile(): any | null {
+    const profile = sessionStorage.getItem(this.profileStorageKey);
+    return profile ? JSON.parse(profile) : null;
+  }
+
+  private  set userProfile(value: any | null) {
+    if (value) {
+      sessionStorage.setItem(this.profileStorageKey, JSON.stringify(value));
+    } else {
+      sessionStorage.removeItem(this.profileStorageKey);
+    }
+  }
 
   public login(data: {
     email?: string;
@@ -15,13 +50,36 @@ export class AuthService {
     method?: 'code' | 'credentials';
   }): Observable<any> {
     return this.apiService.post('auth/login', data).pipe(
-      tap((response: any) => {
-        // Verifica si el token está presente en la respuesta
-        if (response && response.token) {
-          // Guarda el token en el almacenamiento local
-          sessionStorage.setItem('token', response.token);
-        }
-      })
+      tap(response => this.handleToken(response)),
+      switchMap(() => this.fetchUserProfile())
     );
+  }
+
+  private handleToken(response: any): void {
+    if (response && response.token) {
+      this.token = response.token;
+    }
+  }
+
+  private fetchUserProfile(): Observable<any> {
+    return this.apiService.get('auth/profile').pipe(
+      tap(profile => (this.userProfile = profile)),
+      tap(() => this.redirectToDashboard()),
+      catchError(error => this.handleProfileError(error))
+    );
+  }
+
+  private redirectToDashboard(): void {
+    this.router.navigate(['/dashboard']);
+  }
+
+  private handleProfileError(error: any): Observable<any> {
+    this.token = null;
+    this.snackBar.open('No fue posible iniciar sesión', 'Cerrar', {
+      duration: 3000,
+      horizontalPosition: 'right',
+      verticalPosition: 'top',
+    });
+    return of(error);
   }
 }
