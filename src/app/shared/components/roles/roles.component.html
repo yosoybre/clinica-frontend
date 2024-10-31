@@ -1,0 +1,21 @@
+<div class="d-flex">
+  <ng-container *ngFor="let role of displayedRoles">
+    <span 
+      class="badge me-2 float-start" 
+      [ngClass]="getRoleColor(role)"
+      matTooltip="{{ getRoleLabel(role) }}" 
+    >
+      {{ getRoleLabel(role) }} <!-- Muestra el label del rol -->
+    </span>
+  </ng-container>
+
+  <ng-container *ngIf="hiddenCount > 0">
+    <span 
+      class="badge bg-secondary me-2 float-start" 
+      matTooltip="{{ getHiddenRolesLabels() }}" 
+      matTooltipPosition="above"
+    >
+      +{{ hiddenCount }}
+    </span>
+  </ng-container>
+</div>

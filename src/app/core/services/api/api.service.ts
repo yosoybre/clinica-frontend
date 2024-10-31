@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment.development';
 
@@ -18,9 +18,10 @@ export class ApiService {
     });
   }
 
-  get<T>(endpoint: string): Observable<T> {
+  get<T>(endpoint: string, options?: { params?: HttpParams }): Observable<T> {
     return this.http.get<T>(`${this.baseUrl}/${endpoint}`, {
       headers: this.createHeaders(),
+      params: options?.params,  // Incluye `params` en la solicitud si están definidos
     });
   }
 

@@ -1,5 +1,10 @@
 <mat-drawer-container autosize>
-  <mat-drawer #drawer mode="side" [opened]="!isSmallScreen" class="side-content">
+  <mat-drawer
+    #drawer
+    mode="side"
+    [opened]="!isSmallScreen"
+    class="side-content"
+  >
     <!-- Contenido del menú, puede incluir íconos y texto -->
     <app-side-menu></app-side-menu>
   </mat-drawer>
@@ -14,17 +19,25 @@
         <mat-icon>menu</mat-icon>
       </button>
       }
-      <span>Bienvenido/a</span> <mat-divider [vertical]="true"></mat-divider>
+      <span>Bienvenido/a</span>
+      <mat-divider class="mx-3" style="height: 60%;  background-color: #919191 !important;" [vertical]="true"></mat-divider>
 
       <app-dashboard-breadcrumbs></app-dashboard-breadcrumbs>
 
       <span class="example-spacer"></span>
-      <button mat-button [matMenuTriggerFor]="userMenu" >
-        <app-avatar class="float-start"  [name]="[profile?.person?.name || '', profile?.person?.last_name || '']" [size]="28"></app-avatar> &nbsp; {{profile?.person?.full_name}}
-       <!-- Variable para mostrar el nombre del usuario -->
+      <button mat-button [matMenuTriggerFor]="userMenu">
+        <app-avatar
+          class="float-start"
+          [name]="[
+            profile?.person?.name || '',
+            profile?.person?.last_name || ''
+          ]"
+          [size]="28"
+        ></app-avatar>
+        &nbsp; {{ profile?.person?.full_name }}
+        <!-- Variable para mostrar el nombre del usuario -->
       </button>
-      
-      
+
       <mat-menu #userMenu="matMenu">
         <button mat-menu-item>
           <mat-icon>settings</mat-icon>
@@ -38,6 +51,10 @@
     </mat-toolbar>
     <!-- Contenido principal -->
 
-    <router-outlet></router-outlet>
+    <div class="p-1 p-md-4 w-100">
+      <router-outlet></router-outlet>
+
+    </div>
+
   </mat-drawer-content>
 </mat-drawer-container>
