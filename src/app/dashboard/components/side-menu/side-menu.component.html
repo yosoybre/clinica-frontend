@@ -43,7 +43,7 @@
     <mat-nav-list class="submenu-list" *ngIf="item.subItems && item.expanded">
       <ng-container *ngFor="let subItem of item.subItems">
         <mat-list-item
-          [routerLink]="item.path + subItem.path"
+          [routerLink]="item.path + '/' + subItem.path"
           class="sub-menu-item"
           routerLinkActive="active"
           [queryParams]="subItem.queryParams"

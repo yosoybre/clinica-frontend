@@ -22,7 +22,6 @@ export class GenericCrudHttpService<T> {
     return this.isLoadingSignal();
   }
 
-  
   set isLoading(value: boolean) {
     this.isLoadingSignal.set(value);
   }
@@ -31,40 +30,48 @@ export class GenericCrudHttpService<T> {
     return this.totalItemsSignal();
   }
 
-  
   private set totalItems(value: number) {
     this.totalItemsSignal.set(value);
   }
 
   // Obtener todos los registros
-  public getAll(params: { [key: string]: any } = {}): Observable<{data: T[]}> {
+  public getAll(
+    params: { [key: string]: any } = {}
+  ): Observable<{ data: T[] }> {
     this.isLoading = true;
+
     // Construir los parámetros opcionales
     let httpParams = new HttpParams();
 
+    // Añadir cada parámetro al HttpParams
     for (const key in params) {
       if (params.hasOwnProperty(key) && params[key] !== undefined) {
-        // Si el valor es un objeto, conviértelo a string JSON
-        const value =
-          typeof params[key] === 'object'
-            ? JSON.stringify(params[key])
-            : params[key];
-        httpParams = httpParams.set(key, value);
+        // Convierte el valor a una cadena antes de añadirlo
+        if (typeof params[key] !== 'object') {
+          httpParams = httpParams.append(key, params[key]);
+        } else {
+          const filter = JSON.stringify(params[key]);
+          httpParams = httpParams.append(key, filter);
+        }
       }
     }
 
-    return this.apiService.get<{data: T[], total_items: number}>(this.path, { params: httpParams }).pipe(
-      tap({
-        // Cuando la solicitud se completa, establecer loading a false
-        next: (response) => {
-          this.totalItems = response.total_items;
-          this.isLoading = false; // Éxito
-        },
-        error: () => {
-          this.isLoading = false; // Manejar error y establecer loading a false
-        },
+    return this.apiService
+      .get<{ data: T[]; total_items: number }>(this.path, {
+        params: httpParams,
       })
-    );
+      .pipe(
+        tap({
+          // Cuando la solicitud se completa, establecer loading a false
+          next: (response) => {
+            this.totalItems = response.total_items;
+            this.isLoading = false; // Éxito
+          },
+          error: () => {
+            this.isLoading = false; // Manejar error y establecer loading a false
+          },
+        })
+      );
   }
 
   // Obtener un registro por ID

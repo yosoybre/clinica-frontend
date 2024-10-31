@@ -32,20 +32,13 @@ export class SideMenuComponent {
       title: 'Personas',
       icon: 'supervisor_account',
       path: 'people',
-      queryParams: { type: 'all' },
       subItems: [
-        { title: 'Ver Todos', icon: 'groups', path: '', queryParams: { type: 'all' } },
-        { title: 'Usuarios', icon: 'manage_accounts', path: '/', queryParams: { type: 'user' } }
+        { title: 'Ver Todos', icon: 'groups', path: '' },
+        { title: 'Usuarios', icon: 'manage_accounts', path: 'users' },
+        { title: 'Pacientes', icon: 'personal_injury', path: 'patients' },
+        { title: 'Médicos', icon: 'medication', path: 'doctors' },
+        { title: 'Receptionistas', icon: 'person_apron', path: 'receptionists' },
       ]
     },
-    /*
-    {
-      title: 'Configuración',
-      icon: 'settings',
-      subItems: [
-        { title: 'Perfil', icon: 'account_circle' },
-        { title: 'Seguridad', icon: 'lock' }
-      ]
-    },*/
   ];
 }

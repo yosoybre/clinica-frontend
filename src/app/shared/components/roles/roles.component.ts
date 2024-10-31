@@ -11,16 +11,20 @@ import { MatTooltip } from '@angular/material/tooltip';
   styleUrls: ['./roles.component.css'],
 })
 export class RolesComponent {
-  @Input() roles: string[] = [];
+  @Input() roles: Role[] = [];
   @Input() maxRoles: number = 5; // Cantidad máxima de roles a mostrar
-  @Input() order: string[] = []; // Opcional: orden de roles a mostrar
+  @Input() order: Role[] = []; // Opcional: orden de roles a mostrar
 
   displayedRoles: string[] = [];
   hiddenCount: number = 0;
 
   private roleColors: { [key in Role]: { color: string; label: string } } = {
-    [Role.Admin]: { color: 'bg-danger', label: 'Administrador' },
+    [Role.Admin]: { color: 'bg-danger', label: 'Admin' },
     [Role.User]: { color: 'bg-primary', label: 'Usuario' },
+    [Role.Patient]: {color: 'badge-patient', label: 'Paciente'},
+    [Role.Doctor]: {color: 'badge-doctor', label: 'Médico'},
+    [Role.Receptionist]: {color: 'badge-receptionist', label: 'Receptionista'},
+
   };
 
   ngOnInit(): void {
@@ -28,7 +32,7 @@ export class RolesComponent {
   }
 
   private updateRoles(): void {
-    const sortedRoles = this.order.length
+    const sortedRoles = this.order?.length
       ? this.roles.sort((a, b) => this.order.indexOf(a) - this.order.indexOf(b))
       : this.roles;
 

@@ -5,6 +5,7 @@ import { DashboardHomePageComponent } from './dashboard/pages/dashboard-home-pag
 import { noAuthGuard } from './core/guards/no-auth.guard';
 import { authGuard } from './core/guards/auth.guard';
 import { DashboardPeoplePageComponent } from './dashboard-people/pages/dashboard-people-page/dashboard-people-page.component';
+import { Role } from './core/enums/role.enum';
 
 export const routes: Routes = [
   {
@@ -30,12 +31,34 @@ export const routes: Routes = [
       {
         path: 'home',
         component: DashboardHomePageComponent,
-        data: { breadcrumb: 'Inicio' }
+        data: { breadcrumb: 'Inicio' },
       },
       {
         path: 'people',
         component: DashboardPeoplePageComponent,
-        data: { breadcrumb: 'Personas' }
+        data: { breadcrumb: 'Personas', roles: [] },
+        children: [
+          {
+            path: 'users',
+            component: DashboardPeoplePageComponent,
+            data: { breadcrumb: 'Usuarios', roles: [Role.User] },
+          },
+          {
+            path: 'patients',
+            component: DashboardPeoplePageComponent,
+            data: { breadcrumb: 'Pacientes', roles: [Role.Patient] },
+          },
+          {
+            path: 'doctors',
+            component: DashboardPeoplePageComponent,
+            data: { breadcrumb: 'Médicos', roles: [Role.Doctor] },
+          },
+          {
+            path: 'receptionists',
+            component: DashboardPeoplePageComponent,
+            data: { breadcrumb: 'Recepcionistas', roles: [Role.Receptionist] },
+          },
+        ],
       },
     ],
   },

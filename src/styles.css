@@ -16,3 +16,53 @@ body {
 .mat-mdc-nav-list .mat-mdc-list-item {
     border-radius: 0 !important;
 }
+
+
+.spinner-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 50vh; /* Ocupa toda la altura de la pantalla */
+  width: 100%; /* Ocupa todo el ancho del contenedor */
+}
+
+.table-title {
+  font-size: 16pt;
+  font-weight: 600;
+}
+
+.table-search-input {
+  width: 300px;
+}
+
+.table-container {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table-container table {
+  background-color: white !important;
+}
+
+.mat-mdc-card {
+  background-color: white !important;
+}
+
+table .mat-mdc-header-cell {
+  border-bottom-color: rgb(233, 233, 233);
+}
+
+table .mat-mdc-cell {
+  border-bottom-color: rgb(233, 233, 233);
+}
+
+table {
+  tr.mat-mdc-row:nth-child(odd) {
+    background-color: rgb(245, 245, 245) !important; 
+  }
+
+  tr.mat-mdc-row:hover {
+    background-color: #E2F1E7 !important; 
+  }
+}

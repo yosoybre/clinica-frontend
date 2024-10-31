@@ -1,6 +1,4 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
-import { ApiService } from '../../core/services/api/api.service';
 import { Person } from '../../shared/models/person.model';
 import { GenericCrudHttpService } from '../../core/services/api/generic-crud-http.service';
 
@@ -8,7 +6,7 @@ import { GenericCrudHttpService } from '../../core/services/api/generic-crud-htt
   providedIn: 'root',
 })
 export class PersonHttpService extends GenericCrudHttpService<Person> {
-  constructor(apiService: ApiService) {
+  constructor() {
     super();
     this.setPath('person');
   }

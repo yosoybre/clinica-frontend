@@ -1,4 +1,18 @@
 .badge {
     font-weight: normal;
     cursor:default;
+    padding: 10px;
+    font-size: 10pt;
+}
+
+.badge-patient {
+    background-color: blueviolet;
+}
+
+.badge-receptionist {
+    background-color: #ff8000;
+}
+
+.badge-doctor {
+    background-color: #6fb7ff;
 }

@@ -1,0 +1,7 @@
+.table-empty {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 50vh; /* Ocupa toda la altura de la pantalla */
+    width: 100%; /* Ocupa todo el ancho del contenedor */
+}

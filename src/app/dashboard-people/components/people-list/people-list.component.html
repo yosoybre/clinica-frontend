@@ -1,17 +1,46 @@
-<div class="example-container mat-elevation-z8">
+<div class="example-container">
+  @if ( !searchQuery && !(data$ | async)?.length) {
+  <app-table-empty [type]="'empty'"></app-table-empty>
+  } @else {
+  <mat-form-field appearance="outline" class="table-search-input">
+    <mat-label>Buscar...</mat-label>
+    <input
+      matInput
+      type="text"
+      placeholder="Buscar..."
+      [ngModel]="searchQuery"
+      (ngModelChange)="onSearch($event)"
+    />
+    <button
+      *ngIf="searchQuery"
+      matSuffix
+      mat-icon-button
+      aria-label="Clear"
+      (click)="clearSearch()"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+  </mat-form-field>
+
   <ng-container *ngIf="isLoading || !columnNames?.length">
-    <mat-spinner></mat-spinner>
+    <div class="spinner-container">
+      <mat-spinner></mat-spinner>
+    </div>
   </ng-container>
 
+  @if (searchQuery && !(data$ | async)?.length && !isLoading) {
+  <app-table-empty [type]="'not-found'"></app-table-empty>
+
+  } @else { @if (!isLoading) {
   <ng-container *ngIf="data$ | async as data">
-    <div class="example-table-container">
+    <div class="table-container">
       <table
         mat-table
         [dataSource]="data"
         matSort
         [matSortActive]="sortBy"
         matSortDisableClear
-        matSortDirection="desc"
+        [matSortDirection]="order"
         (matSortChange)="handleSortChange($event)"
       >
         <ng-container
@@ -50,10 +79,12 @@
       [pageIndex]="page - 1"
       [length]="totalItems"
       [pageSize]="limit"
+      [pageSizeOptions]="pageSizeOptions"
       aria-label="Select page"
       (page)="handlePaginationChange($event)"
     ></mat-paginator>
   </ng-container>
+  } } }
 </div>
 
 <!-- Definir plantillas personalizadas fuera de la tabla -->
@@ -66,7 +97,7 @@
 </ng-template>
 
 <ng-template #rolesTemplate let-row>
-  <app-roles [maxRoles]="2" [roles]="row.roles"></app-roles>
+  <app-roles [maxRoles]="2" [roles]="row.roles" [order]="roles"></app-roles>
 </ng-template>
 
 <ng-template #createdAtTemplate let-row>

@@ -1,4 +1,12 @@
-import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import {
+  Component,
+  Input,
+  OnChanges,
+  OnInit,
+  SimpleChanges,
+  TemplateRef,
+  ViewChild,
+} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { ListHandler } from '../../../core/classes/list-handler.class';
@@ -11,6 +19,14 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ShortIdPipe } from '../../../shared/pipes/short-id.pipe';
 import { RolesComponent } from '../../../shared/components/roles/roles.component';
 import { MatSortModule } from '@angular/material/sort';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatButtonModule } from '@angular/material/button';
+import { Role } from '../../../core/enums/role.enum';
+import * as _ from 'lodash';
+import { TableEmptyComponent } from '../../../shared/components/table-empty/table-empty.component';
 
 @Component({
   selector: 'app-people-list',
@@ -23,16 +39,32 @@ import { MatSortModule } from '@angular/material/sort';
     ShortIdPipe,
     RolesComponent,
     MatSortModule,
+    MatFormFieldModule,
+    ReactiveFormsModule,
+    FormsModule,
+    MatIconModule,
+    MatInputModule,
+    MatButtonModule,
+    TableEmptyComponent
   ],
   templateUrl: './people-list.component.html',
   styleUrl: './people-list.component.css',
 })
-export class PeopleListComponent extends ListHandler<Person> implements OnInit {
+export class PeopleListComponent
+  extends ListHandler<Person>
+  implements OnInit, OnChanges
+{
   @ViewChild('idTemplate', { static: true }) idTemplate!: TemplateRef<any>;
-  @ViewChild('dateOfBirthTemplate', { static: true }) dateOfBirthTemplate!: TemplateRef<any>;
-  @ViewChild('rolesTemplate', { static: true }) rolesTemplate!: TemplateRef<any>;
-  @ViewChild('createdAtTemplate', { static: true }) createdAtTemplate!: TemplateRef<any>;
-  @ViewChild('updatedAtTemplate', { static: true }) updatedAtTemplate!: TemplateRef<any>;
+  @ViewChild('dateOfBirthTemplate', { static: true })
+  dateOfBirthTemplate!: TemplateRef<any>;
+  @ViewChild('rolesTemplate', { static: true })
+  rolesTemplate!: TemplateRef<any>;
+  @ViewChild('createdAtTemplate', { static: true })
+  createdAtTemplate!: TemplateRef<any>;
+  @ViewChild('updatedAtTemplate', { static: true })
+  updatedAtTemplate!: TemplateRef<any>;
+
+  @Input() roles: Role[] = [];
 
   override data$!: Observable<Person[]>;
 
@@ -47,6 +79,14 @@ export class PeopleListComponent extends ListHandler<Person> implements OnInit {
   ngOnInit(): void {
     this.init();
     this.setColumns();
+    this.setFilters();
+  }
+
+  ngOnChanges({ roles }: SimpleChanges): void {
+    if (roles && !_.isEqual(roles.previousValue, roles.currentValue)) {
+      this.page = 1;
+      this.setFilters();
+    }
   }
 
   private setColumns() {
@@ -54,26 +94,49 @@ export class PeopleListComponent extends ListHandler<Person> implements OnInit {
       { column: '_id', label: 'ID', sortable: true, template: this.idTemplate },
       { column: 'name', label: 'Nombre(s)', sortable: true },
       { column: 'last_name', label: 'Apellido Paterno', sortable: true },
-      { column: 'second_last_name', label: 'Apellido Materno', sortable: true, },
-      { column: 'date_of_birth', label: 'Fecha de nacimiento', sortable: true, template: this.dateOfBirthTemplate },
-      { column: 'roles', label: 'Roles', sortable: false, template: this.rolesTemplate }, // No sortable
+      { column: 'second_last_name', label: 'Apellido Materno', sortable: true },
+      {
+        column: 'date_of_birth',
+        label: 'Fecha de nacimiento',
+        sortable: true,
+        template: this.dateOfBirthTemplate,
+      },
+      {
+        column: 'roles',
+        label: 'Roles',
+        sortable: false,
+        template: this.rolesTemplate,
+      },
       {
         column: 'createdAt',
         label: 'Fecha de registro',
         sortable: true,
         defaultSort: true,
         defaultSortDirection: 'desc',
-        template: this.createdAtTemplate
+        template: this.createdAtTemplate,
       },
       {
         column: 'updatedAt',
-        label: 'Fecha de última modificación',
-        sortable: true,template:
-        this.updatedAtTemplate
+        label: 'Última modificación',
+        sortable: true,
+        template: this.updatedAtTemplate,
       },
     ];
   }
 
-  
-  
+  private setFilters(): void {
+    const rolesFilter = { roles: { $in: this.roles || [] } };
+
+    this.filters = {
+      $or: [
+        { name: { $regex: '{SEARCH_TERM}', $options: 'i' } },
+        { last_name: { $regex: '{SEARCH_TERM}', $options: 'i' } },
+        { second_last_name: { $regex: '{SEARCH_TERM}', $options: 'i' } },
+        { full_name: { $regex: '{SEARCH_TERM}', $options: 'i' } },
+      ],
+      ...(this.roles?.length && { $and: [rolesFilter] }),
+    };
+
+    this.updateQueryParams();
+  }
 }

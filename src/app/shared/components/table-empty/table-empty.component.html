@@ -1,0 +1,23 @@
+<div class="table-empty">
+    <div class="w-100 text-center">
+        <div>
+            @if (type ==='not-found') {
+                <img src="images/not-found.png" alt="">
+            } @else {
+                <img src="images/empty.png" alt="">
+            }
+    
+        </div>
+        <br>
+        <div class="w-100 h5">
+            @if (type ==='not-found') {
+                No se encontró
+            } @else {
+                Sin registros
+            }
+    
+            
+        </div>
+    </div>
+    
+</div>

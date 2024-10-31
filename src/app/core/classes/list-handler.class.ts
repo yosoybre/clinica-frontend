@@ -2,16 +2,18 @@ import { TemplateRef } from '@angular/core';
 import { PageEvent } from '@angular/material/paginator';
 import { Sort, SortDirection } from '@angular/material/sort';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Observable, of, switchMap } from 'rxjs';
-
+import { BehaviorSubject, debounceTime, Observable, of, switchMap } from 'rxjs';
+import * as _ from 'lodash';
+import { T } from '@angular/cdk/keycodes';
 
 export class ListHandler<T> {
   data$!: Observable<T[]>;
   page: number = 1;
-  limit: number = 10;
+  limit: number = 15;
   sortBy: string = 'createdAt';
   order: SortDirection = 'desc';
   filters: { [key: string]: any } = {};
+  pageSizeOptions: number[] = [15, 30, 50, 100];
   columns: {
     column: string;
     label: string;
@@ -20,6 +22,8 @@ export class ListHandler<T> {
     defaultSortDirection?: SortDirection;
     template?: TemplateRef<any>;
   }[] = [];
+  searchQuery: string = '';
+  private searchSubject = new BehaviorSubject<string>('');
 
   constructor(
     private service: {
@@ -32,6 +36,20 @@ export class ListHandler<T> {
   ) {}
 
   init(): void {
+    // Suscribirse al parámetro de búsqueda con debounce
+    this.searchSubject
+      .pipe(
+        debounceTime(300), // Espera 300 ms después de que el usuario deja de escribir
+        switchMap((query) => {
+          //this.replaceSearchTermInFilters(this.filters, query)
+          return this.fetchData();
+        })
+      )
+      .subscribe((data) => {
+        this.data$ = of(data.data);
+        this.updateQueryParams(); // Actualizar parámetros de búsqueda en la URL
+      });
+
     this.route.queryParams
       .pipe(
         switchMap((params) => {
@@ -39,6 +57,10 @@ export class ListHandler<T> {
           this.limit = params['limit'] ? +params['limit'] : this.limit;
           this.sortBy = params['sortBy'] || this.sortBy;
           this.order = params['order'] || this.order;
+          this.searchQuery = params['search'] || this.searchQuery;
+          if (this.searchQuery) {
+            this.searchSubject.next(this.searchQuery);
+          }
           this.filters = params['filters']
             ? JSON.parse(params['filters'])
             : this.filters;
@@ -51,27 +73,40 @@ export class ListHandler<T> {
   }
 
   private fetchData(): Observable<{ data: T[] }> {
+    const filterReplaced = this.replaceSearchTermInFilters(
+      this.filters,
+      this.searchSubject.value
+    );
+
     return this.service.getAll({
       page: this.page,
       limit: this.limit,
       sortBy: this.sortBy,
       order: this.order,
-      filters: this.filters,
+      filters: filterReplaced,
     });
   }
 
-  private updateQueryParams(): void {
+  protected updateQueryParams(): void {
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams: {
-        page: this.page,
+        page: this.searchQuery ? 1 : this.page,
         limit: this.limit,
         sortBy: this.sortBy,
         order: this.order,
+        search: this.searchQuery,
         filters: JSON.stringify(this.filters),
       },
       queryParamsHandling: 'merge',
     });
+  }
+
+  // Método para actualizar el término de búsqueda y trigger debounce
+  onSearch(query: string): void {
+    this.searchQuery = query;
+    this.searchSubject.next(query); // Emite el nuevo valor del término de búsqueda
+    //this.updateQueryParams();
   }
 
   private onPageChange(newPage: number): void {
@@ -90,8 +125,12 @@ export class ListHandler<T> {
     this.updateQueryParams();
   }
 
-  private onFilterChange(newFilters: { [key: string]: any }): void {
-    this.filters = newFilters;
+  public onFilterChange(newFilters: { [key: string]: any }): void {
+    this.filters = this.replaceSearchTermInFilters(
+      newFilters,
+      this.searchSubject.value
+    );
+
     this.updateQueryParams();
   }
 
@@ -104,18 +143,51 @@ export class ListHandler<T> {
   }
 
   handlePaginationChange(page: PageEvent): void {
+    this.onLimitChange(page.pageSize);
     this.onPageChange(page.pageIndex + 1);
   }
 
   handleSortChange(event: Sort) {
     const { active, direction } = event;
 
-    this.onSortChange(active, direction)
-
+    this.onSortChange(active, direction);
   }
 
   getCellValue(row: any, columnKey: string): any {
     return row[columnKey]; // Devuelve el valor correspondiente a la clave de columna
+  }
+
+  clearSearch(): void {
+    this.searchQuery = '';
+    this.onSearch('');
+  }
+
+  private replaceSearchTermInFilters(filters = {}, searchTerm: string): object {
+    function createAccentInsensitiveRegex(term: string): string {
+      return term
+        .replace(/a/g, '[aàáâäãå]')
+        .replace(/e/g, '[eèéêë]')
+        .replace(/i/g, '[iìíîï]')
+        .replace(/o/g, '[oòóôöõ]')
+        .replace(/u/g, '[uùúûü]')
+        .replace(/n/g, '[nñ]')
+        .replace(/A/g, '[AÀÁÂÄÃÅ]')
+        .replace(/E/g, '[EÈÉÊË]')
+        .replace(/I/g, '[IÌÍÎÏ]')
+        .replace(/O/g, '[OÒÓÔÖÕ]')
+        .replace(/U/g, '[UÙÚÛÜ]')
+        .replace(/N/g, '[NÑ]');
+    }
+
+    // Crea la expresión regex insensible a acentos y mayúsculas
+    const searchRegex = createAccentInsensitiveRegex(searchTerm);
+
+    const filterString = JSON.stringify(filters);
+    const filterStringReplaced = filterString.replaceAll(
+      '{SEARCH_TERM}',
+      searchRegex
+    );
+    return JSON.parse(filterStringReplaced);
   }
 
   get columnNames(): string[] {
