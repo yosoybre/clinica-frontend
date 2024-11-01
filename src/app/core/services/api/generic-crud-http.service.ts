@@ -7,14 +7,14 @@ import { HttpParams } from '@angular/common/http';
   providedIn: 'root',
 })
 export class GenericCrudHttpService<T> {
-  private readonly apiService = inject(ApiService);
+  protected readonly apiService = inject(ApiService);
   private path: string = '';
   private isLoadingSignal = signal<boolean>(false);
   private totalItemsSignal = signal<number>(0);
 
   constructor() {}
 
-  protected setPath(path: string) {
+  public setPath(path: string) {
     this.path = path;
   }
 

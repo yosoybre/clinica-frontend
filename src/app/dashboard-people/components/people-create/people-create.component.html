@@ -1,39 +1,55 @@
 <mat-stepper [linear]="true" #stepper>
-  <mat-step [completed]="personForm?.status" label="Datos personales">
-    <app-person-form
-      [roles]="roles"
-      (formResponse)="handleFormResponse('person', $event)"
-    ></app-person-form>
+  <mat-step
+    [completed]="personForm?.status"
+    label="Datos personales"
+    [editable]="!personForm?.status"
+    [optional]="false"
+    matStepperIcon="person"
+  >
+    <div class="py-3">
+      <app-person-form
+        [roles]="roles"
+        (formResponse)="handleFormResponse('person', $event)"
+      ></app-person-form>
+    </div>
   </mat-step>
 
   <ng-container *ngFor="let tabRole of roleSteps">
     @if (tabRole.role !== 'admin') {
-      <mat-step [completed]="tabRole.formResponse?.status" [label]="tabRole.label">
+    <mat-step
+      [completed]="tabRole.formResponse?.status"
+      [label]="tabRole.label"
+      [editable]="!tabRole.formResponse?.status"
+      [optional]="false"
+    >
+      <div class="py-3">
         <ng-container *ngIf="tabRole.template; else defaultTemplate">
           <ng-container *ngTemplateOutlet="tabRole.template"></ng-container>
         </ng-container>
-        <ng-template #defaultTemplate>
-          <app-person-form
-            [roles]="roles"
-            (formResponse)="handleFormResponse(tabRole.role, $event)"
-          ></app-person-form>
-        </ng-template>
-      </mat-step>
+      </div>
+
+      <ng-template #defaultTemplate>
+        <app-person-form
+          [roles]="roles"
+          (formResponse)="handleFormResponse(tabRole.role, $event)"
+        ></app-person-form>
+      </ng-template>
+    </mat-step>
     }
-    
   </ng-container>
 </mat-stepper>
 
-
 <ng-template #userTemplate>
   <app-user-form
-    
+    [personId]="personForm?.data?._id || ''"
+    (formResponse)="handleFormResponse('user', $event)"
   ></app-user-form>
 </ng-template>
 
 <ng-template #patientTemplate>
   <!-- Aquí puedes agregar el formulario o el componente para el rol admin -->
-  <app-patient-form></app-patient-form>
+  <app-patient-form [personId]="personForm?.data?._id || ''"
+  (formResponse)="handleFormResponse('patient', $event)"></app-patient-form>
 </ng-template>
 
 <ng-template #doctorTemplate>
@@ -41,12 +57,10 @@
   <app-doctor-form></app-doctor-form>
 </ng-template>
 
-
 <ng-template #receptionistTemplate>
   <!-- Aquí puedes agregar el formulario o el componente para el rol admin -->
   <app-receptionist-form></app-receptionist-form>
 </ng-template>
-
 
 <ng-template #nurseTemplate>
   <!-- Aquí puedes agregar el formulario o el componente para el rol admin -->

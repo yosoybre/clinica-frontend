@@ -4,17 +4,23 @@ import { Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ApiService } from '../../core/services/api/api.service';
 import { Profile } from '../../shared/models/profile.model';
+import { User } from '../../shared/models/user.model';
+import { GenericCrudHttpService } from '../../core/services/api/generic-crud-http.service';
 
 @Injectable({
   providedIn: 'root',
 })
-export class AuthService {
-  private readonly apiService = inject(ApiService);
+export class AuthService extends GenericCrudHttpService<User> {
   private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
 
   private tokenStorageKey = 'token';
   private profileStorageKey = 'profile';
+
+  constructor(){
+    super();
+    this.setPath('auth');
+  }
 
 
   // Getter y setter para el token en sessionStorage
@@ -54,6 +60,10 @@ export class AuthService {
       tap(response => this.handleToken(response)),
       switchMap(() => this.fetchUserProfile())
     );
+  }
+
+  public getCode(): Observable<{code: string}> {
+    return this.apiService.get('user/code')
   }
 
   private handleToken(response: any): void {

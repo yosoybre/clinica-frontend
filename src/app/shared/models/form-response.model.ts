@@ -1,5 +1,5 @@
 export interface FormResponse {
     status: boolean;
     message?: string;
-    data?: any;
+    data?: {_id: string, [key:string]: any};
 }

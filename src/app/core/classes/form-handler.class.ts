@@ -16,11 +16,7 @@ export class FormHandler<T> {
   protected formResponse$ = new BehaviorSubject<FormResponse | null>(null);
 
   constructor(
-    private service: {
-      create: (item: T) => Observable<any>;
-      isLoading: boolean;
-      totalItems: number;
-    },
+    private service: any,
     protected route: ActivatedRoute,
     protected router: Router
   ) {}
@@ -35,6 +31,7 @@ export class FormHandler<T> {
         const res = await lastValueFrom(this.service.create(this.form.value));
         // @ts-ignore
         this.openSnackBar(res.message as string);
+        // @ts-ignore
         this.formResponse$.next({ ...res, status: true });
       } catch (e) {
         // @ts-ignore

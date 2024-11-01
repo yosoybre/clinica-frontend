@@ -7,6 +7,7 @@ import { authGuard } from './core/guards/auth.guard';
 import { DashboardPeoplePageComponent } from './dashboard-people/pages/dashboard-people-page/dashboard-people-page.component';
 import { Role } from './core/enums/role.enum';
 import { DashboardPeopleCreatePageComponent } from './dashboard-people/pages/dashboard-people-create-page/dashboard-people-create-page.component';
+import { DashboardPersonDetailComponent } from './dashboard-people/pages/dashboard-person-detail/dashboard-person-detail.component';
 
 export const routes: Routes = [
   {
@@ -53,6 +54,11 @@ export const routes: Routes = [
             path: 'create',
             component: DashboardPeopleCreatePageComponent,
             data: { breadcrumb: 'Nueva Persona' },
+          },
+          {
+            path: 'detail/:id',
+            component: DashboardPersonDetailComponent,
+            data: { breadcrumb: 'Detalle de Persona' },
           },
           /** ALL PEOPLE ENDS */
           {

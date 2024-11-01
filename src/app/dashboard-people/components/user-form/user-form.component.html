@@ -1,1 +1,120 @@
-<p>user-form works!</p>
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="container">
+  <div class="row">
+    <div class="col-12 col-md-6 mb-4">
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Métodos de inicio de sesión</mat-label>
+        <mat-select formControlName="login_methods" multiple>
+          <mat-option
+            *ngFor="let method of loginMethods"
+            [value]="method.value"
+          >
+            {{ method.label }}
+          </mat-option>
+        </mat-select>
+        <mat-hint
+          >Los métodos seleccionados aquí son con los que el usuario podrá
+          iniciar sesión.</mat-hint
+        >
+      </mat-form-field>
+    </div>
+
+    <div class="col-12 col-md-6 mb-4">
+      <small class="text-muted">Métodos seleccionados:</small>
+      <app-login-methods
+        [loginMethodTypes]="form?.get('login_methods')?.value || []"
+      ></app-login-methods>
+    </div>
+
+    <!-- Campo de código (solo se muestra si se selecciona "code") -->
+    <div
+      class="w-100"
+      *ngIf="form.get('login_methods')?.value.includes('code')"
+    >
+      <hr />
+      <div class="fw-bold mb-3">Establecimiento de código de acceso</div>
+
+      <div class="col-12 col-md-6 mb-4">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Código de acceso</mat-label>
+          <input
+            matInput
+            formControlName="code"
+            placeholder="Ingresa un código de 6 dígitos"
+          />
+          <mat-hint>
+            El código de acceso es único para cada usuario
+          </mat-hint>
+          <mat-error *ngIf="form.get('code')?.hasError('required')"
+            >El código es obligatorio.</mat-error
+          >
+          <mat-error *ngIf="form.get('code')?.hasError('pattern')"
+            >Debe ser un código de 6 dígitos.</mat-error
+          >
+        </mat-form-field>
+      </div>
+    </div>
+
+    <div
+      class="w-100"
+      *ngIf="form.get('login_methods')?.value.includes('credentials')"
+    >
+      <hr />
+      <div class="fw-bold mb-3">Establecimiento de credenciales de acceso</div>
+
+      <div class="row">
+        <!-- Campos de credenciales (solo se muestran si se selecciona "credentials") -->
+        <div class="col-12 col-md-6 mb-4">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Email</mat-label>
+            <input
+              matInput
+              formControlName="email"
+              placeholder="Ingresa tu correo electrónico"
+            />
+            <mat-error *ngIf="form.get('email')?.hasError('required')"
+              >El correo es obligatorio.</mat-error
+            >
+            <mat-error *ngIf="form.get('email')?.hasError('email')"
+              >Correo inválido.</mat-error
+            >
+          </mat-form-field>
+        </div>
+
+        <div class="col-12 col-md-6 mb-4">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Password</mat-label>
+            <input
+              matInput
+              [type]="isPasswordVisible ? 'text' : 'password'"
+              formControlName="password"
+              placeholder="Ingresa tu contraseña"
+            />
+            <button
+              mat-icon-button
+              matSuffix
+              (click)="togglePasswordVisibility()"
+              [attr.aria-label]="'Toggle password visibility'"
+              [attr.aria-pressed]="isPasswordVisible"
+            >
+              <mat-icon>{{ isPasswordVisible ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            <mat-error *ngIf="form.get('password')?.hasError('required')">
+              La contraseña es obligatoria.
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="col-12 text-end">
+          <button
+            mat-flat-button
+            color="primary"
+            type="submit"
+            [disabled]="form.invalid || isLoading"
+          >
+            {{ userId ? "Editar" : "Guardar" }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>

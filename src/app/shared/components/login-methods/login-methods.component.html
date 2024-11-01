@@ -1,0 +1,5 @@
+<mat-chip-set aria-label="Métodos de inicio de sesión">
+    @for (method of loginMethodsView; track $index) {
+        <mat-chip [matTooltip]="method.description">{{method.label}}</mat-chip>      
+    }
+  </mat-chip-set>
