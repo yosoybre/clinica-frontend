@@ -5,4 +5,50 @@
       (formResponse)="handleFormResponse('person', $event)"
     ></app-person-form>
   </mat-step>
+
+  <ng-container *ngFor="let tabRole of roleSteps">
+    @if (tabRole.role !== 'admin') {
+      <mat-step [completed]="tabRole.formResponse?.status" [label]="tabRole.label">
+        <ng-container *ngIf="tabRole.template; else defaultTemplate">
+          <ng-container *ngTemplateOutlet="tabRole.template"></ng-container>
+        </ng-container>
+        <ng-template #defaultTemplate>
+          <app-person-form
+            [roles]="roles"
+            (formResponse)="handleFormResponse(tabRole.role, $event)"
+          ></app-person-form>
+        </ng-template>
+      </mat-step>
+    }
+    
+  </ng-container>
 </mat-stepper>
+
+
+<ng-template #userTemplate>
+  <app-user-form
+    
+  ></app-user-form>
+</ng-template>
+
+<ng-template #patientTemplate>
+  <!-- Aquí puedes agregar el formulario o el componente para el rol admin -->
+  <app-patient-form></app-patient-form>
+</ng-template>
+
+<ng-template #doctorTemplate>
+  <!-- Aquí puedes agregar el formulario o el componente para el rol admin -->
+  <app-doctor-form></app-doctor-form>
+</ng-template>
+
+
+<ng-template #receptionistTemplate>
+  <!-- Aquí puedes agregar el formulario o el componente para el rol admin -->
+  <app-receptionist-form></app-receptionist-form>
+</ng-template>
+
+
+<ng-template #nurseTemplate>
+  <!-- Aquí puedes agregar el formulario o el componente para el rol admin -->
+  <app-nurse-form></app-nurse-form>
+</ng-template>
