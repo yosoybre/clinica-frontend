@@ -1,0 +1,126 @@
+@if (form) {
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="container">
+  <div class="row">
+    <!-- Nombre -->
+    <div class="col-12 col-md-6 mb-3">
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Nombre</mat-label>
+        <input
+          matInput
+          type="text"
+          formControlName="name"
+          [ngClass]="{
+            'is-invalid': form.get('name')?.invalid && form.get('name')?.touched
+          }"
+        />
+        <mat-error *ngIf="form.get('name')?.getError('required')">
+          El nombre es obligatorio.
+        </mat-error>
+        <mat-error *ngIf="form.get('name')?.getError('minlength')">
+          Debe tener al menos 2 caracteres.
+        </mat-error>
+        <mat-error *ngIf="form.get('name')?.getError('maxlength')">
+          No puede exceder los 50 caracteres.
+        </mat-error>
+        <mat-error *ngIf="form.get('name')?.getError('pattern')">
+          Solo se permiten letras y espacios.
+        </mat-error>
+      </mat-form-field>
+    </div>
+
+    <!-- Apellido Paterno -->
+    <div class="col-12 col-md-6 mb-3">
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Apellido Paterno</mat-label>
+        <input
+          matInput
+          type="text"
+          formControlName="last_name"
+          [ngClass]="{
+            'is-invalid':
+              form.get('last_name')?.invalid && form.get('last_name')?.touched
+          }"
+        />
+        <mat-error *ngIf="form.get('last_name')?.getError('required')">
+          El apellido paterno es obligatorio.
+        </mat-error>
+        <mat-error *ngIf="form.get('last_name')?.getError('minlength')">
+          Debe tener al menos 2 caracteres.
+        </mat-error>
+        <mat-error *ngIf="form.get('last_name')?.getError('maxlength')">
+          No puede exceder los 50 caracteres.
+        </mat-error>
+        <mat-error *ngIf="form.get('last_name')?.getError('pattern')">
+          Solo se permiten letras y espacios.
+        </mat-error>
+      </mat-form-field>
+    </div>
+
+    <!-- Apellido Materno -->
+    <div class="col-12 col-md-6 mb-3">
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Apellido Materno</mat-label>
+        <input
+          matInput
+          type="text"
+          formControlName="second_last_name"
+          [ngClass]="{
+            'is-invalid':
+              form.get('second_last_name')?.invalid &&
+              form.get('second_last_name')?.touched
+          }"
+        />
+        <mat-error *ngIf="form.get('second_last_name')?.getError('required')">
+          El apellido materno es obligatorio.
+        </mat-error>
+        <mat-error *ngIf="form.get('second_last_name')?.getError('minlength')">
+          Debe tener al menos 2 caracteres.
+        </mat-error>
+        <mat-error *ngIf="form.get('second_last_name')?.getError('maxlength')">
+          No puede exceder los 50 caracteres.
+        </mat-error>
+        <mat-error *ngIf="form.get('second_last_name')?.getError('pattern')">
+          Solo se permiten letras y espacios.
+        </mat-error>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline" class="col-12 col-md-6 mb-3">
+      <mat-label>Fecha de Nacimiento</mat-label>
+      <input
+        matInput
+        [matDatepicker]="picker"
+        formControlName="date_of_birth"
+        [max]="maxDate"
+        placeholder="DD/MM/YYYY"
+      />
+      <mat-datepicker-toggle
+        matIconSuffix
+        [for]="picker"
+      ></mat-datepicker-toggle>
+      <mat-datepicker #picker></mat-datepicker>
+
+      <mat-error *ngIf="form.get('date_of_birth')?.hasError('required')">
+        La fecha de nacimiento es obligatoria.
+      </mat-error>
+      <mat-error
+        *ngIf="form.get('date_of_birth')?.hasError('matDatepickerMax')"
+      >
+        No puedes seleccionar una fecha futura.
+      </mat-error>
+    </mat-form-field>
+
+    <!-- Botón de Enviar -->
+    <div class="col-12 text-end">
+      <button
+        mat-flat-button
+        color="primary"
+        type="submit"
+        [disabled]="form.invalid || isLoading"
+      >
+        {{ personId ? "Editar" : "Guardar" }}
+      </button>
+    </div>
+  </div>
+</form>
+}

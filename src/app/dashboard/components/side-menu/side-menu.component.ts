@@ -33,10 +33,11 @@ export class SideMenuComponent {
       icon: 'supervisor_account',
       path: 'people',
       subItems: [
-        { title: 'Ver Todos', icon: 'groups', path: '' },
+        { title: 'Ver Todos', icon: 'groups', path: 'list' },
         { title: 'Usuarios', icon: 'manage_accounts', path: 'users' },
         { title: 'Pacientes', icon: 'personal_injury', path: 'patients' },
         { title: 'Médicos', icon: 'medication', path: 'doctors' },
+        { title: 'Enfermeros/as', icon: 'medication', path: 'nurses' },
         { title: 'Receptionistas', icon: 'person_apron', path: 'receptionists' },
       ]
     },

@@ -6,6 +6,7 @@ import { noAuthGuard } from './core/guards/no-auth.guard';
 import { authGuard } from './core/guards/auth.guard';
 import { DashboardPeoplePageComponent } from './dashboard-people/pages/dashboard-people-page/dashboard-people-page.component';
 import { Role } from './core/enums/role.enum';
+import { DashboardPeopleCreatePageComponent } from './dashboard-people/pages/dashboard-people-create-page/dashboard-people-create-page.component';
 
 export const routes: Routes = [
   {
@@ -35,28 +36,129 @@ export const routes: Routes = [
       },
       {
         path: 'people',
-        component: DashboardPeoplePageComponent,
         data: { breadcrumb: 'Personas', roles: [] },
         children: [
+          /** ALL PEOPLE */
+          {
+            path: '',
+            redirectTo: 'list',
+            pathMatch: 'full',
+          },
+          {
+            path: 'list',
+            component: DashboardPeoplePageComponent,
+            data: { breadcrumb: 'Lista' },
+          },
+          {
+            path: 'create',
+            component: DashboardPeopleCreatePageComponent,
+            data: { breadcrumb: 'Nueva Persona' },
+          },
+          /** ALL PEOPLE ENDS */
           {
             path: 'users',
-            component: DashboardPeoplePageComponent,
             data: { breadcrumb: 'Usuarios', roles: [Role.User] },
+            children: [
+              {
+                path: '',
+                redirectTo: 'list',
+                pathMatch: 'full',
+              },
+              {
+                path: 'list',
+                component: DashboardPeoplePageComponent,
+                data: { breadcrumb: 'Lista' },
+              },
+              {
+                path: 'create',
+                component: DashboardPeopleCreatePageComponent,
+                data: { breadcrumb: 'Nuevo Usuario' },
+              },
+            ],
           },
           {
             path: 'patients',
-            component: DashboardPeoplePageComponent,
             data: { breadcrumb: 'Pacientes', roles: [Role.Patient] },
+            children: [
+              {
+                path: '',
+                redirectTo: 'list',
+                pathMatch: 'full',
+              },
+              {
+                path: 'list',
+                component: DashboardPeoplePageComponent,
+                data: { breadcrumb: 'Lista' },
+              },
+              {
+                path: 'create',
+                component: DashboardPeopleCreatePageComponent,
+                data: { breadcrumb: 'Nuevo Paciente' },
+              },
+            ],
           },
           {
             path: 'doctors',
-            component: DashboardPeoplePageComponent,
             data: { breadcrumb: 'Médicos', roles: [Role.Doctor] },
+            children: [
+              {
+                path: '',
+                redirectTo: 'list',
+                pathMatch: 'full',
+              },
+              {
+                path: 'list',
+                component: DashboardPeoplePageComponent,
+                data: { breadcrumb: 'Lista' },
+              },
+              {
+                path: 'create',
+                component: DashboardPeopleCreatePageComponent,
+                data: { breadcrumb: 'Nuevo Médico' },
+              },
+            ],
+          },
+          {
+            path: 'nurses',
+            data: { breadcrumb: 'Enfermeros/as', roles: [Role.Nurse] },
+            children: [
+              {
+                path: '',
+                redirectTo: 'list',
+                pathMatch: 'full',
+              },
+              {
+                path: 'list',
+                component: DashboardPeoplePageComponent,
+                data: { breadcrumb: 'Lista' },
+              },
+              {
+                path: 'create',
+                component: DashboardPeopleCreatePageComponent,
+                data: { breadcrumb: 'Nuevo/a Enfermero/a' },
+              },
+            ],
           },
           {
             path: 'receptionists',
-            component: DashboardPeoplePageComponent,
             data: { breadcrumb: 'Recepcionistas', roles: [Role.Receptionist] },
+            children: [
+              {
+                path: '',
+                redirectTo: 'list',
+                pathMatch: 'full',
+              },
+              {
+                path: 'list',
+                component: DashboardPeoplePageComponent,
+                data: { breadcrumb: 'Lista' },
+              },
+              {
+                path: 'create',
+                component: DashboardPeopleCreatePageComponent,
+                data: { breadcrumb: 'Nuevo Recepcionista' },
+              },
+            ],
           },
         ],
       },

@@ -75,7 +75,7 @@ export class GenericCrudHttpService<T> {
   }
 
   // Obtener un registro por ID
-  protected getById(id: string): Observable<T> {
+  public getById(id: string): Observable<T> {
     this.isLoading = true;
 
     return this.apiService.get<T>(`${this.path}/${id}`).pipe(
@@ -92,7 +92,7 @@ export class GenericCrudHttpService<T> {
   }
 
   // Crear un nuevo registro
-  protected create(item: T): Observable<T> {
+  public create(item: T): Observable<T> {
     this.isLoading = true;
 
     return this.apiService.post<T>(this.path, item).pipe(
@@ -109,7 +109,7 @@ export class GenericCrudHttpService<T> {
   }
 
   // Actualizar un registro
-  protected update(id: string, item: T): Observable<T> {
+  public update(id: string, item: T): Observable<T> {
     this.isLoading = true;
 
     return this.apiService.put<T>(`${this.path}/${id}`, item).pipe(
@@ -126,7 +126,7 @@ export class GenericCrudHttpService<T> {
   }
 
   // Eliminar un registro
-  protected delete(id: string): Observable<void> {
+  public delete(id: string): Observable<void> {
     this.isLoading = true;
 
     return this.apiService.delete<void>(`${this.path}/${id}`).pipe(

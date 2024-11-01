@@ -3,5 +3,6 @@ export enum Role {
     User = 'user',
     Patient = 'patient',
     Doctor = 'doctor',
-    Receptionist = 'receptionist'
+    Receptionist = 'receptionist',
+    Nurse = 'nurse'
 }

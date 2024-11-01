@@ -1,0 +1,8 @@
+<mat-stepper [linear]="true" #stepper>
+  <mat-step [completed]="personForm?.status" label="Datos personales">
+    <app-person-form
+      [roles]="roles"
+      (formResponse)="handleFormResponse('person', $event)"
+    ></app-person-form>
+  </mat-step>
+</mat-stepper>

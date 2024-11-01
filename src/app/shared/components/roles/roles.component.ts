@@ -24,7 +24,7 @@ export class RolesComponent {
     [Role.Patient]: {color: 'badge-patient', label: 'Paciente'},
     [Role.Doctor]: {color: 'badge-doctor', label: 'Médico'},
     [Role.Receptionist]: {color: 'badge-receptionist', label: 'Receptionista'},
-
+    [Role.Nurse]: {color: 'badge-nurse', label: 'Enfermero/a'},
   };
 
   ngOnInit(): void {

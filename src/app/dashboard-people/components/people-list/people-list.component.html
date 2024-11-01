@@ -1,26 +1,41 @@
 <div class="example-container">
-  @if ( !searchQuery && !(data$ | async)?.length) {
-  <app-table-empty [type]="'empty'"></app-table-empty>
+  @if ( !searchQuery && !(data$ | async)?.length) { @if (isLoading) {
+  <ng-container *ngIf="!columnNames?.length">
+    <div class="spinner-container">
+      <mat-spinner></mat-spinner>
+    </div>
+  </ng-container>
   } @else {
-  <mat-form-field appearance="outline" class="table-search-input">
-    <mat-label>Buscar...</mat-label>
-    <input
-      matInput
-      type="text"
-      placeholder="Buscar..."
-      [ngModel]="searchQuery"
-      (ngModelChange)="onSearch($event)"
-    />
-    <button
-      *ngIf="searchQuery"
-      matSuffix
-      mat-icon-button
-      aria-label="Clear"
-      (click)="clearSearch()"
-    >
-      <mat-icon>close</mat-icon>
-    </button>
-  </mat-form-field>
+  <div class="w-100 text-end">
+    <ng-container *ngTemplateOutlet="buttonCreate"></ng-container>
+  </div>
+
+  <app-table-empty [type]="'empty'"></app-table-empty>
+
+  } } @else {
+  <div class="w-100 d-flex justify-content-between align-items-center mb-3">
+    <mat-form-field appearance="outline" class="table-search-input">
+      <mat-label>Buscar...</mat-label>
+      <input
+        matInput
+        type="text"
+        placeholder="Buscar..."
+        [ngModel]="searchQuery"
+        (ngModelChange)="onSearch($event)"
+      />
+      <button
+        *ngIf="searchQuery"
+        matSuffix
+        mat-icon-button
+        aria-label="Clear"
+        (click)="clearSearch()"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
+    </mat-form-field>
+
+    <ng-container *ngTemplateOutlet="buttonCreate"></ng-container>
+  </div>
 
   <ng-container *ngIf="isLoading || !columnNames?.length">
     <div class="spinner-container">
@@ -86,6 +101,12 @@
   </ng-container>
   } } }
 </div>
+
+<ng-template #buttonCreate>
+  <button mat-flat-button color="primary" (click)="goToCreate()">
+    <mat-icon>add</mat-icon> Nuevo
+  </button>
+</ng-template>
 
 <!-- Definir plantillas personalizadas fuera de la tabla -->
 <ng-template #idTemplate let-row>

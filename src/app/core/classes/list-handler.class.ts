@@ -4,7 +4,6 @@ import { Sort, SortDirection } from '@angular/material/sort';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BehaviorSubject, debounceTime, Observable, of, switchMap } from 'rxjs';
 import * as _ from 'lodash';
-import { T } from '@angular/cdk/keycodes';
 
 export class ListHandler<T> {
   data$!: Observable<T[]>;
@@ -23,7 +22,7 @@ export class ListHandler<T> {
     template?: TemplateRef<any>;
   }[] = [];
   searchQuery: string = '';
-  private searchSubject = new BehaviorSubject<string>('');
+  searchSubject = new BehaviorSubject<string>('');
 
   constructor(
     private service: {
@@ -31,8 +30,8 @@ export class ListHandler<T> {
       isLoading: boolean;
       totalItems: number;
     },
-    private route: ActivatedRoute,
-    private router: Router
+    protected route: ActivatedRoute,
+    protected router: Router
   ) {}
 
   init(): void {
@@ -95,7 +94,7 @@ export class ListHandler<T> {
         limit: this.limit,
         sortBy: this.sortBy,
         order: this.order,
-        search: this.searchQuery,
+        search: this.searchSubject.value,
         filters: JSON.stringify(this.filters),
       },
       queryParamsHandling: 'merge',
@@ -193,4 +192,6 @@ export class ListHandler<T> {
   get columnNames(): string[] {
     return this.columns.map((col) => col.column);
   }
+
+  
 }

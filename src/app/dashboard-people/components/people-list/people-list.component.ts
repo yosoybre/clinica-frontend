@@ -85,6 +85,8 @@ export class PeopleListComponent
   ngOnChanges({ roles }: SimpleChanges): void {
     if (roles && !_.isEqual(roles.previousValue, roles.currentValue)) {
       this.page = 1;
+      this.searchSubject.next('')
+      this.searchQuery = '';
       this.setFilters();
     }
   }
@@ -139,4 +141,25 @@ export class PeopleListComponent
 
     this.updateQueryParams();
   }
+
+
+  goToCreate() {
+    const rolesRoutes: Record<Role, string> = {
+      [Role.Admin]: 'users',
+      [Role.User]: 'users',
+      [Role.Patient]: 'patients',
+      [Role.Doctor]: 'doctors',
+      [Role.Receptionist]: 'receptionists',
+      [Role.Nurse]: 'nurses'
+    }
+
+    let path = 'dashboard/people/';
+
+    if(this.roles.length === 1) {
+      path += rolesRoutes[this.roles[0]]
+    }
+
+    return this.router.navigate([path, 'create']);
+  }
+
 }
