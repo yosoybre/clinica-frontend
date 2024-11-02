@@ -1,4 +1,4 @@
-<nav class="d-none d-md-block">
+<div class="d-none d-md-block text-normal">
     <ng-container *ngFor="let breadcrumb of breadcrumbs; let last = last">
       <ng-container *ngIf="!last; else lastBreadcrumb">
         <ng-container *ngIf="breadcrumb.label !== 'dashboard'"><a mat-button [routerLink]="breadcrumb.url">{{ breadcrumb.label }}</a> /</ng-container>
@@ -8,5 +8,5 @@
         <a mat-button href="javascript:void(0)">{{ breadcrumb.label }}</a> 
       </ng-template>
     </ng-container>
-  </nav>
+  </div>
   

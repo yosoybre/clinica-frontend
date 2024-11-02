@@ -3,7 +3,7 @@
   <p>{{ data.message || "¿Estás seguro de que deseas continuar?" }}</p>
 </mat-dialog-content>
 <mat-dialog-actions align="end">
-  <button mat-button (click)="onCancel()">
+  <button mat-button color="primary" (click)="onCancel()">
     {{ data.cancelText || "Cancelar" }}
   </button>
   <button mat-button color="primary" (click)="onConfirm()">

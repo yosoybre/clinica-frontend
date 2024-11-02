@@ -17,6 +17,7 @@ import { ReceptionistProfileTabComponent } from "../receptionist-profile-tab/rec
 import { NurseProfileTabComponent } from "../nurse-profile-tab/nurse-profile-tab.component";
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatButtonModule } from '@angular/material/button';
 
 interface RoleTab {
   role: Role;
@@ -40,7 +41,7 @@ interface RoleTab {
     PersonProfileTabComponent, UserProfileTabComponent, PatientProfileTabComponent,
     DoctorProfileTabComponent,
     ReceptionistProfileTabComponent,
-    NurseProfileTabComponent, MatIconModule, MatTooltipModule
+    NurseProfileTabComponent, MatIconModule, MatTooltipModule, MatButtonModule
 ],
   templateUrl: './person-profile.component.html',
   styleUrl: './person-profile.component.css',
