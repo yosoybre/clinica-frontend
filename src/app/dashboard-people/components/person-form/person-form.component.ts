@@ -25,6 +25,7 @@ import { Subscription } from 'rxjs';
 import { FormHandler } from '../../../core/classes/form-handler.class';
 import { Person } from '../../../shared/models/person.model';
 import { ActivatedRoute, Router } from '@angular/router';
+import {MatRadioModule} from '@angular/material/radio';
 
 @Component({
   selector: 'app-person-form',
@@ -37,6 +38,7 @@ import { ActivatedRoute, Router } from '@angular/router';
     MatInputModule,
     MatButtonModule,
     MatDatepickerModule,
+    MatRadioModule,
   ],
   providers: [
     {
@@ -125,6 +127,7 @@ export class PersonFormComponent extends FormHandler<Person> {
         [Validators.required /*Validators.pattern(/^\d{4}-\d{2}-\d{2}$/)*/],
       ],
       roles: [[]],
+      gender: ['male', Validators.required]
     });
   }
 }

@@ -5,6 +5,7 @@ import { MatCardModule } from '@angular/material/card';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { Role } from '../../../core/enums/role.enum';
 import { PersonTypePipe } from '../../../shared/pipes/person-type.pipe';
+import {  take } from 'rxjs';
 
 @Component({
   selector: 'app-dashboard-people-page',
@@ -20,10 +21,12 @@ export class DashboardPeoplePageComponent implements OnInit {
   }
 
   ngOnInit(): void {
-      this.activatedRoute.parent?.data.subscribe(data => {
-        this.roles = data['roles'];
-        console.log(this.roles); 
-      });
+    this.activatedRoute.parent?.data
+    .pipe(take(1))
+    .subscribe(data => {
+      this.roles = data['roles'];
+      console.log(this.roles); 
+    });
   }
 
   

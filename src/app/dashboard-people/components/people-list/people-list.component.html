@@ -114,7 +114,10 @@
 </ng-template>
 
 <ng-template #dateOfBirthTemplate let-row>
-  {{ row.date_of_birth | date : "dd/MM/yyyy" }}
+  {{ row.date_of_birth | date : "dd/MM/yyyy" }} <br>
+  <small class="text-muted">({{ row.date_of_birth | age }} 
+    {{ (row.date_of_birth | age) === 1 ? "año" : "años" }})</small>
+  
 </ng-template>
 
 <ng-template #rolesTemplate let-row>
@@ -125,14 +128,16 @@
   {{ row.createdAt | date : "dd/MM/yyyy" }}
 </ng-template>
 
-<ng-template #updatedAtTemplate let-row>
-  {{ row.updatedAt | date : "dd/MM/yyyy" }}
+<ng-template #genderTemplate let-row>
+  {{ row.gender | gender }}
 </ng-template>
 
 <ng-template #actionsTemplate let-row>
-
-
-  <a [routerLink]="'/dashboard/people/' + row._id + '/detail'" mat-icon-button matTooltip="Ver perfil">
+  <a
+    [routerLink]="'/dashboard/people/' + row._id + '/detail'"
+    mat-icon-button
+    matTooltip="Ver perfil"
+  >
     <mat-icon>visibility</mat-icon>
   </a>
 </ng-template>

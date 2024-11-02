@@ -8,5 +8,6 @@ export interface Person {
     date_of_birth: string; // La fecha de nacimiento en formato ISO
     roles: Role[]; // Una lista de roles asignados a la persona
     deleted: boolean; // Indica si la persona ha sido eliminada
-    full_name: string
+    full_name: string;
+    gender: 'male' | 'female'
   }

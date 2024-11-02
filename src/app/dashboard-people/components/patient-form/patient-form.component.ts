@@ -17,7 +17,6 @@ import { FormResponse } from '../../../shared/models/form-response.model';
 import { PatientHttpService } from '../../services/patient-http.service';
 import { Router, ActivatedRoute } from '@angular/router';
 import { BLOOD_TYPES } from '../../../shared/constants/blood-types.constant';
-import { MatListModule } from '@angular/material/list';
 
 @Component({
   selector: 'app-patient-form',

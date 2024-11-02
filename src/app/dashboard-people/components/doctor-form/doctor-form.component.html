@@ -1,1 +1,52 @@
-<p>doctor-form works!</p>
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="container">
+  <div class="row">
+    <div class="col-12 mb-4">
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Especialidades médicas</mat-label>
+        <mat-select formControlName="specialities" multiple>
+          <mat-option
+            *ngFor="let speciality of medicalSpecialities"
+            [value]="speciality"
+          >
+            {{ speciality }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="col-12 mb-4">
+      <small class="text-muted">Especialidades seleccionadas:</small> <br>
+      @for (speciality of form?.get('specialities')?.value || []; track $index) {
+      <mat-chip class="mr-2 mb-2">
+        {{ speciality }}
+      </mat-chip> &nbsp;
+      }
+    </div>
+
+    <div class="col-12 col-md-6 mb-4 mt-3">
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Cédula profesional</mat-label>
+        <input
+          matInput
+          formControlName="professional_license"
+          placeholder="Ingresa un código de 6 dígitos"
+        />
+
+        <mat-error *ngIf="form.get('code')?.hasError('required')"
+          >El código es obligatorio.</mat-error
+        >
+      </mat-form-field>
+    </div>
+
+    <div class="col-12 text-end">
+      <button
+        mat-flat-button
+        color="primary"
+        type="submit"
+        [disabled]="form.invalid || isLoading"
+      >
+        {{ doctorId ? "Editar" : "Guardar" }}
+      </button>
+    </div>
+  </div>
+</form>

@@ -3,9 +3,10 @@ export const DATE_FORMAT = {
     dateInput: 'DD/MM/YYYY',
   },
   display: {
-    dateInput: 'dd/MM/YYYY',
+    dateInput: 'DD/MM/YYYY',
     monthYearLabel: 'MMMM YYYY',
     dateA11yLabel: 'LL',
     monthYearA11yLabel: 'MMMM YYYY',
   },
+  displayPipe: 'dd/MM/YYYY'
 };

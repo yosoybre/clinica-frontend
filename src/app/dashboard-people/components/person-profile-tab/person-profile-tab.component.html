@@ -48,38 +48,38 @@
     </div>
   </div>
 
-  <div class="col-12 col-md-8 col-lg-9 divide-left">
+  <div class="col-12 col-md-8 col-lg-9 divide-left pl-md-4">
 
     <div class="w-100 mb-2">
-      <strong>Nombre</strong> <br />
+      <span class="fw-bold">Nombre</span> <br />
       <span>{{ person?.name }}</span>
     </div>
 
     <div class="w-100 mb-2">
-      <strong>Apellido paterno</strong> <br />
+      <span class="fw-bold">Apellido paterno</span> <br />
       <span>{{ person?.last_name }}</span>
     </div>
 
     <div class="w-100 mb-2">
-      <strong>Apellido materno</strong> <br />
+      <span class="fw-bold">Apellido materno</span > <br />
       <span>{{ person?.second_last_name }}</span>
     </div>
 
     <div class="w-100 mb-2">
-      <strong>Fecha de nacimiento</strong> <br />
+      <span class="fw-bold">Fecha de nacimiento</span> <br />
       <span>{{
-        person?.date_of_birth | date : dateFormat?.display?.dateInput
+        person?.date_of_birth | date : dateFormat?.displayPipe
       }}</span>
     </div>
 
     <div class="w-100 mb-2">
-      <strong>Edad</strong> <br />
+      <span class="fw-bold">Edad</span> <br />
       <span>{{ person?.date_of_birth || "" | age }} {{(person?.date_of_birth || "" | age) === 1 ? 'año':'años'}}</span>
     </div>
 
     <div class="w-100 mb-2">
-      <strong>Género</strong> <br />
-      <span>TODO</span>
+      <span class="fw-bold">Género</span> <br />
+      <span>{{person?.gender | gender}}</span>
     </div>
 
     <button mat-button color="accent" class="text-muted">

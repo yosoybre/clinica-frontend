@@ -11,6 +11,7 @@ import { PersonHttpService } from '../../services/person-http.service';
 import { lastValueFrom } from 'rxjs';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Location } from '@angular/common';
+import { GenderPipe } from '../../../shared/pipes/gender.pipe';
 
 @Component({
   selector: 'app-person-profile-tab',
@@ -21,6 +22,7 @@ import { Location } from '@angular/common';
     MatIconModule,
     MatButtonModule,
     AgePipe,
+    GenderPipe
   ],
   templateUrl: './person-profile-tab.component.html',
   styleUrl: './person-profile-tab.component.css',

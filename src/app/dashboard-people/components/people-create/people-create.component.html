@@ -47,22 +47,23 @@
 </ng-template>
 
 <ng-template #patientTemplate>
-  <!-- Aquí puedes agregar el formulario o el componente para el rol admin -->
-  <app-patient-form [personId]="personForm?.data?._id || ''"
-  (formResponse)="handleFormResponse('patient', $event)"></app-patient-form>
+  <app-patient-form
+    [personId]="personForm?.data?._id || ''"
+    (formResponse)="handleFormResponse('patient', $event)"
+  ></app-patient-form>
 </ng-template>
 
 <ng-template #doctorTemplate>
-  <!-- Aquí puedes agregar el formulario o el componente para el rol admin -->
-  <app-doctor-form></app-doctor-form>
+  <app-doctor-form
+    [personId]="personForm?.data?._id || ''"
+    (formResponse)="handleFormResponse('doctor', $event)"
+  ></app-doctor-form>
 </ng-template>
 
 <ng-template #receptionistTemplate>
-  <!-- Aquí puedes agregar el formulario o el componente para el rol admin -->
   <app-receptionist-form></app-receptionist-form>
 </ng-template>
 
 <ng-template #nurseTemplate>
-  <!-- Aquí puedes agregar el formulario o el componente para el rol admin -->
   <app-nurse-form></app-nurse-form>
 </ng-template>

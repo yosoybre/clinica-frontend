@@ -127,6 +127,7 @@ table {
 .mat-mdc-unelevated-button {
   /* default color */
   --mdc-filled-button-container-color: #387478;
+  border-radius: 5px !important;
 }
 
 .mat-mdc-progress-bar {
@@ -140,5 +141,19 @@ table {
 .mat-mdc-button {
   /* default color */
   --mdc-text-button-label-text-color: #387478;
- 
+}
+
+.fw-bold {
+  font-weight: 500 !important;
+  color: #243642 !important;
+}
+
+.mat-mdc-radio-button.mat-primary {
+  --mdc-radio-selected-hover-icon-color: #387478;
+  --mat-radio-checked-ripple-color: #629584;
+  --mdc-radio-selected-focus-icon-color: #387478;
+  --mdc-radio-selected-icon-color: #387478;
+  --mdc-radio-selected-pressed-icon-color: #387478;
+
+
 }

@@ -30,6 +30,8 @@ import { TableEmptyComponent } from '../../../shared/components/table-empty/tabl
 import { ConfirmationDialogService } from '../../../shared/services/confirmation-dialog.service';
 import { PersonTypePipe } from '../../../shared/pipes/person-type.pipe';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { AgePipe } from '../../../shared/pipes/age.pipe';
+import { GenderPipe } from '../../../shared/pipes/gender.pipe';
 
 @Component({
   selector: 'app-people-list',
@@ -50,7 +52,10 @@ import { MatTooltipModule } from '@angular/material/tooltip';
     MatButtonModule,
     TableEmptyComponent,
     PersonTypePipe,
-    MatTooltipModule, RouterModule
+    MatTooltipModule,
+    RouterModule,
+    AgePipe,
+    GenderPipe
   ],
   templateUrl: './people-list.component.html',
   styleUrl: './people-list.component.css',
@@ -66,8 +71,8 @@ export class PeopleListComponent
   rolesTemplate!: TemplateRef<any>;
   @ViewChild('createdAtTemplate', { static: true })
   createdAtTemplate!: TemplateRef<any>;
-  @ViewChild('updatedAtTemplate', { static: true })
-  updatedAtTemplate!: TemplateRef<any>;
+  @ViewChild('genderTemplate', { static: true })
+  genderTemplate!: TemplateRef<any>;
   @ViewChild('actionsTemplate', { static: true })
   actionsTemplate!: TemplateRef<any>;
 
@@ -118,6 +123,12 @@ export class PeopleListComponent
         template: this.rolesTemplate,
       },
       {
+        column: 'gender',
+        label: 'Género',
+        sortable: true,
+        template: this.genderTemplate,
+      },
+      {
         column: 'createdAt',
         label: 'Fecha de registro',
         sortable: true,
@@ -125,12 +136,7 @@ export class PeopleListComponent
         defaultSortDirection: 'desc',
         template: this.createdAtTemplate,
       },
-      {
-        column: 'updatedAt',
-        label: 'Última modificación',
-        sortable: true,
-        template: this.updatedAtTemplate,
-      },
+
       {
         column: 'actions',
         label: 'Acciones',
