@@ -1,0 +1,137 @@
+import { CommonModule, Location } from '@angular/common';
+import { Component, Input, OnInit, TemplateRef, ViewChild, inject } from '@angular/core';
+import { PersonHttpService } from '../../services/person-http.service';
+import { lastValueFrom } from 'rxjs';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { Person } from '../../../shared/models/person.model';
+import { MatTabsModule } from '@angular/material/tabs';
+import { AvatarComponent } from '../../../shared/components/avatar/avatar.component';
+import { RolesComponent } from '../../../shared/components/roles/roles.component';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { Role } from '../../../core/enums/role.enum';
+import { PersonProfileTabComponent } from '../person-profile-tab/person-profile-tab.component';
+import { UserProfileTabComponent } from '../user-profile-tab/user-profile-tab.component';
+import { PatientProfileTabComponent } from '../patient-profile-tab/patient-profile-tab.component';
+import { DoctorProfileTabComponent } from "../doctor-profile-tab/doctor-profile-tab.component";
+import { ReceptionistProfileTabComponent } from "../receptionist-profile-tab/receptionist-profile-tab.component";
+import { NurseProfileTabComponent } from "../nurse-profile-tab/nurse-profile-tab.component";
+import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
+
+interface RoleTab {
+  role: Role;
+  label: string; // Label personalizado para el rol
+  template: TemplateRef<any>; // Plantilla para el rol
+  icon: string;
+  incomplete?: boolean;
+}
+
+
+@Component({
+  selector: 'app-person-profile',
+  standalone: true,
+  imports: [
+    CommonModule,
+    MatSnackBarModule,
+    MatTabsModule,
+    AvatarComponent,
+    RolesComponent,
+    MatProgressSpinnerModule,
+    PersonProfileTabComponent, UserProfileTabComponent, PatientProfileTabComponent,
+    DoctorProfileTabComponent,
+    ReceptionistProfileTabComponent,
+    NurseProfileTabComponent, MatIconModule, MatTooltipModule
+],
+  templateUrl: './person-profile.component.html',
+  styleUrl: './person-profile.component.css',
+})
+export class PersonProfileComponent implements OnInit {
+  @ViewChild('userTemplate', { static: true }) userTemplate!: TemplateRef<any>;
+  @ViewChild('patientTemplate', { static: true })
+  patientTemplate!: TemplateRef<any>;
+  @ViewChild('doctorTemplate', { static: true })
+  doctorTemplate!: TemplateRef<any>;
+  @ViewChild('receptionistTemplate', { static: true })
+  receptionistTemplate!: TemplateRef<any>;
+  @ViewChild('nurseTemplate', { static: true })
+  nurseTemplate!: TemplateRef<any>;
+  
+  @Input() personId: string = '';
+
+  private readonly personService = inject(PersonHttpService);
+  private readonly location = inject(Location);
+  private _snackBar = inject(MatSnackBar);
+  public person!: Person;
+
+  roleTabs: RoleTab[] = [];
+
+
+  ngOnInit(): void {
+    this.getPersonProfile();
+  }
+
+  private async getPersonProfile(): Promise<void> {
+    try {
+      const { data } = await lastValueFrom(
+        this.personService.getById(this.personId)
+      );
+      this.person = data;
+      this.initializeTabs()
+    } catch (e) {
+      this.openSnackBar('Ocurrió un error al intentar obtener el perfil', 'OK');
+      this.location.back();
+    }
+  }
+
+  private openSnackBar(message: string, action: string) {
+    this._snackBar.open(message, action, {
+      horizontalPosition: 'right',
+      verticalPosition: 'top',
+      duration: 5000,
+    });
+  }
+
+  private initializeTabs(): void {
+    this.roleTabs = this.person.roles.map((role) => {
+      let template!: TemplateRef<any>;
+      let label!: string;
+      let icon!: string;
+
+      switch (role) {
+        case 'user':
+          label = 'Datos de usuario';
+          template = this.userTemplate; // Asegúrate de tener el template definido en el HTML
+          icon = 'manage_accounts';
+          break;
+        case 'patient':
+          label = 'Datos de paciente';
+          template = this.patientTemplate; // Asegúrate de tener el template definido en el HTML
+          icon = 'personal_injury';
+          break;
+        case 'doctor':
+          label = 'Datos del médico';
+          template = this.doctorTemplate; // Asegúrate de tener el template definido en el HTML
+          icon = 'medication';
+          break;
+        case 'receptionist':
+          label = 'Datos del recepcionista';
+          template = this.receptionistTemplate; // Asegúrate de tener el template definido en el HTML
+          icon = 'person_apron';
+          break;
+        case 'nurse':
+          label = 'Datos del enfermero/a';
+          template = this.nurseTemplate; // Asegúrate de tener el template definido en el HTML
+          icon = 'medication';
+          break;
+      }
+
+      return {
+        role,
+        label,
+        template,
+        icon,
+        formResponse: null, // Inicializar con un objeto FormResponse vacío
+      };
+    });
+  }
+}

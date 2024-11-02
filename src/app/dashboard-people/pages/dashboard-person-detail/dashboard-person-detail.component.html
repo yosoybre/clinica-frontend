@@ -1,1 +1,8 @@
-<p>dashboard-person-detail works!</p>
+<div class="w-100 mb-2">
+  <button mat-button (click)="goBack()">
+    <mat-icon>arrow_back</mat-icon> Regresar
+  </button>
+</div>
+
+ <app-person-profile [personId]="personId"></app-person-profile>
+

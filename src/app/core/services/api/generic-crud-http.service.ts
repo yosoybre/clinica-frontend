@@ -75,10 +75,10 @@ export class GenericCrudHttpService<T> {
   }
 
   // Obtener un registro por ID
-  public getById(id: string): Observable<T> {
+  public getById(id: string): Observable<{data: T}> {
     this.isLoading = true;
 
-    return this.apiService.get<T>(`${this.path}/${id}`).pipe(
+    return this.apiService.get<{data: T}>(`${this.path}/${id}`).pipe(
       tap({
         // Cuando la solicitud se completa, establecer loading a false
         next: () => {

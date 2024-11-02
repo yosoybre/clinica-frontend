@@ -31,8 +31,6 @@ import { NurseFormComponent } from '../nurse-form/nurse-form.component';
 import { MatIconModule } from '@angular/material/icon';
 import { Router } from '@angular/router';
 
-
-
 interface RoleStep {
   role: Role;
   label: string; // Label personalizado para el rol
@@ -89,7 +87,10 @@ export class PeopleCreateComponent implements OnInit, AfterViewInit {
     this.initializeTabRoles();
   }
 
-  handleFormResponse(resource: `${Role}` | 'person', response: FormResponse): void {
+  handleFormResponse(
+    resource: `${Role}` | 'person',
+    response: FormResponse
+  ): void {
     if (resource === 'person') {
       this.personForm = response;
 
@@ -116,8 +117,9 @@ export class PeopleCreateComponent implements OnInit, AfterViewInit {
     this.router.navigate([
       'dashboard',
       'people',
-      'detail',
+
       this.personForm?.data?._id,
+      'detail',
     ]);
   }
 

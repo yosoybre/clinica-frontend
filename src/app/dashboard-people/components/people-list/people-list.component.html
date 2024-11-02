@@ -103,7 +103,7 @@
 </div>
 
 <ng-template #buttonCreate>
-  <button mat-flat-button color="primary" (click)="goToCreate()">
+  <button mat-flat-button color="primary" (click)="requestGoToCreate()">
     <mat-icon>add</mat-icon> Nuevo
   </button>
 </ng-template>
@@ -127,4 +127,12 @@
 
 <ng-template #updatedAtTemplate let-row>
   {{ row.updatedAt | date : "dd/MM/yyyy" }}
+</ng-template>
+
+<ng-template #actionsTemplate let-row>
+
+
+  <a [routerLink]="'/dashboard/people/' + row._id + '/detail'" mat-icon-button matTooltip="Ver perfil">
+    <mat-icon>visibility</mat-icon>
+  </a>
 </ng-template>

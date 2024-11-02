@@ -7,7 +7,7 @@ import {
   TemplateRef,
   ViewChild,
 } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Observable } from 'rxjs';
 import { ListHandler } from '../../../core/classes/list-handler.class';
 import { Person } from '../../../shared/models/person.model';
@@ -27,6 +27,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { Role } from '../../../core/enums/role.enum';
 import * as _ from 'lodash';
 import { TableEmptyComponent } from '../../../shared/components/table-empty/table-empty.component';
+import { ConfirmationDialogService } from '../../../shared/services/confirmation-dialog.service';
+import { PersonTypePipe } from '../../../shared/pipes/person-type.pipe';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
   selector: 'app-people-list',
@@ -45,7 +48,9 @@ import { TableEmptyComponent } from '../../../shared/components/table-empty/tabl
     MatIconModule,
     MatInputModule,
     MatButtonModule,
-    TableEmptyComponent
+    TableEmptyComponent,
+    PersonTypePipe,
+    MatTooltipModule, RouterModule
   ],
   templateUrl: './people-list.component.html',
   styleUrl: './people-list.component.css',
@@ -63,6 +68,8 @@ export class PeopleListComponent
   createdAtTemplate!: TemplateRef<any>;
   @ViewChild('updatedAtTemplate', { static: true })
   updatedAtTemplate!: TemplateRef<any>;
+  @ViewChild('actionsTemplate', { static: true })
+  actionsTemplate!: TemplateRef<any>;
 
   @Input() roles: Role[] = [];
 
@@ -71,7 +78,8 @@ export class PeopleListComponent
   constructor(
     private readonly peopleService: PersonHttpService,
     route: ActivatedRoute,
-    router: Router
+    router: Router,
+    private confirmationDialogService: ConfirmationDialogService
   ) {
     super(peopleService, route, router);
   }
@@ -85,7 +93,7 @@ export class PeopleListComponent
   ngOnChanges({ roles }: SimpleChanges): void {
     if (roles && !_.isEqual(roles.previousValue, roles.currentValue)) {
       this.page = 1;
-      this.searchSubject.next('')
+      this.searchSubject.next('');
       this.searchQuery = '';
       this.setFilters();
     }
@@ -123,6 +131,12 @@ export class PeopleListComponent
         sortable: true,
         template: this.updatedAtTemplate,
       },
+      {
+        column: 'actions',
+        label: 'Acciones',
+        sortable: false,
+        template: this.actionsTemplate,
+      },
     ];
   }
 
@@ -142,6 +156,14 @@ export class PeopleListComponent
     this.updateQueryParams();
   }
 
+  requestGoToCreate() {
+    this.openConfirmation(
+      '¿Crear nuevo registro?',
+      'Antes de crear un registro, por favor verifique que no existe, esta confirmación ayuda a no crear registros duplicados.',
+      'Sí, crear nuevo',
+      'Voy a buscar'
+    );
+  }
 
   goToCreate() {
     const rolesRoutes: Record<Role, string> = {
@@ -150,16 +172,36 @@ export class PeopleListComponent
       [Role.Patient]: 'patients',
       [Role.Doctor]: 'doctors',
       [Role.Receptionist]: 'receptionists',
-      [Role.Nurse]: 'nurses'
-    }
+      [Role.Nurse]: 'nurses',
+    };
 
     let path = 'dashboard/people/';
 
-    if(this.roles.length === 1) {
-      path += rolesRoutes[this.roles[0]]
+    if (this.roles.length === 1) {
+      path += rolesRoutes[this.roles[0]];
     }
 
     return this.router.navigate([path, 'create']);
   }
 
+  openConfirmation(
+    title: string,
+    message: string,
+    confirmText: string,
+    cancelText: string
+  ): void {
+    this.confirmationDialogService
+      .confirm({
+        title,
+        message,
+        confirmText,
+        cancelText,
+      })
+      .subscribe((confirmed) => {
+        if (confirmed) {
+          this.goToCreate();
+        } else {
+        }
+      });
+  }
 }

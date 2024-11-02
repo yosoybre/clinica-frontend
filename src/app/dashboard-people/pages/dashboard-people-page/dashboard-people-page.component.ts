@@ -9,7 +9,7 @@ import { PersonTypePipe } from '../../../shared/pipes/person-type.pipe';
 @Component({
   selector: 'app-dashboard-people-page',
   standalone: true,
-  imports: [CommonModule, PeopleListComponent, MatCardModule, PersonTypePipe],
+  imports: [CommonModule, PeopleListComponent, MatCardModule, PersonTypePipe,],
   templateUrl: './dashboard-people-page.component.html',
   styleUrl: './dashboard-people-page.component.css',
 })

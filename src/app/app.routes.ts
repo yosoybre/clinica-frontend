@@ -56,7 +56,7 @@ export const routes: Routes = [
             data: { breadcrumb: 'Nueva Persona' },
           },
           {
-            path: 'detail/:id',
+            path: ':id/detail',
             component: DashboardPersonDetailComponent,
             data: { breadcrumb: 'Detalle de Persona' },
           },

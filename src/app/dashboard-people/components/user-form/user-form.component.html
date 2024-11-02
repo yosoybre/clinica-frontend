@@ -90,6 +90,7 @@
               placeholder="Ingresa tu contraseña"
             />
             <button
+            type="button"
               mat-icon-button
               matSuffix
               (click)="togglePasswordVisibility()"
@@ -104,17 +105,19 @@
           </mat-form-field>
         </div>
 
-        <div class="col-12 text-end">
-          <button
-            mat-flat-button
-            color="primary"
-            type="submit"
-            [disabled]="form.invalid || isLoading"
-          >
-            {{ userId ? "Editar" : "Guardar" }}
-          </button>
-        </div>
+        
       </div>
+    </div>
+
+    <div class="col-12 text-end">
+      <button
+        mat-flat-button
+        color="primary"
+        type="submit"
+        [disabled]="form.invalid || isLoading"
+      >
+        {{ userId ? "Editar" : "Guardar" }}
+      </button>
     </div>
   </div>
 </form>

@@ -73,7 +73,7 @@ export class PatientFormComponent
 
   ngOnChanges({ personId }: SimpleChanges): void {
     if (personId) {
-      this.form.get('person_id')?.setValue(this.personId);
+      this.form?.get('person_id')?.setValue(this.personId);
     }
   }
 

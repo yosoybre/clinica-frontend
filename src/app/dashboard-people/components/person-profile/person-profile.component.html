@@ -1,0 +1,92 @@
+<div class="container profile-layout">
+  @if (person) {
+  <div class="cover-photo position-relative">
+    <img
+      src="images/profile-background.jpg"
+      alt="Imagen de portada"
+      class="w-100"
+      style="height: 250px"
+    />
+
+    <!-- Foto de perfil sobre la portada -->
+    <div class="profile-photo-container">
+      <app-avatar
+        [name]="[person.name, person.last_name]"
+        [size]="120"
+      ></app-avatar>
+    </div>
+  </div>
+
+  <!-- Información básica de la persona -->
+  <div class="text-center mt-5 pt-4">
+    <h3 class="fw-bold">{{ person.full_name }}</h3>
+    <p class="text-muted d-flex justify-content-center align-items-center">
+      <app-roles [roles]="person.roles || []" [maxRoles]="100"></app-roles>
+    </p>
+  </div>
+
+  <!-- Pestañas para mostrar secciones del perfil -->
+  <mat-tab-group class="mt-3">
+    <mat-tab>
+      <ng-template mat-tab-label>
+        Datos personales
+      </ng-template>
+      <div class="p-4">
+        <app-person-profile-tab></app-person-profile-tab>
+      </div>
+    </mat-tab>
+    <ng-container *ngFor="let tabRole of roleTabs">
+      @if (tabRole.role !== 'admin') {
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <span  [matTooltip]="tabRole.incomplete ? 'Datos incompletos. Para un correcto funcionamiento complete la Información' : ''">
+            @if (tabRole.incomplete) {
+              <mat-icon  class="example-tab-icon">warning</mat-icon> &nbsp;
+            }
+            {{tabRole.label}}
+          </span>
+          
+        </ng-template>
+        <div class="p-4">
+          <ng-container *ngIf="tabRole.template; else defaultTemplate">
+            <ng-container *ngTemplateOutlet="tabRole.template"></ng-container>
+          </ng-container>
+        </div>
+      </mat-tab>
+
+      <ng-template #defaultTemplate>
+        <app-person-profile-tab></app-person-profile-tab>
+      </ng-template>
+      }
+    </ng-container>
+  </mat-tab-group>
+  } @else {
+  <div class="spinner-container">
+    <mat-spinner></mat-spinner>
+  </div>
+  }
+</div>
+
+<ng-template #userTemplate>
+  <app-user-profile-tab></app-user-profile-tab>
+</ng-template>
+
+<ng-template #patientTemplate>
+  <!-- Aquí puedes agregar el formulario o el componente para el rol admin -->
+  <app-patient-profile-tab></app-patient-profile-tab>
+</ng-template>
+
+<ng-template #doctorTemplate>
+  <!-- Aquí puedes agregar el formulario o el componente para el rol admin -->
+  <app-doctor-profile-tab></app-doctor-profile-tab>
+</ng-template>
+
+<ng-template #receptionistTemplate>
+  <!-- Aquí puedes agregar el formulario o el componente para el rol admin -->
+  <app-receptionist-profile-tab></app-receptionist-profile-tab>
+</ng-template>
+
+<ng-template #nurseTemplate>
+  <!-- Aquí puedes agregar el formulario o el componente para el rol admin -->
+  <app-nurse-profile-tab></app-nurse-profile-tab>
+</ng-template>
