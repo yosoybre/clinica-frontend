@@ -71,7 +71,7 @@ export class ListHandler<T> {
       });
   }
 
-  private fetchData(): Observable<{ data: T[] }> {
+  protected fetchData(): Observable<{ data: T[] }> {
     const filterReplaced = this.replaceSearchTermInFilters(
       this.filters,
       this.searchSubject.value

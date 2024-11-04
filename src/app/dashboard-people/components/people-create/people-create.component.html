@@ -61,9 +61,15 @@
 </ng-template>
 
 <ng-template #receptionistTemplate>
-  <app-receptionist-form></app-receptionist-form>
+  <app-receptionist-form
+    [personId]="personForm?.data?._id || ''"
+    (formResponse)="handleFormResponse('nurse', $event)"
+  ></app-receptionist-form>
 </ng-template>
 
 <ng-template #nurseTemplate>
-  <app-nurse-form></app-nurse-form>
+  <app-nurse-form
+    [personId]="personForm?.data?._id || ''"
+    (formResponse)="handleFormResponse('nurse', $event)"
+  ></app-nurse-form>
 </ng-template>

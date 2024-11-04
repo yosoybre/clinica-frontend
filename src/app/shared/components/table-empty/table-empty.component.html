@@ -1,23 +1,17 @@
 <div class="table-empty">
-    <div class="w-100 text-center">
-        <div>
-            @if (type ==='not-found') {
-                <img style="max-width: 300px;" src="images/not-found.png" alt="">
-            } @else {
-                <img style="max-width: 300px;" src="images/empty.png" alt="">
-            }
-    
-        </div>
-        <br>
-        <div class="w-100 h5">
-            @if (type ==='not-found') {
-                No se encontró
-            } @else {
-                Sin registros
-            }
-    
-            
-        </div>
+  <div class="w-100 text-center">
+    <div>
+      @if (type ==='not-found') {
+      <img style="max-width: 300px" src="images/not-found.png" alt="" />
+      } @else {
+      <img style="max-width: 300px" src="images/empty.png" alt="" />
+      }
     </div>
-    
+    <br />
+    <div class="w-100 h5">
+      @if (type ==='not-found') { No se encontró } @else { Sin registros }
+      <ng-content #bottomTemplate></ng-content>
+      
+    </div>
+  </div>
 </div>

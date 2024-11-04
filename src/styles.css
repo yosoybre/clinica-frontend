@@ -73,6 +73,7 @@ background-color: #387478 !important;
   align-items: center;
   height: 50vh; /* Ocupa toda la altura de la pantalla */
   width: 100%; /* Ocupa todo el ancho del contenedor */
+  min-width: 400px;
 }
 
 .table-title {
@@ -130,6 +131,15 @@ table {
   border-radius: 5px !important;
 }
 
+.mat-mdc-outlined-button {
+  border-radius: 5px !important;
+}
+
+
+.mat-mdc-outlined-button:not(:disabled) {
+  color: #243642 !important ;
+}
+
 .mat-mdc-progress-bar {
   /* default/primary color */
   --mdc-linear-progress-active-indicator-color: #387478;
@@ -154,6 +164,50 @@ table {
   --mdc-radio-selected-focus-icon-color: #387478;
   --mdc-radio-selected-icon-color: #387478;
   --mdc-radio-selected-pressed-icon-color: #387478;
+}
+
+.snackbar-success {
+  --mdc-snackbar-container-color: #198754;
+  --mdc-snackbar-supporting-text-color: rgba(255, 255, 255, 0.87);
+}
+
+.snackbar-error {
+  --mdc-snackbar-container-color: rgb(220, 53, 69);
+  --mdc-snackbar-supporting-text-color: rgba(255, 255, 255, 0.87);
+}
+
+.mat-mdc-tooltip-trigger {
+  display: flex;
+  align-items: center;
+}
+
+/* Estilos para navegadores WebKit (Chrome, Safari, Edge) */
+::-webkit-scrollbar {
+  width: 8px;                /* Ancho del scroll vertical */
+  height: 8px;               /* Ancho del scroll horizontal */
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #d1d1d1;    /* Color de la barra de scroll */
+  border-radius: 4px;        /* Bordes redondeados de la barra de scroll */
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #a8a8a8;    /* Color de la barra al pasar el cursor */
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;       /* Color de fondo del área de scroll */
+  border-radius: 4px;
+}
+
+/* Opcional: Estilos para Firefox */
+* {
+  scrollbar-width: thin;            /* Anchura de la barra: thin, auto o none */
+  scrollbar-color: #d8d8d8 #f1f1f1;    /* Color de la barra y fondo */
+}
 
 
+.mdc-switch__track::after {
+  background: #387478 !important;
 }

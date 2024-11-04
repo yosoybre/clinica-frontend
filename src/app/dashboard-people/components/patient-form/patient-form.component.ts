@@ -1,7 +1,20 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  Output,
+  SimpleChanges,
+} from '@angular/core';
 import { Patient } from '../../../shared/models/patient-model';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormBuilder,
+  FormControl,
+  FormsModule,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatOptionModule } from '@angular/material/core';
@@ -10,13 +23,15 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { Subscription } from 'rxjs';
+import { lastValueFrom, Subscription } from 'rxjs';
 import { FormHandler } from '../../../core/classes/form-handler.class';
 import { LoginMethodsComponent } from '../../../shared/components/login-methods/login-methods.component';
 import { FormResponse } from '../../../shared/models/form-response.model';
 import { PatientHttpService } from '../../services/patient-http.service';
 import { Router, ActivatedRoute } from '@angular/router';
 import { BLOOD_TYPES } from '../../../shared/constants/blood-types.constant';
+import { Role } from '../../../core/enums/role.enum';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 @Component({
   selector: 'app-patient-form',
@@ -34,6 +49,7 @@ import { BLOOD_TYPES } from '../../../shared/constants/blood-types.constant';
     MatChipsModule,
     LoginMethodsComponent,
     MatIconModule,
+    MatProgressSpinnerModule
   ],
   templateUrl: './patient-form.component.html',
   styleUrl: './patient-form.component.css',
@@ -42,14 +58,9 @@ export class PatientFormComponent
   extends FormHandler<Patient>
   implements OnChanges
 {
-  @Input() personId: string = '';
-  @Input()
-  set patientId(value: string) {
-    this.resourceId = value;
-  }
+  @Input() personId!: string;
   @Output() formResponse = new EventEmitter<FormResponse>();
-
-  private formResponseSubscription!: Subscription;
+  @Output() cancelClicked = new EventEmitter<boolean>();
 
   public allergyInput = new FormControl('');
 
@@ -64,21 +75,24 @@ export class PatientFormComponent
     super(patientService, route, router);
   }
 
-
   ngOnInit(): void {
     this.setForm();
     this.subscribeToEvents();
   }
 
   ngOnChanges({ personId }: SimpleChanges): void {
-    if (personId) {
-      this.form?.get('person_id')?.setValue(this.personId);
+    if (personId && this.personId) {
+      this.resourceId = this.personId;
+      this.init(Role.Patient);
     }
   }
 
   ngOnDestroy(): void {
     if (this.formResponseSubscription) {
       this.formResponseSubscription.unsubscribe();
+    }
+    if (this.roleDataSubscription) {
+      this.roleDataSubscription.unsubscribe();
     }
   }
 
@@ -87,7 +101,7 @@ export class PatientFormComponent
       observations: [''],
       allergies: [[]],
       blood_type: [''],
-      person_id: ['', Validators.required],
+      person_id: [this.resourceId || '', Validators.required],
     });
   }
 
@@ -96,7 +110,7 @@ export class PatientFormComponent
     if (allergy && !this.form.value.allergies.includes(allergy)) {
       let previousAlergies = this.form.get('allergies')?.value || [];
 
-      previousAlergies = [...previousAlergies, allergy]
+      previousAlergies = [...previousAlergies, allergy];
 
       this.form.get('allergies')?.setValue(previousAlergies);
       this.allergyInput.reset();
@@ -113,9 +127,32 @@ export class PatientFormComponent
   private subscribeToEvents() {
     this.formResponseSubscription = this.formResponse$.subscribe((response) => {
       if (response) {
-        // Manejar la respuesta aquí
         this.formResponse.emit(response);
       }
     });
+    this.roleDataSubscription = this.roleDataFound$.subscribe((data) => {
+      if (data) {
+        this.fillFormForEdition(data);
+      }
+    });
+  }
+
+  private fillFormForEdition({
+    blood_type,
+    allergies,
+    observations,
+  }: Patient): void {
+    this.form.get('person_id')?.setValue(this.resourceId);
+    this.form.get('blood_type')?.setValue(blood_type);
+    this.form.get('allergies')?.setValue(allergies);
+    this.form.get('observations')?.setValue(observations);
+  }
+
+  onCancelClick() {
+    if(this.isEdition || this.router.url.includes('detail')) {
+      return this.cancelClicked.emit(true);
+    }
+
+    this.onOmitClicked()
   }
 }

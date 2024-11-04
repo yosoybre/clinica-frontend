@@ -13,6 +13,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { lastValueFrom } from 'rxjs';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { AuthService } from '../../services/auth.service';
+import { SnackbarService } from '../../../shared/services/snackbar.service';
 
 @Component({
   selector: 'app-login-code',
@@ -33,7 +34,7 @@ export class LoginCodeComponent {
   loading = false;
 
   private authService = inject(AuthService);
-  private _snackBar = inject(MatSnackBar);
+  private snackbarService = inject(SnackbarService);
 
   constructor(private formBuilder: FormBuilder) {
     // Inicializar el formulario
@@ -58,18 +59,12 @@ export class LoginCodeComponent {
       } catch (e) {
         // @ts-ignore
         const message = e?.error?.message || 'No fue posible iniciar sesión';
-        this.openSnackBar(message, 'OK');
+        this.snackbarService.openSnackBar(message, 'OK', 'error');
       }
 
       this.loading = false;
     }
   }
 
-  private openSnackBar(message: string, action: string) {
-    this._snackBar.open(message, action, {
-      horizontalPosition: 'right',
-      verticalPosition: 'top',
-      duration: 5000,
-    });
-  }
+  
 }

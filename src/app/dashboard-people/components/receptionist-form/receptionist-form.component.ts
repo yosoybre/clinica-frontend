@@ -1,12 +1,124 @@
-import { Component } from '@angular/core';
-
+import {
+  Component,
+  EventEmitter,
+  inject,
+  Input,
+  OnChanges,
+  Output,
+  SimpleChanges,
+} from '@angular/core';
+import { FormHandler } from '../../../core/classes/form-handler.class';
+import { FormResponse } from '../../../shared/models/form-response.model';
+import {
+  FormBuilder,
+  FormsModule,
+  ReactiveFormsModule,
+} from '@angular/forms';
+import { Router, ActivatedRoute } from '@angular/router';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatOptionModule } from '@angular/material/core';
+import { MatSelectModule } from '@angular/material/select';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { CommonModule } from '@angular/common';
+import { CatalogHttpService } from '../../../shared/services/catalog-http.service';
+import { Role } from '../../../core/enums/role.enum';
+import { Nurse } from '../../../shared/models/nurse.model.';
+import { Receptionist } from '../../../shared/models/receptionist.model';
+import { ReceptionistHttpService } from '../../services/receptionist-http.service';
 @Component({
   selector: 'app-receptionist-form',
   standalone: true,
-  imports: [],
+  imports: [
+    CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule,
+    MatOptionModule,
+    MatSelectModule,
+    MatChipsModule,
+    MatIconModule,
+  ],
   templateUrl: './receptionist-form.component.html',
   styleUrl: './receptionist-form.component.css'
 })
-export class ReceptionistFormComponent {
+export class ReceptionistFormComponent extends FormHandler<Receptionist>
+implements OnChanges
+{
+@Input() personId!: string;
+@Output() formResponse = new EventEmitter<FormResponse>();
+@Output() cancelClicked = new EventEmitter<boolean>();
+public medicalSpecialities: string[] = [];
 
+private catalogService = inject(CatalogHttpService);
+
+constructor(
+  private fb: FormBuilder,
+  router: Router,
+  route: ActivatedRoute,
+  private receptionistService: ReceptionistHttpService
+) {
+  super(receptionistService, route, router);
+}
+
+ngOnInit(): void {
+  this.setForm();
+  this.subscribeToEvents();
+}
+
+ngOnChanges({ personId }: SimpleChanges): void {
+  if (personId && this.personId) {
+    this.resourceId = this.personId;
+    this.init(Role.Receptionist);
+  }
+}
+
+ngOnDestroy(): void {
+  if (this.formResponseSubscription) {
+    this.formResponseSubscription.unsubscribe();
+  }
+  if (this.roleDataSubscription) {
+    this.roleDataSubscription.unsubscribe();
+  }
+}
+
+private setForm() {
+  this.form = this.fb.group({
+    
+  });
+}
+
+
+
+private subscribeToEvents() {
+  this.formResponseSubscription = this.formResponse$.subscribe((response) => {
+    if (response) {
+      this.formResponse.emit(response);
+    }
+  });
+  this.roleDataSubscription = this.roleDataFound$.subscribe((data) => {
+    if (data) {
+      this.fillFormForEdition(data);
+    }
+  });
+}
+
+private fillFormForEdition({
+
+}: Receptionist): void {
+  //this.form.get('person_id')?.setValue(this.resourceId);
+  
+}
+
+onCancelClick() {
+  if (this.isEdition || this.router.url.includes('detail')) {
+    return this.cancelClicked.emit(true);
+  }
+
+  this.onOmitClicked();
+}
 }

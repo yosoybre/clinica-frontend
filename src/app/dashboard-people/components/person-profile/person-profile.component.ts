@@ -1,5 +1,12 @@
 import { CommonModule, Location } from '@angular/common';
-import { Component, Input, OnInit, TemplateRef, ViewChild, inject } from '@angular/core';
+import {
+  Component,
+  Input,
+  OnInit,
+  TemplateRef,
+  ViewChild,
+  inject,
+} from '@angular/core';
 import { PersonHttpService } from '../../services/person-http.service';
 import { lastValueFrom } from 'rxjs';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
@@ -12,12 +19,13 @@ import { Role } from '../../../core/enums/role.enum';
 import { PersonProfileTabComponent } from '../person-profile-tab/person-profile-tab.component';
 import { UserProfileTabComponent } from '../user-profile-tab/user-profile-tab.component';
 import { PatientProfileTabComponent } from '../patient-profile-tab/patient-profile-tab.component';
-import { DoctorProfileTabComponent } from "../doctor-profile-tab/doctor-profile-tab.component";
-import { ReceptionistProfileTabComponent } from "../receptionist-profile-tab/receptionist-profile-tab.component";
-import { NurseProfileTabComponent } from "../nurse-profile-tab/nurse-profile-tab.component";
+import { DoctorProfileTabComponent } from '../doctor-profile-tab/doctor-profile-tab.component';
+import { ReceptionistProfileTabComponent } from '../receptionist-profile-tab/receptionist-profile-tab.component';
+import { NurseProfileTabComponent } from '../nurse-profile-tab/nurse-profile-tab.component';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatButtonModule } from '@angular/material/button';
+import { SnackbarService } from '../../../shared/services/snackbar.service';
 
 interface RoleTab {
   role: Role;
@@ -26,7 +34,6 @@ interface RoleTab {
   icon: string;
   incomplete?: boolean;
 }
-
 
 @Component({
   selector: 'app-person-profile',
@@ -38,11 +45,16 @@ interface RoleTab {
     AvatarComponent,
     RolesComponent,
     MatProgressSpinnerModule,
-    PersonProfileTabComponent, UserProfileTabComponent, PatientProfileTabComponent,
+    PersonProfileTabComponent,
+    UserProfileTabComponent,
+    PatientProfileTabComponent,
     DoctorProfileTabComponent,
     ReceptionistProfileTabComponent,
-    NurseProfileTabComponent, MatIconModule, MatTooltipModule, MatButtonModule
-],
+    NurseProfileTabComponent,
+    MatIconModule,
+    MatTooltipModule,
+    MatButtonModule,
+  ],
   templateUrl: './person-profile.component.html',
   styleUrl: './person-profile.component.css',
 })
@@ -56,16 +68,15 @@ export class PersonProfileComponent implements OnInit {
   receptionistTemplate!: TemplateRef<any>;
   @ViewChild('nurseTemplate', { static: true })
   nurseTemplate!: TemplateRef<any>;
-  
+
   @Input() personId: string = '';
 
   private readonly personService = inject(PersonHttpService);
   private readonly location = inject(Location);
-  private _snackBar = inject(MatSnackBar);
+  private snackbarService = inject(SnackbarService);
   public person!: Person;
 
   roleTabs: RoleTab[] = [];
-
 
   ngOnInit(): void {
     this.getPersonProfile();
@@ -73,23 +84,19 @@ export class PersonProfileComponent implements OnInit {
 
   private async getPersonProfile(): Promise<void> {
     try {
-      const { data } = await lastValueFrom(
+      const person = await lastValueFrom(
         this.personService.getById(this.personId)
       );
-      this.person = data;
-      this.initializeTabs()
+      this.person = person;
+      this.initializeTabs();
     } catch (e) {
-      this.openSnackBar('Ocurrió un error al intentar obtener el perfil', 'OK');
+      this.snackbarService.openSnackBar(
+        'Ocurrió un error al intentar obtener el perfil',
+        'OK',
+        'error'
+      );
       this.location.back();
     }
-  }
-
-  private openSnackBar(message: string, action: string) {
-    this._snackBar.open(message, action, {
-      horizontalPosition: 'right',
-      verticalPosition: 'top',
-      duration: 5000,
-    });
   }
 
   private initializeTabs(): void {
@@ -134,5 +141,17 @@ export class PersonProfileComponent implements OnInit {
         formResponse: null, // Inicializar con un objeto FormResponse vacío
       };
     });
+  }
+
+   onRoleVerification(role: `${Role}`, roleIsComplete: boolean): void {
+    const index = this.roleTabs.findIndex(roleTab => roleTab.role === role);
+    
+    if(index > -1) {
+      this.roleTabs[index].incomplete = !roleIsComplete;
+    }
+  }
+
+  onReloadResource(): void {
+    this.getPersonProfile();
   }
 }

@@ -1,64 +1,82 @@
-<form [formGroup]="form" (ngSubmit)="onSubmit()" class="container">
-  <div class="row">
-    <div class="col-12 col-md-6 mb-4">
-      <mat-form-field appearance="outline" class="w-100">
-        <mat-label>Tipo de sangre</mat-label>
-        <mat-select formControlName="blood_type">
-          <mat-option
-            *ngFor="let bloodType of bloodTypes"
-            [value]="bloodType.type"
-          >
-            {{ bloodType.type }} | {{ bloodType.description }}
-          </mat-option>
-        </mat-select>
-      </mat-form-field>
-    </div>
-    <!-- Sección de Alergias -->
-    <div class="col-12 mb-4">
-      <mat-form-field appearance="outline" class="w-100">
-        <mat-label>Alergias</mat-label>
-        <input
-          matInput
-          [formControl]="allergyInput"
-          placeholder="Agrega una alergia"
-          (keyup.enter)="addAllergy()"
-        />
-        <button type="button" mat-icon-button matSuffix (click)="addAllergy()">
-          <mat-icon>add</mat-icon>
+@if (isLoading) {
+  <div class="spinner-container">
+    <mat-spinner></mat-spinner>
+  </div>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="container">
+    <div class="row">
+      <div class="col-12 col-md-6 mb-4">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Tipo de sangre</mat-label>
+          <mat-select formControlName="blood_type">
+            <mat-option
+              *ngFor="let bloodType of bloodTypes"
+              [value]="bloodType.type"
+            >
+              {{ bloodType.type }} | {{ bloodType.description }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <!-- Sección de Alergias -->
+      <div class="col-12 mb-4">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Alergias</mat-label>
+          <input
+            matInput
+            [formControl]="allergyInput"
+            placeholder="Agrega una alergia"
+            (keyup.enter)="addAllergy()"
+          />
+          <button type="button" mat-icon-button matSuffix (click)="addAllergy()">
+            <mat-icon>add</mat-icon>
+          </button>
+        </mat-form-field>
+        <mat-chip
+          class="mr-2"
+          *ngFor="let allergy of form.value.allergies; let i = index"
+          (removed)="removeAllergy(i)"
+          removable
+        >
+          {{ allergy }}
+          <mat-icon matChipRemove>cancel</mat-icon>
+        </mat-chip>
+        &nbsp;
+      </div>
+  
+      <div class="col-12 mb-4">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Observaciones generales</mat-label>
+  
+          <textarea
+            matInput
+            placeholder="Observaciones generales del paciente (opcional)..."
+            formControlName="observations"
+          ></textarea>
+        </mat-form-field>
+      </div>
+  
+      <div class="col-12 text-end">
+        <button
+          mat-stroked-button
+          type="button"
+          [disabled]="isLoading"
+          (click)="onCancelClick()"
+        >
+          {{isEdition ? 'Cancelar' : 'Omitir'}}
         </button>
-      </mat-form-field>
-      <mat-chip
-        class="mr-2"
-        *ngFor="let allergy of form.value.allergies; let i = index"
-        (removed)="removeAllergy(i)"
-        removable
-      >
-        {{ allergy }}
-        <mat-icon matChipRemove>cancel</mat-icon>
-      </mat-chip>
-    </div>
-
-    <div class="col-12 mb-4">
-      <mat-form-field appearance="outline" class="w-100">
-        <mat-label>Observaciones generales</mat-label>
-
-        <textarea
-          matInput
-          placeholder="Observaciones generales del paciente (opcional)..."
-          formControlName="observations"
-        ></textarea>
-      </mat-form-field>
-    </div>
-
-    <div class="col-12 text-end">
+        &nbsp;
         <button
           mat-flat-button
           color="primary"
           type="submit"
           [disabled]="form.invalid || isLoading"
         >
-          {{ patientId ? "Editar" : "Guardar" }}
+          {{ isEdition ? "Editar" : "Guardar" }}
         </button>
       </div>
-  </div>
-</form>
+    </div>
+  </form>
+}
+
+

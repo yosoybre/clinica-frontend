@@ -114,10 +114,11 @@
 </ng-template>
 
 <ng-template #dateOfBirthTemplate let-row>
-  {{ row.date_of_birth | date : "dd/MM/yyyy" }} <br>
-  <small class="text-muted">({{ row.date_of_birth | age }} 
-    {{ (row.date_of_birth | age) === 1 ? "año" : "años" }})</small>
-  
+  {{ row.date_of_birth | date : "dd/MM/yyyy" }} <br />
+  <small class="text-muted"
+    >({{ row.date_of_birth | age }}
+    {{ (row.date_of_birth | age) === 1 ? "año" : "años" }})</small
+  >
 </ng-template>
 
 <ng-template #rolesTemplate let-row>
@@ -133,11 +134,19 @@
 </ng-template>
 
 <ng-template #actionsTemplate let-row>
-  <a
-    [routerLink]="'/dashboard/people/' + row._id + '/detail'"
-    mat-icon-button
-    matTooltip="Ver perfil"
-  >
-    <mat-icon>visibility</mat-icon>
-  </a>
+  <button mat-icon-button [matMenuTriggerFor]="menu">
+    <mat-icon>more_vert</mat-icon>
+  </button>
+  <mat-menu #menu="matMenu">
+    <a
+      [routerLink]="'/dashboard/people/' + row._id + '/detail'"
+      mat-menu-item
+      matTooltip="Ver perfil"
+    >
+      <mat-icon>visibility</mat-icon> Ver perfil
+    </a>
+    <button (click)="confirmDeletePerson(row)"  mat-menu-item matTooltip="Eliminar">
+      <mat-icon>delete</mat-icon> Eliminar
+    </button>
+  </mat-menu>
 </ng-template>

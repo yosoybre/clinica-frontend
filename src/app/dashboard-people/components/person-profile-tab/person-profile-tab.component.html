@@ -49,7 +49,6 @@
   </div>
 
   <div class="col-12 col-md-8 col-lg-9 divide-left pl-md-4">
-
     <div class="w-100 mb-2">
       <span class="fw-bold">Nombre</span> <br />
       <span>{{ person?.name }}</span>
@@ -61,36 +60,47 @@
     </div>
 
     <div class="w-100 mb-2">
-      <span class="fw-bold">Apellido materno</span > <br />
+      <span class="fw-bold">Apellido materno</span> <br />
       <span>{{ person?.second_last_name }}</span>
     </div>
 
     <div class="w-100 mb-2">
       <span class="fw-bold">Fecha de nacimiento</span> <br />
-      <span>{{
-        person?.date_of_birth | date : dateFormat?.displayPipe
-      }}</span>
+      <span>{{ person?.date_of_birth | date : dateFormat?.displayPipe }}</span>
     </div>
 
     <div class="w-100 mb-2">
       <span class="fw-bold">Edad</span> <br />
-      <span>{{ person?.date_of_birth || "" | age }} {{(person?.date_of_birth || "" | age) === 1 ? 'año':'años'}}</span>
+      <span
+        >{{ person?.date_of_birth || "" | age }}
+        {{ (person?.date_of_birth || "" | age) === 1 ? "año" : "años" }}</span
+      >
     </div>
 
     <div class="w-100 mb-2">
       <span class="fw-bold">Género</span> <br />
-      <span>{{person?.gender | gender}}</span>
+      <span>{{ person?.gender | gender }}</span>
     </div>
 
-    <button mat-button color="accent" class="text-muted">
+    <button
+      mat-button
+      color="accent"
+      class="text-muted"
+      (click)="openEditDialog()"
+    >
       <mat-icon>edit</mat-icon> Modificar Información personal
     </button>
 
     <mat-divider class="my-4"></mat-divider>
 
-    <button mat-button color="warn" class="text-danger" (click)="confirmDeletePerson()">
-        <mat-icon>delete</mat-icon> Eliminar persona
-      </button>
+    <button
+      mat-button
+      color="warn"
+      class="text-danger"
+      (click)="confirmDeletePerson()"
+    >
+      <mat-icon>delete</mat-icon> Eliminar persona
+    </button>
   </div>
 </div>
 

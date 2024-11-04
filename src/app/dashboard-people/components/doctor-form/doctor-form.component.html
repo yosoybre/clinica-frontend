@@ -29,23 +29,32 @@
         <input
           matInput
           formControlName="professional_license"
-          placeholder="Ingresa un código de 6 dígitos"
+          placeholder="Ingresa la licencia profesional del médico"
         />
 
         <mat-error *ngIf="form.get('code')?.hasError('required')"
-          >El código es obligatorio.</mat-error
+          >La cédula profesional es obligatoria.</mat-error
         >
       </mat-form-field>
     </div>
 
     <div class="col-12 text-end">
       <button
+          mat-stroked-button
+          type="button"
+          [disabled]="isLoading"
+          (click)="onCancelClick()"
+        >
+          {{isEdition ? 'Cancelar' : 'Omitir'}}
+        </button>
+        &nbsp;
+      <button
         mat-flat-button
         color="primary"
         type="submit"
         [disabled]="form.invalid || isLoading"
       >
-        {{ doctorId ? "Editar" : "Guardar" }}
+        {{ isEdition ? "Editar" : "Guardar" }}
       </button>
     </div>
   </div>

@@ -22,9 +22,7 @@
     <h3 class="fw-bold">{{ person.full_name }}</h3>
     <p class="text-muted d-flex justify-content-center align-items-center">
       <app-roles [roles]="person.roles || []" [maxRoles]="100"></app-roles>
-      <button mat-button >
-        <mat-icon>add</mat-icon> Asignar nuevo rol
-      </button>
+      <button mat-button><mat-icon>add</mat-icon> Asignar nuevo rol</button>
     </p>
   </div>
 
@@ -33,10 +31,14 @@
     <mat-tab>
       <ng-template mat-tab-label> Datos personales </ng-template>
       <div class="p-4">
-        <app-person-profile-tab [person]="person"></app-person-profile-tab>
+        <app-person-profile-tab
+          [person]="person"
+          (reloadResource)="onReloadResource()"
+        ></app-person-profile-tab>
       </div>
     </mat-tab>
     <ng-container *ngFor="let tabRole of roleTabs">
+      {{tabRole.role}}
       @if (tabRole.role !== 'admin') {
       <mat-tab>
         <ng-template mat-tab-label>
@@ -48,20 +50,18 @@
             "
           >
             @if (tabRole.incomplete) {
-            <mat-icon class="example-tab-icon">warning</mat-icon> &nbsp; }
+            <mat-icon class="example-tab-icon text-warning">warning</mat-icon>
+            &nbsp; }
             {{ tabRole.label }}
           </span>
         </ng-template>
         <div class="p-4">
-          <ng-container *ngIf="tabRole.template; else defaultTemplate">
+          <ng-container *ngIf="tabRole.template">
             <ng-container *ngTemplateOutlet="tabRole.template"></ng-container>
           </ng-container>
         </div>
       </mat-tab>
 
-      <ng-template #defaultTemplate>
-        <app-person-profile-tab></app-person-profile-tab>
-      </ng-template>
       }
     </ng-container>
   </mat-tab-group>
@@ -73,25 +73,36 @@
 </div>
 
 <ng-template #userTemplate>
-  <app-user-profile-tab></app-user-profile-tab>
+  <app-user-profile-tab
+    [person]="person"
+    (roleCompletion)="onRoleVerification('user', $event)"
+  ></app-user-profile-tab>
 </ng-template>
 
 <ng-template #patientTemplate>
-  <!-- Aquí puedes agregar el formulario o el componente para el rol admin -->
-  <app-patient-profile-tab></app-patient-profile-tab>
+  <app-patient-profile-tab
+    [person]="person"
+    (roleCompletion)="onRoleVerification('patient', $event)"
+  ></app-patient-profile-tab>
 </ng-template>
 
 <ng-template #doctorTemplate>
-  <!-- Aquí puedes agregar el formulario o el componente para el rol admin -->
-  <app-doctor-profile-tab></app-doctor-profile-tab>
+  <app-doctor-profile-tab
+    [person]="person"
+    (roleCompletion)="onRoleVerification('doctor', $event)"
+  ></app-doctor-profile-tab>
 </ng-template>
 
 <ng-template #receptionistTemplate>
-  <!-- Aquí puedes agregar el formulario o el componente para el rol admin -->
-  <app-receptionist-profile-tab></app-receptionist-profile-tab>
+  <app-receptionist-profile-tab
+    [person]="person"
+    (roleCompletion)="onRoleVerification('receptionist', $event)"
+  ></app-receptionist-profile-tab>
 </ng-template>
 
 <ng-template #nurseTemplate>
-  <!-- Aquí puedes agregar el formulario o el componente para el rol admin -->
-  <app-nurse-profile-tab></app-nurse-profile-tab>
+  <app-nurse-profile-tab
+    [person]="person"
+    (roleCompletion)="onRoleVerification('nurse', $event)"
+  ></app-nurse-profile-tab>
 </ng-template>

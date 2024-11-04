@@ -1,0 +1,28 @@
+<div class="p-3 py-5">
+  <div class="w-100 fw-bold mb-4 h5 px-3 mb-5">
+    Datos de {{[role] | personType: false }}
+  </div>
+  @switch (roleForm) { @case ('person') {
+  <app-person-form
+    [personId]="person._id"
+    (cancelClicked)="onCancelClick()"
+    (formResponse)="handleFormResponse($event)"
+  ></app-person-form>
+  } 
+  @case ('patient') {
+    <app-patient-form
+      [personId]="person._id"
+      (cancelClicked)="onCancelClick()"
+      (formResponse)="handleFormResponse($event)"
+    ></app-patient-form>
+    }
+    @case ('doctor') {
+      <app-doctor-form
+      [personId]="person._id"
+      (cancelClicked)="onCancelClick()"
+      (formResponse)="handleFormResponse($event)"
+    ></app-doctor-form>
+    }
+  
+}
+</div>

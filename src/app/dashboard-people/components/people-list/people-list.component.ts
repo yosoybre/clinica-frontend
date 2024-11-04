@@ -1,5 +1,6 @@
 import {
   Component,
+  inject,
   Input,
   OnChanges,
   OnInit,
@@ -8,7 +9,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { Observable } from 'rxjs';
+import { lastValueFrom, Observable } from 'rxjs';
 import { ListHandler } from '../../../core/classes/list-handler.class';
 import { Person } from '../../../shared/models/person.model';
 import { PersonHttpService } from '../../services/person-http.service';
@@ -32,6 +33,8 @@ import { PersonTypePipe } from '../../../shared/pipes/person-type.pipe';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { AgePipe } from '../../../shared/pipes/age.pipe';
 import { GenderPipe } from '../../../shared/pipes/gender.pipe';
+import { MatMenuModule } from '@angular/material/menu';
+import { SnackbarService } from '../../../shared/services/snackbar.service';
 
 @Component({
   selector: 'app-people-list',
@@ -55,7 +58,8 @@ import { GenderPipe } from '../../../shared/pipes/gender.pipe';
     MatTooltipModule,
     RouterModule,
     AgePipe,
-    GenderPipe
+    GenderPipe,
+    MatMenuModule,
   ],
   templateUrl: './people-list.component.html',
   styleUrl: './people-list.component.css',
@@ -79,12 +83,14 @@ export class PeopleListComponent
   @Input() roles: Role[] = [];
 
   override data$!: Observable<Person[]>;
+  currentPersonSelected: Person | null = null;
 
   constructor(
     private readonly peopleService: PersonHttpService,
     route: ActivatedRoute,
     router: Router,
-    private confirmationDialogService: ConfirmationDialogService
+    private confirmationDialogService: ConfirmationDialogService,
+    private readonly snackbarService: SnackbarService,
   ) {
     super(peopleService, route, router);
   }
@@ -156,6 +162,14 @@ export class PeopleListComponent
         { second_last_name: { $regex: '{SEARCH_TERM}', $options: 'i' } },
         { full_name: { $regex: '{SEARCH_TERM}', $options: 'i' } },
       ],
+      $and: [
+        {
+          $or: [
+            { deleted: { $exists: false } }, // Si no existe la propiedad `deleted`
+            { deleted: false }, // Si la propiedad `deleted` es `false`
+          ],
+        },
+      ],
       ...(this.roles?.length && { $and: [rolesFilter] }),
     };
 
@@ -167,11 +181,12 @@ export class PeopleListComponent
       '¿Crear nuevo registro?',
       'Antes de crear un registro, por favor verifique que no existe, esta confirmación ayuda a no crear registros duplicados.',
       'Sí, crear nuevo',
-      'Voy a buscar'
+      'Voy a buscar',
+      this.goToCreate
     );
   }
 
-  goToCreate() {
+  goToCreate = () => {
     const rolesRoutes: Record<Role, string> = {
       [Role.Admin]: 'users',
       [Role.User]: 'users',
@@ -188,13 +203,14 @@ export class PeopleListComponent
     }
 
     return this.router.navigate([path, 'create']);
-  }
+  };
 
   openConfirmation(
     title: string,
     message: string,
     confirmText: string,
-    cancelText: string
+    cancelText: string,
+    actionConfirm?: () => any
   ): void {
     this.confirmationDialogService
       .confirm({
@@ -204,10 +220,37 @@ export class PeopleListComponent
         cancelText,
       })
       .subscribe((confirmed) => {
-        if (confirmed) {
-          this.goToCreate();
-        } else {
+        if (confirmed && actionConfirm) {
+          actionConfirm();
         }
       });
   }
+
+  confirmDeletePerson(person: Person): void {
+    this.currentPersonSelected = person;
+    this.openConfirmation(
+      'Eliminación de persona',
+      `¿Está seguro de eliminar a ${person.full_name}?`,
+      'Sí, eliminar',
+      'Cancelar',
+      this.deletePerson
+    );
+  }
+
+  deletePerson = async () => {
+    try {
+      await lastValueFrom(
+        this.peopleService.delete(this.currentPersonSelected?._id || '')
+      );
+      this.init();
+      this.snackbarService.openSnackBar('Persona eliminada con éxito', 'OK', 'success');
+    } catch (e) {
+      // @ts-ignore
+      const message = e?.error?.message || 'No fue posible realizar la eliminación';
+      this.snackbarService.openSnackBar(message, 'OK', 'error');
+    }
+    this.currentPersonSelected = null;
+  };
+
+  
 }

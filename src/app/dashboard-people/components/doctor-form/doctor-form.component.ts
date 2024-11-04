@@ -23,6 +23,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { CommonModule } from '@angular/common';
 import { CatalogHttpService } from '../../../shared/services/catalog-http.service';
+import { Doctor } from '../../../shared/models/doctor.model';
+import { Role } from '../../../core/enums/role.enum';
 
 @Component({
   selector: 'app-doctor-form',
@@ -43,17 +45,12 @@ import { CatalogHttpService } from '../../../shared/services/catalog-http.servic
   styleUrl: './doctor-form.component.css',
 })
 export class DoctorFormComponent
-  extends FormHandler<Patient>
+  extends FormHandler<Doctor>
   implements OnChanges
 {
-  @Input() personId: string = '';
-  @Input()
-  set doctorId(value: string) {
-    this.resourceId = value;
-  }
+  @Input() personId!: string;
   @Output() formResponse = new EventEmitter<FormResponse>();
-
-  private formResponseSubscription!: Subscription;
+  @Output() cancelClicked = new EventEmitter<boolean>();
   public medicalSpecialities: string[] = [];
 
   private catalogService = inject(CatalogHttpService)
@@ -74,8 +71,9 @@ export class DoctorFormComponent
   }
 
   ngOnChanges({ personId }: SimpleChanges): void {
-    if (personId) {
-      this.form?.get('person_id')?.setValue(this.personId);
+    if (personId && this.personId) {
+      this.resourceId = this.personId;
+      this.init(Role.Doctor);
     }
   }
 
@@ -83,13 +81,16 @@ export class DoctorFormComponent
     if (this.formResponseSubscription) {
       this.formResponseSubscription.unsubscribe();
     }
+    if (this.roleDataSubscription) {
+      this.roleDataSubscription.unsubscribe();
+    }
   }
 
   private setForm() {
     this.form = this.fb.group({
       specialities: [[]],
       professional_license: [''],
-      person_id: ['', Validators.required],
+      person_id: [this.resourceId || '', Validators.required],
     });
   }
 
@@ -108,5 +109,27 @@ export class DoctorFormComponent
         this.formResponse.emit(response);
       }
     });
+    this.roleDataSubscription = this.roleDataFound$.subscribe((data) => {
+      if (data) {
+        this.fillFormForEdition(data);
+      }
+    });
+  }
+
+  private fillFormForEdition({
+    specialities,
+    professional_license,
+  }: Doctor): void {
+    this.form.get('person_id')?.setValue(this.resourceId);
+    this.form.get('specialities')?.setValue(specialities);
+    this.form.get('professional_license')?.setValue(professional_license);
+  }
+
+  onCancelClick() {
+    if(this.isEdition || this.router.url.includes('detail')) {
+      return this.cancelClicked.emit(true);
+    }
+
+    this.onOmitClicked()
   }
 }

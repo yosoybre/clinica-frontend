@@ -62,7 +62,6 @@ export class UserFormComponent
   }
   @Output() formResponse = new EventEmitter<FormResponse>();
 
-  private formResponseSubscription!: Subscription;
   private loginMethodsSubscription!: Subscription;
   isPasswordVisible = false;
 

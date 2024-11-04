@@ -1,4 +1,4 @@
-@if (form) {
+@if (form && !isLoading) {
 <form [formGroup]="form" (ngSubmit)="onSubmit()" class="container">
   <div class="row">
     <!-- Nombre -->
@@ -113,21 +113,37 @@
     <mat-radio-group aria-label="Select an option" class="col-12 col-md-6 mb-3" formControlName="gender">
       <mat-label class="fw-bold">Género</mat-label> <br>
       <mat-radio-button value="male" color="primary">Masculino</mat-radio-button> &nbsp;
-      <mat-radio-button value="femaile" color="primary">Femenino</mat-radio-button>
+      <mat-radio-button value="female" color="primary">Femenino</mat-radio-button>
     </mat-radio-group>
     
 
     <!-- Botón de Enviar -->
     <div class="col-12 text-end">
+      @if (resourceId) {
+        <button
+        mat-stroked-button
+        type="button"
+        [disabled]="isLoading"
+        (click)="onCancelClick()"
+      >
+        Cancelar
+      </button>
+      &nbsp;
+      }
+      
       <button
         mat-flat-button
         color="primary"
         type="submit"
         [disabled]="form.invalid || isLoading"
       >
-        {{ personId ? "Editar" : "Guardar" }}
+        {{ resourceId ? "Editar" : "Guardar" }}
       </button>
     </div>
   </div>
 </form>
+} @else {
+  <div class="spinner-container">
+    <mat-spinner></mat-spinner>
+  </div>
 }

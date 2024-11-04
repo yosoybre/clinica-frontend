@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, inject, Input, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
 import {
-  FormGroup,
   FormBuilder,
   Validators,
   FormsModule,
@@ -21,11 +20,13 @@ import {
 import { MomentDateAdapter } from '@angular/material-moment-adapter';
 import { DATE_FORMAT } from '../../../core/constants/date-format';
 import { PersonHttpService } from '../../services/person-http.service';
-import { Subscription } from 'rxjs';
+import { lastValueFrom, Subscription } from 'rxjs';
 import { FormHandler } from '../../../core/classes/form-handler.class';
 import { Person } from '../../../shared/models/person.model';
 import { ActivatedRoute, Router } from '@angular/router';
-import {MatRadioModule} from '@angular/material/radio';
+import { MatRadioModule } from '@angular/material/radio';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { PatientFormComponent } from '../patient-form/patient-form.component';
 
 @Component({
   selector: 'app-person-form',
@@ -39,6 +40,8 @@ import {MatRadioModule} from '@angular/material/radio';
     MatButtonModule,
     MatDatepickerModule,
     MatRadioModule,
+    MatProgressSpinnerModule,
+    PatientFormComponent,
   ],
   providers: [
     {
@@ -51,14 +54,13 @@ import {MatRadioModule} from '@angular/material/radio';
   templateUrl: './person-form.component.html',
   styleUrl: './person-form.component.css',
 })
-export class PersonFormComponent extends FormHandler<Person> {
-  @Input()
-  set personId(value: string) {
-    this.resourceId = value;
-  }
+export class PersonFormComponent extends FormHandler<Person> 
+implements OnChanges, OnDestroy
+{
   @Input() roles: Role[] = [];
+  @Input() personId!: string;
   @Output() formResponse = new EventEmitter<FormResponse>();
-  private formResponseSubscription!: Subscription; // Almacena la suscripción
+  @Output() cancelClicked = new EventEmitter<boolean>();
 
   maxDate = new Date();
 
@@ -78,19 +80,22 @@ export class PersonFormComponent extends FormHandler<Person> {
       this.form.get('roles')?.setValue(this.roles);
     }
 
-    // Suscribirse al BehaviorSubject
-    this.formResponseSubscription = this.formResponse$.subscribe((response) => {
-      if (response) {
-        // Manejar la respuesta aquí
-        this.formResponse.emit(response);
-      }
-    });
+    this.subscribeToEvents();
+  }
+
+  ngOnChanges({ personId }: SimpleChanges): void {
+    if (personId && this.personId) {
+      this.resourceId = this.personId;
+      this.init('person');
+    }
   }
 
   ngOnDestroy(): void {
-    // Destruir la suscripción para evitar fugas de memoria
     if (this.formResponseSubscription) {
       this.formResponseSubscription.unsubscribe();
+    }
+    if (this.roleDataSubscription) {
+      this.roleDataSubscription.unsubscribe();
     }
   }
 
@@ -127,7 +132,43 @@ export class PersonFormComponent extends FormHandler<Person> {
         [Validators.required /*Validators.pattern(/^\d{4}-\d{2}-\d{2}$/)*/],
       ],
       roles: [[]],
-      gender: ['male', Validators.required]
+      gender: ['male', Validators.required],
     });
+  }
+
+  private subscribeToEvents() {
+    this.formResponseSubscription = this.formResponse$.subscribe((response) => {
+      if (response) {
+        this.formResponse.emit(response);
+      }
+    });
+    this.roleDataSubscription = this.roleDataFound$.subscribe((data) => {
+      if (data) {
+        this.fillFormForEdition(data);
+      }
+    });
+  }
+
+  
+
+  private fillFormForEdition({
+    name,
+    last_name,
+    second_last_name,
+    date_of_birth,
+    gender,
+    roles
+  }: Person): void {
+    this.form.get('name')?.setValue(name);
+    this.form.get('last_name')?.setValue(last_name);
+    this.form.get('second_last_name')?.setValue(second_last_name);
+    this.form.get('date_of_birth')?.setValue(date_of_birth);
+    this.form.get('gender')?.setValue(gender);
+    this.form.get('roles')?.setValue(roles);
+
+  }
+
+  onCancelClick() {
+    this.cancelClicked.emit(true)
   }
 }
