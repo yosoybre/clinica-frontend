@@ -8,6 +8,9 @@ import { DashboardPeoplePageComponent } from './dashboard-people/pages/dashboard
 import { Role } from './core/enums/role.enum';
 import { DashboardPeopleCreatePageComponent } from './dashboard-people/pages/dashboard-people-create-page/dashboard-people-create-page.component';
 import { DashboardPersonDetailComponent } from './dashboard-people/pages/dashboard-person-detail/dashboard-person-detail.component';
+import { DashboardRoomPageComponent } from './dashboard-rooms/pages/dashboard-room-page/dashboard-room-page.component';
+import { DashboardRoomCreatePageComponent } from './dashboard-rooms/pages/dashboard-room-create-page/dashboard-room-create-page.component';
+import { DashboardRoomDetailPageComponent } from './dashboard-rooms/pages/dashboard-room-detail-page/dashboard-room-detail-page.component';
 
 export const routes: Routes = [
   {
@@ -165,6 +168,32 @@ export const routes: Routes = [
                 data: { breadcrumb: 'Nuevo Recepcionista' },
               },
             ],
+          },
+        ],
+      },
+      {
+        path: 'rooms',
+        data: { breadcrumb: 'Habitaciones', roles: [] },
+        children: [
+          {
+            path: '',
+            redirectTo: 'list',
+            pathMatch: 'full',
+          },
+          {
+            path: 'list',
+            component: DashboardRoomPageComponent,
+            data: { breadcrumb: 'Lista' },
+          },
+          {
+            path: 'create',
+            component: DashboardRoomCreatePageComponent,
+            data: { breadcrumb: 'Nueva Habitación' },
+          },
+          {
+            path: ':id/detail',
+            component: DashboardRoomDetailPageComponent,
+            data: { breadcrumb: 'Detalle de Habitación' },
           },
         ],
       },

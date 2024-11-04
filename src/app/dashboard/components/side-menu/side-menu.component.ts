@@ -41,5 +41,10 @@ export class SideMenuComponent {
         { title: 'Receptionistas', icon: 'person_apron', path: 'receptionists' },
       ]
     },
+    {
+      title: 'Habitaciones',
+      icon: 'bedroom_parent',
+      path: 'rooms'
+    },
   ];
 }

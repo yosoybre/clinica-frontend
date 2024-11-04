@@ -1,9 +1,10 @@
-import { TemplateRef } from '@angular/core';
+import { inject, TemplateRef } from '@angular/core';
 import { PageEvent } from '@angular/material/paginator';
 import { Sort, SortDirection } from '@angular/material/sort';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BehaviorSubject, debounceTime, Observable, of, switchMap } from 'rxjs';
 import * as _ from 'lodash';
+import { ConfirmationDialogService } from '../../shared/services/confirmation-dialog.service';
 
 export class ListHandler<T> {
   data$!: Observable<T[]>;
@@ -23,6 +24,9 @@ export class ListHandler<T> {
   }[] = [];
   searchQuery: string = '';
   searchSubject = new BehaviorSubject<string>('');
+
+  private confirmationDialogService = inject(ConfirmationDialogService) ;
+
 
   constructor(
     private service: {
@@ -193,5 +197,25 @@ export class ListHandler<T> {
     return this.columns.map((col) => col.column);
   }
 
+  openConfirmation(
+    title: string,
+    message: string,
+    confirmText: string,
+    cancelText: string,
+    actionConfirm?: () => any
+  ): void {
+    this.confirmationDialogService
+      .confirm({
+        title,
+        message,
+        confirmText,
+        cancelText,
+      })
+      .subscribe((confirmed) => {
+        if (confirmed && actionConfirm) {
+          actionConfirm();
+        }
+      });
+  }
   
 }

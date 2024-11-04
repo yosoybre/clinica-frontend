@@ -28,7 +28,6 @@ import { MatButtonModule } from '@angular/material/button';
 import { Role } from '../../../core/enums/role.enum';
 import * as _ from 'lodash';
 import { TableEmptyComponent } from '../../../shared/components/table-empty/table-empty.component';
-import { ConfirmationDialogService } from '../../../shared/services/confirmation-dialog.service';
 import { PersonTypePipe } from '../../../shared/pipes/person-type.pipe';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { AgePipe } from '../../../shared/pipes/age.pipe';
@@ -89,7 +88,6 @@ export class PeopleListComponent
     private readonly peopleService: PersonHttpService,
     route: ActivatedRoute,
     router: Router,
-    private confirmationDialogService: ConfirmationDialogService,
     private readonly snackbarService: SnackbarService,
   ) {
     super(peopleService, route, router);
@@ -205,26 +203,7 @@ export class PeopleListComponent
     return this.router.navigate([path, 'create']);
   };
 
-  openConfirmation(
-    title: string,
-    message: string,
-    confirmText: string,
-    cancelText: string,
-    actionConfirm?: () => any
-  ): void {
-    this.confirmationDialogService
-      .confirm({
-        title,
-        message,
-        confirmText,
-        cancelText,
-      })
-      .subscribe((confirmed) => {
-        if (confirmed && actionConfirm) {
-          actionConfirm();
-        }
-      });
-  }
+  
 
   confirmDeletePerson(person: Person): void {
     this.currentPersonSelected = person;
