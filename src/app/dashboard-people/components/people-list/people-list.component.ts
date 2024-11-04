@@ -170,7 +170,7 @@ export class PeopleListComponent
           ],
         },
       ],
-      ...(this.roles?.length && { $and: [rolesFilter] }),
+      ...(this.roles?.length && rolesFilter),
     };
 
     this.updateQueryParams();

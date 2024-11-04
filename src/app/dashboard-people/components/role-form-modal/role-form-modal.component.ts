@@ -8,20 +8,30 @@ import { FormResponse } from '../../../shared/models/form-response.model';
 import { PatientFormComponent } from '../patient-form/patient-form.component';
 import { PersonTypePipe } from '../../../shared/pipes/person-type.pipe';
 import { DoctorFormComponent } from '../doctor-form/doctor-form.component';
+import { ReceptionistFormComponent } from '../receptionist-form/receptionist-form.component';
+import { NurseFormComponent } from '../nurse-form/nurse-form.component';
 
 @Component({
   selector: 'app-role-form-modal',
   standalone: true,
-  imports: [CommonModule, PersonFormComponent, PatientFormComponent, PersonTypePipe, DoctorFormComponent],
+  imports: [
+    CommonModule,
+    PersonFormComponent,
+    PatientFormComponent,
+    PersonTypePipe,
+    DoctorFormComponent,
+    ReceptionistFormComponent,
+    NurseFormComponent,
+  ],
   templateUrl: './role-form-modal.component.html',
   styleUrl: './role-form-modal.component.css',
 })
 export class RoleFormModalComponent implements OnInit {
   data = inject(MAT_DIALOG_DATA);
-  dialogRef = inject(MatDialogRef<RoleFormModalComponent>) 
+  dialogRef = inject(MatDialogRef<RoleFormModalComponent>);
   roleForm: Role | 'person' = 'person';
   person!: Person;
-  formResponse!: FormResponse
+  formResponse!: FormResponse;
 
   ngOnInit(): void {
     const { role, person } = this.data;
@@ -30,13 +40,13 @@ export class RoleFormModalComponent implements OnInit {
   }
 
   onCancelClick() {
-    this.dialogRef.close({status: this.formResponse?.status});
+    this.dialogRef.close({ status: this.formResponse?.status });
   }
 
   handleFormResponse(response: FormResponse) {
     this.formResponse = response;
-    if(response.status) {
-      this.onCancelClick()
+    if (response.status) {
+      this.onCancelClick();
     }
   }
 
