@@ -8,7 +8,6 @@ import { PersonTypePipe } from '../../../shared/pipes/person-type.pipe';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import {Location} from '@angular/common';
-import { distinctUntilChanged } from 'rxjs';
 
 @Component({
   selector: 'app-dashboard-people-create-page',
@@ -23,11 +22,9 @@ export class DashboardPeopleCreatePageComponent implements OnInit {
   constructor(private router: Router, private activatedRoute: ActivatedRoute, private location: Location) {}
 
   ngOnInit(): void {
-    this.activatedRoute.parent?.data
-      .pipe(distinctUntilChanged((prev, curr) => JSON.stringify(prev) === JSON.stringify(curr)))
-      .subscribe(data => {
-        this.roles = data['roles'];
-      });
+    this.activatedRoute.parent?.data.subscribe((data) => {
+      this.roles = data['roles'];
+    });
   }
 
   goBack() {

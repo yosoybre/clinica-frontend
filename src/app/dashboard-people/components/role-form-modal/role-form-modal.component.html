@@ -20,20 +20,23 @@
     (cancelClicked)="onCancelClick()"
     (formResponse)="handleFormResponse($event)"
   ></app-doctor-form>
-  }
-  @case ('receptionist') {
-    <app-receptionist-form
-      [personId]="person._id"
-      (cancelClicked)="onCancelClick()"
-      (formResponse)="handleFormResponse($event)"
-    ></app-receptionist-form>
-    }
-    @case ('nurse') {
-      <app-nurse-form
-        [personId]="person._id"
-        (cancelClicked)="onCancelClick()"
-        (formResponse)="handleFormResponse($event)"
-      ></app-nurse-form>
-      }
- }
+  } @case ('receptionist') {
+  <app-receptionist-form
+    [personId]="person._id"
+    (cancelClicked)="onCancelClick()"
+    (formResponse)="handleFormResponse($event)"
+  ></app-receptionist-form>
+  } @case ('nurse') {
+  <app-nurse-form
+    [personId]="person._id"
+    (cancelClicked)="onCancelClick()"
+    (formResponse)="handleFormResponse($event)"
+  ></app-nurse-form>
+  } @case ('user') {
+  <app-user-form
+    [personId]="person._id"
+    (cancelClicked)="onCancelClick()"
+    (formResponse)="handleFormResponse($event)"
+  ></app-user-form>
+  } }
 </div>

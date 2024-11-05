@@ -1,4 +1,4 @@
-type RoomStatus = 'available'| 'occuped';
+type RoomStatus = 'available'| 'occupied';
 
 export interface Room {
     _id: string; 

@@ -6,7 +6,6 @@ import {
   Output,
   SimpleChanges,
 } from '@angular/core';
-import { FormHandler } from '../../../core/classes/form-handler.class';
 import { Person } from '../../../shared/models/person.model';
 import { CommonModule } from '@angular/common';
 import {
@@ -30,6 +29,8 @@ import { MatChipsModule } from '@angular/material/chips';
 import { LOGIN_METHODS } from '../../../shared/constants/login-methods.constant';
 import { LoginMethodsComponent } from '../../../shared/components/login-methods/login-methods.component';
 import { MatIconModule } from '@angular/material/icon';
+import { PeopleFormHandler } from '../../../core/classes/people-form-handler.class';
+import { Role } from '../../../core/enums/role.enum';
 
 @Component({
   selector: 'app-user-form',
@@ -52,15 +53,12 @@ import { MatIconModule } from '@angular/material/icon';
   styleUrl: './user-form.component.css',
 })
 export class UserFormComponent
-  extends FormHandler<Person>
+  extends PeopleFormHandler<Person>
   implements OnChanges
 {
   @Input() personId: string = '';
-  @Input()
-  set userId(value: string) {
-    this.resourceId = value;
-  }
   @Output() formResponse = new EventEmitter<FormResponse>();
+  @Output() cancelClicked = new EventEmitter<boolean>();
 
   private loginMethodsSubscription!: Subscription;
   isPasswordVisible = false;
@@ -80,12 +78,12 @@ export class UserFormComponent
   ngOnInit(): void {
     this.setForm();
     this.subscribeToEvents();
-
   }
 
   ngOnChanges({ personId }: SimpleChanges): void {
-    if (personId) {
-      this.form?.get('person_id')?.setValue(this.personId);
+    if (personId && this.personId) {
+      this.resourceId = this.personId;
+      this.init(Role.User);
     }
   }
 
@@ -96,15 +94,18 @@ export class UserFormComponent
     if (this.loginMethodsSubscription) {
       this.loginMethodsSubscription.unsubscribe();
     }
+    if (this.roleDataSubscription) {
+      this.roleDataSubscription.unsubscribe();
+    }
   }
 
   private subscribeToEvents() {
     this.formResponseSubscription = this.formResponse$.subscribe((response) => {
       if (response) {
-        // Manejar la respuesta aquí
         this.formResponse.emit(response);
       }
     });
+
     // Suscribirse a los cambios en login_methods para gestionar campos adicionales
     // @ts-ignore
     this.loginMethodsSubscription = this.form
@@ -112,6 +113,7 @@ export class UserFormComponent
       ?.valueChanges.subscribe((methods: string[]) => {
         this.toggleConditionalFields(methods);
       });
+
   }
 
   private setForm() {
@@ -120,10 +122,10 @@ export class UserFormComponent
       code: ['', [Validators.pattern(/^\d{6}$/)]], // Validación para un código de 6 dígitos
       email: ['', [Validators.email]],
       password: [''],
-      person_id: ['', Validators.required],
+      person_id: [this.resourceId || '', Validators.required],
     });
 
-    if(!this.userId) {
+    if(!this.isEdition) {
       this.setDefaultValuesForCreation()
     } else {
       // Set Values for edition
@@ -170,5 +172,13 @@ export class UserFormComponent
   // Alterna la visibilidad de la contraseña
   togglePasswordVisibility(): void {
     this.isPasswordVisible = !this.isPasswordVisible;
+  }
+
+  onCancelClick() {
+    if(this.isEdition || this.router.url.includes('detail')) {
+      return this.cancelClicked.emit(true);
+    }
+
+    this.onOmitClicked()
   }
 }

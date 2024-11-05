@@ -8,7 +8,7 @@ import {
   Output,
   SimpleChanges,
 } from '@angular/core';
-import { FormHandler } from '../../../core/classes/form-handler.class';
+import { PeopleFormHandler } from '../../../core/classes/people-form-handler.class';
 import { FormResponse } from '../../../shared/models/form-response.model';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -44,7 +44,7 @@ import { NurseHttpService } from '../../services/nurse-http.service';
   styleUrl: './nurse-form.component.css',
 })
 export class NurseFormComponent
-  extends FormHandler<Nurse>
+  extends PeopleFormHandler<Nurse>
   implements OnChanges, OnDestroy
 {
   @Input() personId!: string;

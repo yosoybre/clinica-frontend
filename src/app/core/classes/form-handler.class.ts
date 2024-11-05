@@ -1,32 +1,24 @@
-import { EventEmitter, inject, Output } from '@angular/core';
+import { inject } from '@angular/core';
 import { FormResponse } from '../../shared/models/form-response.model';
-import { Observable } from 'rxjs/internal/Observable';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormGroup } from '@angular/forms';
 import { BehaviorSubject, lastValueFrom, Subscription } from 'rxjs';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { SnackbarService } from '../../shared/services/snackbar.service';
-import { PersonHttpService } from '../../dashboard-people/services/person-http.service';
-import { Role } from '../enums/role.enum';
 import { ConfirmationDialogService } from '../../shared/services/confirmation-dialog.service';
 
 export class FormHandler<T> {
   resourceId!: string;
-  subResourceId?: string;
-  role!: Role | 'person';
-  roleData!: T;
+  data!: T;
 
   public form!: FormGroup;
-  public isEdition = false
+  public isEdition = false;
 
   protected snackbarService = inject(SnackbarService);
-  protected personService = inject(PersonHttpService);
-  protected confirmationDialogService = inject(ConfirmationDialogService)
-
+  protected confirmationDialogService = inject(ConfirmationDialogService);
   protected formResponse$ = new BehaviorSubject<FormResponse | null>(null);
-  protected roleDataFound$ = new BehaviorSubject<T | null>(null)
   protected formResponseSubscription!: Subscription;
-  protected roleDataSubscription!: Subscription;
+  protected dataSubscription!: Subscription;
+  protected dataFound$ = new BehaviorSubject<T | null>(null);
 
   constructor(
     private service: any,
@@ -38,13 +30,10 @@ export class FormHandler<T> {
     return this.service.isLoading;
   }
 
-  protected init(role: Role | 'person') {
-    this.role = role;
+  protected init() {
     this.form?.get('person_id')?.setValue(this.resourceId);
-    if(role === 'person') {
-      this.getPerson();
-    } else {
-      this.getRelation()
+    if (this.resourceId) {
+      this.getResource();
     }
   }
 
@@ -53,7 +42,7 @@ export class FormHandler<T> {
       try {
         const res = await lastValueFrom(
           this.isEdition
-            ? this.service.update(this.subResourceId, this.form.value)
+            ? this.service.update(this.resourceId, this.form.value)
             : this.service.create(this.form.value)
         );
         // @ts-ignore
@@ -65,39 +54,23 @@ export class FormHandler<T> {
         this.formResponse$.next({ ...res, status: true });
       } catch (e) {
         // @ts-ignore
-        const message =  e?.error?.message || (this.isEdition ? 'No fue posible realizar la edición': 'No fue posible realizar el registro');
+        const message = e?.error?.message ||
+          (this.isEdition
+            ? 'No fue posible realizar la edición'
+            : 'No fue posible realizar el registro');
         this.snackbarService.openSnackBar(message, 'OK', 'error');
         this.formResponse$.next({ status: false });
       }
     }
   }
 
-  protected async getRelation() {
+  protected async getResource() {
     try {
-      const roleData = await lastValueFrom(
-        this.personService.getRelation(this.resourceId, this.role as Role)
-      );
-      this.roleData = roleData;
-      this.roleDataFound$.next(roleData);
+      const data = await lastValueFrom(this.service.getById(this.resourceId));
+      this.dataFound$.next(data as T);
       this.isEdition = true;
-      this.subResourceId = roleData._id;
     } catch (e) {
-      this.roleDataFound$.next(null);
-      this.isEdition = false;
-    }
-  }
-
-  private async getPerson(): Promise<void> {
-    try {
-      const roleData = await lastValueFrom(
-        this.personService.getById(this.resourceId)
-      );
-      this.roleData = roleData as T;
-      this.roleDataFound$.next(roleData as T);
-      this.isEdition = true;
-      this.subResourceId = roleData._id;
-    } catch (e) {
-      this.roleDataFound$.next(null);
+      this.dataFound$.next(null);
       this.isEdition = false;
     }
   }
@@ -113,14 +86,8 @@ export class FormHandler<T> {
   }
 
   protected goToProfile = () => {
-    this.router.navigate([
-      'dashboard',
-      'people',
-      this.resourceId,
-      'detail',
-    ]);
-    
-  }
+    this.router.navigate(['dashboard', 'rooms', this.resourceId, 'detail']);
+  };
 
   openConfirmation(
     title: string,
@@ -142,5 +109,4 @@ export class FormHandler<T> {
         }
       });
   }
-
 }

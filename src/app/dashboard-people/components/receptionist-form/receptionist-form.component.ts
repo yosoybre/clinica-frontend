@@ -7,7 +7,7 @@ import {
   Output,
   SimpleChanges,
 } from '@angular/core';
-import { FormHandler } from '../../../core/classes/form-handler.class';
+import { PeopleFormHandler } from '../../../core/classes/people-form-handler.class';
 import { FormResponse } from '../../../shared/models/form-response.model';
 import {
   FormBuilder,
@@ -46,7 +46,7 @@ import { ReceptionistHttpService } from '../../services/receptionist-http.servic
   templateUrl: './receptionist-form.component.html',
   styleUrl: './receptionist-form.component.css'
 })
-export class ReceptionistFormComponent extends FormHandler<Receptionist>
+export class ReceptionistFormComponent extends PeopleFormHandler<Receptionist>
 implements OnChanges
 {
 @Input() personId!: string;

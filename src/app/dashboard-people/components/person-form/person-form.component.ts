@@ -20,13 +20,12 @@ import {
 import { MomentDateAdapter } from '@angular/material-moment-adapter';
 import { DATE_FORMAT } from '../../../core/constants/date-format';
 import { PersonHttpService } from '../../services/person-http.service';
-import { lastValueFrom, Subscription } from 'rxjs';
-import { FormHandler } from '../../../core/classes/form-handler.class';
 import { Person } from '../../../shared/models/person.model';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { PatientFormComponent } from '../patient-form/patient-form.component';
+import { PeopleFormHandler } from '../../../core/classes/people-form-handler.class';
 
 @Component({
   selector: 'app-person-form',
@@ -54,7 +53,7 @@ import { PatientFormComponent } from '../patient-form/patient-form.component';
   templateUrl: './person-form.component.html',
   styleUrl: './person-form.component.css',
 })
-export class PersonFormComponent extends FormHandler<Person> 
+export class PersonFormComponent extends PeopleFormHandler<Person> 
 implements OnChanges, OnDestroy
 {
   @Input() roles: Role[] = [];

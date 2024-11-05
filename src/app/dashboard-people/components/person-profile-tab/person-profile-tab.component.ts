@@ -9,13 +9,11 @@ import { AgePipe } from '../../../shared/pipes/age.pipe';
 import { ConfirmationDialogService } from '../../../shared/services/confirmation-dialog.service';
 import { PersonHttpService } from '../../services/person-http.service';
 import { lastValueFrom } from 'rxjs';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { Location } from '@angular/common';
 import { GenderPipe } from '../../../shared/pipes/gender.pipe';
 import { SnackbarService } from '../../../shared/services/snackbar.service';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { RoleFormModalComponent } from '../role-form-modal/role-form-modal.component';
-import { Role } from '../../../core/enums/role.enum';
 
 @Component({
   selector: 'app-person-profile-tab',

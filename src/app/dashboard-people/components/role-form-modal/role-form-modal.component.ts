@@ -10,6 +10,7 @@ import { PersonTypePipe } from '../../../shared/pipes/person-type.pipe';
 import { DoctorFormComponent } from '../doctor-form/doctor-form.component';
 import { ReceptionistFormComponent } from '../receptionist-form/receptionist-form.component';
 import { NurseFormComponent } from '../nurse-form/nurse-form.component';
+import { UserFormComponent } from '../user-form/user-form.component';
 
 @Component({
   selector: 'app-role-form-modal',
@@ -22,6 +23,7 @@ import { NurseFormComponent } from '../nurse-form/nurse-form.component';
     DoctorFormComponent,
     ReceptionistFormComponent,
     NurseFormComponent,
+    UserFormComponent
   ],
   templateUrl: './role-form-modal.component.html',
   styleUrl: './role-form-modal.component.css',

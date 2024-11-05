@@ -19,6 +19,8 @@ import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatSortModule } from '@angular/material/sort';
 import { ShortIdPipe } from '../../../shared/pipes/short-id.pipe';
 import { MatMenuModule } from '@angular/material/menu';
+import { GeneralStatusComponent } from '../../../shared/components/general-status/general-status.component';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
   selector: 'app-rooms-list',
@@ -39,6 +41,8 @@ import { MatMenuModule } from '@angular/material/menu';
     ShortIdPipe,
     MatMenuModule,
     RouterModule,
+    GeneralStatusComponent,
+    MatTooltipModule
   ],
   templateUrl: './rooms-list.component.html',
   styleUrl: './rooms-list.component.css',
@@ -49,6 +53,8 @@ export class RoomsListComponent extends ListHandler<Room> implements OnInit {
   numberTemplate!: TemplateRef<any>;
   @ViewChild('statusTemplate', { static: true })
   statusTemplate!: TemplateRef<any>;
+  @ViewChild('createdAtTemplate', { static: true })
+  createdAtTemplate!: TemplateRef<any>;
   @ViewChild('actionsTemplate', { static: true })
   actionsTemplate!: TemplateRef<any>;
 
@@ -62,6 +68,7 @@ export class RoomsListComponent extends ListHandler<Room> implements OnInit {
     private readonly snackbarService: SnackbarService
   ) {
     super(roomService, route, router);
+    this.limit = 50
   }
 
   ngOnInit(): void {
@@ -74,8 +81,8 @@ export class RoomsListComponent extends ListHandler<Room> implements OnInit {
     this.columns = [
       { column: '_id', label: 'ID', sortable: true, template: this.idTemplate },
       { column: 'number', label: 'Número', sortable: true },
-      { column: 'status', label: 'Estatus', sortable: true },
-      { column: 'createdAt', label: 'Fecha de registro', sortable: true },
+      { column: 'status', label: 'Estatus', sortable: true, template: this.statusTemplate },
+      { column: 'createdAt', label: 'Fecha de registro', sortable: true, template: this.createdAtTemplate },
       
       {
         column: 'actions',
@@ -88,11 +95,14 @@ export class RoomsListComponent extends ListHandler<Room> implements OnInit {
 
   private setFilters(): void {
     this.filters = {
+      $or: [
+        { number: { $regex: '{SEARCH_TERM}', $options: 'i' } },
+      ],
       $and: [
         {
           $or: [
-            { deleted: { $exists: false } }, // Si no existe la propiedad `deleted`
-            { deleted: false }, // Si la propiedad `deleted` es `false`
+            { deleted: { $exists: false } }, 
+            { deleted: false },
           ],
         },
       ],
@@ -116,7 +126,11 @@ export class RoomsListComponent extends ListHandler<Room> implements OnInit {
     return this.router.navigate([path, 'create']);
   };
 
-  confirmDeletePerson(room: Room): void {
+  confirmDelete(room: Room): void {
+    if(room.status === 'occupied') {
+      return;
+    }
+
     this.currentRoomSelected = room;
     this.openConfirmation(
       'Eliminación de habitación',

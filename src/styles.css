@@ -211,3 +211,10 @@ table {
 .mdc-switch__track::after {
   background: #387478 !important;
 }
+
+.badge {
+  font-weight: normal;
+  cursor:default;
+  padding: 10px;
+  font-size: 10pt;
+}

@@ -10,7 +10,6 @@ import {
 import { lastValueFrom, Subscription } from 'rxjs';
 import { FormHandler } from '../../../core/classes/form-handler.class';
 import { FormResponse } from '../../../shared/models/form-response.model';
-import { Patient } from '../../../shared/models/patient-model';
 import { DoctorHttpService } from '../../services/doctor-http.service';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -25,6 +24,7 @@ import { CommonModule } from '@angular/common';
 import { CatalogHttpService } from '../../../shared/services/catalog-http.service';
 import { Doctor } from '../../../shared/models/doctor.model';
 import { Role } from '../../../core/enums/role.enum';
+import { PeopleFormHandler } from '../../../core/classes/people-form-handler.class';
 
 @Component({
   selector: 'app-doctor-form',
@@ -45,7 +45,7 @@ import { Role } from '../../../core/enums/role.enum';
   styleUrl: './doctor-form.component.css',
 })
 export class DoctorFormComponent
-  extends FormHandler<Doctor>
+  extends PeopleFormHandler<Doctor>
   implements OnChanges
 {
   @Input() personId!: string;

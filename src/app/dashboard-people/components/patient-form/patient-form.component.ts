@@ -24,7 +24,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { lastValueFrom, Subscription } from 'rxjs';
-import { FormHandler } from '../../../core/classes/form-handler.class';
+import { PeopleFormHandler } from '../../../core/classes/people-form-handler.class';
 import { LoginMethodsComponent } from '../../../shared/components/login-methods/login-methods.component';
 import { FormResponse } from '../../../shared/models/form-response.model';
 import { PatientHttpService } from '../../services/patient-http.service';
@@ -55,7 +55,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
   styleUrl: './patient-form.component.css',
 })
 export class PatientFormComponent
-  extends FormHandler<Patient>
+  extends PeopleFormHandler<Patient>
   implements OnChanges
 {
   @Input() personId!: string;
