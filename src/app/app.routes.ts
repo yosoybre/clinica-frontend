@@ -11,6 +11,9 @@ import { DashboardPersonDetailComponent } from './dashboard-people/pages/dashboa
 import { DashboardRoomPageComponent } from './dashboard-rooms/pages/dashboard-room-page/dashboard-room-page.component';
 import { DashboardRoomCreatePageComponent } from './dashboard-rooms/pages/dashboard-room-create-page/dashboard-room-create-page.component';
 import { DashboardRoomDetailPageComponent } from './dashboard-rooms/pages/dashboard-room-detail-page/dashboard-room-detail-page.component';
+import { DashboardAdmissionListPageComponent } from './dashboard-admissions/pages/dashboard-admission-list-page/dashboard-admission-list-page.component';
+import { DashboardAdmissionCreatePageComponent } from './dashboard-admissions/pages/dashboard-admission-create-page/dashboard-admission-create-page.component';
+import { DashboardAdmissionDetailPageComponent } from './dashboard-admissions/pages/dashboard-admission-detail-page/dashboard-admission-detail-page.component';
 
 export const routes: Routes = [
   {
@@ -173,7 +176,7 @@ export const routes: Routes = [
       },
       {
         path: 'rooms',
-        data: { breadcrumb: 'Habitaciones', roles: [] },
+        data: { breadcrumb: 'Habitaciones' },
         children: [
           {
             path: '',
@@ -194,6 +197,32 @@ export const routes: Routes = [
             path: ':id/detail',
             component: DashboardRoomDetailPageComponent,
             data: { breadcrumb: 'Detalle de Habitación' },
+          },
+        ],
+      },
+      {
+        path: 'admissions',
+        data: { breadcrumb: 'Admisiones' },
+        children: [
+          {
+            path: '',
+            redirectTo: 'list',
+            pathMatch: 'full',
+          },
+          {
+            path: 'list',
+            component: DashboardAdmissionListPageComponent,
+            data: { breadcrumb: 'Lista' },
+          },
+          {
+            path: 'create',
+            component: DashboardAdmissionCreatePageComponent,
+            data: { breadcrumb: 'Nueva Admisión' },
+          },
+          {
+            path: ':id/detail',
+            component: DashboardAdmissionDetailPageComponent,
+            data: { breadcrumb: 'Detalle de Admisión' },
           },
         ],
       },

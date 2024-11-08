@@ -92,7 +92,7 @@
         </ng-container>
 
         <tr mat-header-row *matHeaderRowDef="columnNames"></tr>
-        <tr mat-row *matRowDef="let row; columns: columnNames"></tr>
+        <tr mat-row *matRowDef="let row; columns: columnNames" (click)="selectItem(row)"></tr>
       </table>
     </div>
 
@@ -109,9 +109,11 @@
 </div>
 
 <ng-template #buttonCreate>
-  <button mat-flat-button color="primary" (click)="requestGoToCreate()">
-    <mat-icon>add</mat-icon> Nuevo
-  </button>
+  @if(showAddNew) {
+    <button mat-flat-button color="primary" (click)="requestGoToCreate()">
+      <mat-icon>add</mat-icon> Nuevo
+    </button>
+  }
 </ng-template>
 
 <!-- Definir plantillas personalizadas fuera de la tabla -->

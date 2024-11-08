@@ -57,6 +57,11 @@ export class SideMenuComponent {
       icon: 'bedroom_parent',
       path: 'rooms',
     },
+    {
+      title: 'Admisiones',
+      icon: 'list_alt',
+      path: 'admissions',
+    },
   ];
 
   constructor(private readonly router: Router) {

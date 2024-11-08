@@ -73,3 +73,13 @@
     (formResponse)="handleFormResponse('nurse', $event)"
   ></app-nurse-form>
 </ng-template>
+
+<ng-template #admissionTemplate>
+  @if(personRegistered) {
+    <app-admission-form
+      [patient]="personRegistered"
+      (formResponse)="handleFormResponse('admission', $event)"
+    ></app-admission-form>
+  }
+</ng-template>
+

@@ -1,0 +1,163 @@
+@if (form && !isLoading) {
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="container">
+  <div class="w-100">
+    <div class="h5 fw-bold">Paciente</div>
+    <mat-divider></mat-divider>
+  </div>
+  <div class="row d-flex align-items-center mt-3 py-3">
+    <!-- Número -->
+    <div class="col-12 col-md-6 mb-3">
+        {{selectedPatient ? selectedPatient.full_name : ' No seleccionado'}}
+    </div>
+
+    @if(!patient) {
+      <div class="col-12 col-md-6 mb-3 text-end">
+        <button
+          mat-stroked-button
+          type="button"
+          (click)="openList('person', Role.Patient)"
+        >
+          {{
+            form?.get('patient_id')?.value
+              ? "Seleccionar otro paciente"
+              : "Seleccionar paciente"
+          }}
+        </button>
+      </div>
+    }
+    
+  </div>
+
+  <div class="w-100">
+    <div class="h5 fw-bold">Médico</div>
+    <mat-divider></mat-divider>
+  </div>
+
+  <div class="row d-flex align-items-center mt-3 py-3">
+    <!-- Número -->
+    <div class="col-12 col-md-6 mb-3" [ngClass]="{ 'd-none': isEdition }">
+        {{selectedDoctor ? selectedDoctor.full_name : ' No seleccionado'}}
+    </div>
+
+    <div class="col-12 col-md-6 mb-3 text-end">
+      <button
+        mat-stroked-button
+        type="button"
+        (click)="openList('person', Role.Doctor)"
+      >
+        {{
+          form?.get('doctor_id')?.value
+            ? "Seleccionar otro médico"
+            : "Seleccionar médico"
+        }}
+      </button>
+    </div>
+  </div>
+
+  <div class="w-100">
+    <div class="h5 fw-bold">Habitación</div>
+    <mat-divider></mat-divider>
+  </div>
+
+  <div class="row d-flex align-items-center mt-3 py-3">
+    <!-- Número -->
+    <div class="col-12 col-md-6 mb-3">
+      {{selectedRoom ? selectedRoom.number : ' No seleccionada'}}
+    </div>
+
+    <div class="col-12 col-md-6 mb-3 text-end">
+      <button mat-stroked-button type="button" (click)="openList('room')">
+        {{
+          form?.value?.person_id
+            ? "Seleccionar otra habitación"
+            : "Seleccionar habitación"
+        }}
+      </button>
+    </div>
+  </div>
+
+  <div class="w-100">
+    <mat-divider></mat-divider>
+  </div>
+
+  <div class="row d-flex align-items-center mt-3 py-3">
+    <mat-form-field appearance="outline" class="col-12 col-md-6 mb-3">
+      <mat-label>Fecha de admisión</mat-label>
+      <input
+        matInput
+        [matDatepicker]="picker"
+        formControlName="admissioned_at"
+        [max]="maxDate"
+        placeholder="DD/MM/YYYY"
+      />
+      <mat-datepicker-toggle
+        matIconSuffix
+        [for]="picker"
+      ></mat-datepicker-toggle>
+      <mat-datepicker #picker></mat-datepicker>
+
+      <mat-error *ngIf="form.get('date_of_birth')?.hasError('required')">
+        La fecha de nacimiento es obligatoria.
+      </mat-error>
+      <mat-error
+        *ngIf="form.get('date_of_birth')?.hasError('matDatepickerMax')"
+      >
+        No puedes seleccionar una fecha futura.
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="col-12 col-md-6 mb-3">
+      <mat-label>Hora de admisión</mat-label>
+      <input
+        type="text"
+        matInput
+        [matTimepicker]="timepicker"
+        formControlName="admissioned_time"
+      />
+      <mat-timepicker-toggle
+        matSuffix
+        [for]="timepicker"
+      ></mat-timepicker-toggle>
+      <mat-timepicker #timepicker></mat-timepicker>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="col-12 mb-3">
+      <mat-label>Razón de la admisión</mat-label>
+      <textarea matInput formControlName="reason"></textarea>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="col-12 mb-3">
+      <mat-label>Observaciones generales</mat-label>
+      <textarea matInput formControlName="observations"></textarea>
+    </mat-form-field>
+  </div>
+
+  <div class="row d-flex align-items-center mt-3 py-3">
+    <div class="col-12 text-end">
+      @if (resourceId) {
+      <button
+        mat-stroked-button
+        type="button"
+        [disabled]="isLoading"
+        (click)="onCancelClick()"
+      >
+        Cancelar
+      </button>
+      &nbsp; }
+
+      <button
+        mat-flat-button
+        color="primary"
+        type="submit"
+        [disabled]="form.invalid || isLoading"
+      >
+        {{ resourceId ? "Editar" : "Guardar" }}
+      </button>
+    </div>
+  </div>
+</form>
+} @else {
+<div class="spinner-container">
+  <mat-spinner></mat-spinner>
+</div>
+}

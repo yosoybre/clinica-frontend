@@ -1,9 +1,12 @@
 import {
   Component,
+  EventEmitter,
   inject,
   Input,
   OnChanges,
+  OnDestroy,
   OnInit,
+  Output,
   SimpleChanges,
   TemplateRef,
   ViewChild,
@@ -65,7 +68,7 @@ import { SnackbarService } from '../../../shared/services/snackbar.service';
 })
 export class PeopleListComponent
   extends ListHandler<Person>
-  implements OnInit, OnChanges
+  implements OnInit, OnChanges, OnDestroy
 {
   @ViewChild('idTemplate', { static: true }) idTemplate!: TemplateRef<any>;
   @ViewChild('dateOfBirthTemplate', { static: true })
@@ -80,6 +83,12 @@ export class PeopleListComponent
   actionsTemplate!: TemplateRef<any>;
 
   @Input() roles: Role[] = [];
+  @Input() showActions = true;
+  @Input() showAddNew = true;
+  @Input() showRolesColumn = true;
+  @Input() pagination!: { limit?: number };
+
+  @Output() selectedRow = new EventEmitter<Person>();
 
   override data$!: Observable<Person[]>;
   currentPersonSelected: Person | null = null;
@@ -88,15 +97,17 @@ export class PeopleListComponent
     private readonly peopleService: PersonHttpService,
     route: ActivatedRoute,
     router: Router,
-    private readonly snackbarService: SnackbarService,
+    private readonly snackbarService: SnackbarService
   ) {
     super(peopleService, route, router);
   }
 
   ngOnInit(): void {
+    this.setPaginationSettings()
     this.init();
     this.setColumns();
     this.setFilters();
+    
   }
 
   ngOnChanges({ roles }: SimpleChanges): void {
@@ -106,6 +117,24 @@ export class PeopleListComponent
       this.searchQuery = '';
       this.setFilters();
     }
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe();
+  }
+
+  private unsubscribe() {
+    if (this.queryParamsSubscription) {
+      this.queryParamsSubscription.unsubscribe();
+    }
+  }
+
+  private setPaginationSettings() {
+    if(this.pagination?.limit) {
+      this.limit = this.pagination.limit;
+    }
+
+    this.updateQueryParams();
   }
 
   private setColumns() {
@@ -120,12 +149,12 @@ export class PeopleListComponent
         sortable: true,
         template: this.dateOfBirthTemplate,
       },
-      {
+      ...(this.showRolesColumn ? [{
         column: 'roles',
         label: 'Roles',
         sortable: false,
         template: this.rolesTemplate,
-      },
+      }] : []),
       {
         column: 'gender',
         label: 'Género',
@@ -140,14 +169,16 @@ export class PeopleListComponent
         defaultSortDirection: 'desc',
         template: this.createdAtTemplate,
       },
+    ];
 
-      {
+    if (this.showActions) {
+      this.columns.push({
         column: 'actions',
         label: 'Acciones',
         sortable: false,
         template: this.actionsTemplate,
-      },
-    ];
+      });
+    }
   }
 
   private setFilters(): void {
@@ -203,8 +234,6 @@ export class PeopleListComponent
     return this.router.navigate([path, 'create']);
   };
 
-  
-
   confirmDeletePerson(person: Person): void {
     this.currentPersonSelected = person;
     this.openConfirmation(
@@ -222,14 +251,20 @@ export class PeopleListComponent
         this.peopleService.delete(this.currentPersonSelected?._id || '')
       );
       this.init();
-      this.snackbarService.openSnackBar('Persona eliminada con éxito', 'OK', 'success');
+      this.snackbarService.openSnackBar(
+        'Persona eliminada con éxito',
+        'OK',
+        'success'
+      );
     } catch (e) {
       // @ts-ignore
-      const message = e?.error?.message || 'No fue posible realizar la eliminación';
+      const message =  e?.error?.message || 'No fue posible realizar la eliminación';
       this.snackbarService.openSnackBar(message, 'OK', 'error');
     }
     this.currentPersonSelected = null;
   };
 
-  
+  selectItem(person: Person) {
+    this.selectedRow.emit(person)
+  }
 }

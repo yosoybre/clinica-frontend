@@ -30,9 +30,10 @@ import { ReceptionistFormComponent } from '../receptionist-form/receptionist-for
 import { NurseFormComponent } from '../nurse-form/nurse-form.component';
 import { MatIconModule } from '@angular/material/icon';
 import { Router } from '@angular/router';
+import { AdmissionFormComponent } from '../../../dashboard-admissions/components/admission-form/admission-form.component';
 
 interface RoleStep {
-  role: Role;
+  role: `${Role}` | 'admission';
   label: string; // Label personalizado para el rol
   template: TemplateRef<any>; // Plantilla para el rol
   formResponse: FormResponse | null; // Respuesta del formulario
@@ -57,6 +58,7 @@ interface RoleStep {
     NurseFormComponent,
     ReceptionistFormComponent,
     MatIconModule,
+    AdmissionFormComponent,
   ],
   templateUrl: './people-create.component.html',
   styleUrl: './people-create.component.css',
@@ -71,6 +73,8 @@ export class PeopleCreateComponent implements OnInit, AfterViewInit {
   receptionistTemplate!: TemplateRef<any>;
   @ViewChild('nurseTemplate', { static: true })
   nurseTemplate!: TemplateRef<any>;
+  @ViewChild('admissionTemplate', { static: true })
+  admissionTemplate!: TemplateRef<any>;
 
   @ViewChild('stepper') private stepper!: MatStepper;
 
@@ -89,7 +93,7 @@ export class PeopleCreateComponent implements OnInit, AfterViewInit {
   }
 
   handleFormResponse(
-    resource: `${Role}` | 'person',
+    resource: `${Role}` | 'person' | 'admission',
     response: FormResponse
   ): void {
     if (resource === 'person') {
@@ -104,11 +108,14 @@ export class PeopleCreateComponent implements OnInit, AfterViewInit {
       }
     } else {
       const index = this.roleSteps.findIndex((step) => step.role === resource);
-      if (index > 0) {
-        this.roleSteps[index].formResponse = response;
-      }
 
-      if (response.status) {
+      try {
+        this.roleSteps[index].formResponse = response;
+        setTimeout(() => this.stepper.next(), 5);
+        if(index === this.roleSteps.length - 1) {
+          this.navigateToProfile();
+        }
+      } catch(e) {
         this.navigateToProfile();
       }
     }
@@ -166,5 +173,19 @@ export class PeopleCreateComponent implements OnInit, AfterViewInit {
         formResponse: null, // Inicializar con un objeto FormResponse vacío
       };
     });
+
+    if (this.roles.includes(Role.Patient)) {
+      this.roleSteps.push({
+        role: 'admission',
+        label: 'Datos de la admisión',
+        template: this.admissionTemplate,
+        icon: '',
+        formResponse: null,
+      });
+    }
+  }
+
+  get personRegistered(): Person  {
+    return this.personForm?.data as Person;
   }
 }

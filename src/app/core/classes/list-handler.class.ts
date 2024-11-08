@@ -2,7 +2,15 @@ import { inject, TemplateRef } from '@angular/core';
 import { PageEvent } from '@angular/material/paginator';
 import { Sort, SortDirection } from '@angular/material/sort';
 import { ActivatedRoute, Router } from '@angular/router';
-import { BehaviorSubject, debounceTime, Observable, of, switchMap } from 'rxjs';
+import {
+  BehaviorSubject,
+  debounceTime,
+  Observable,
+  of,
+  Subscription,
+  switchMap,
+  take,
+} from 'rxjs';
 import * as _ from 'lodash';
 import { ConfirmationDialogService } from '../../shared/services/confirmation-dialog.service';
 
@@ -25,12 +33,12 @@ export class ListHandler<T> {
   searchQuery: string = '';
   searchSubject = new BehaviorSubject<string>('');
 
-  private confirmationDialogService = inject(ConfirmationDialogService) ;
-
+  private confirmationDialogService = inject(ConfirmationDialogService);
+  protected queryParamsSubscription!: Subscription;
 
   constructor(
     private service: {
-      getAll: (params: { [key: string]: any }) => Observable<{ data: T[] }>;
+      getAll: any;
       isLoading: boolean;
       totalItems: number;
     },
@@ -53,7 +61,7 @@ export class ListHandler<T> {
         this.updateQueryParams(); // Actualizar parámetros de búsqueda en la URL
       });
 
-    this.route.queryParams
+    this.queryParamsSubscription = this.route.queryParams
       .pipe(
         switchMap((params) => {
           this.page = params['page'] ? +params['page'] : this.page;
@@ -81,13 +89,16 @@ export class ListHandler<T> {
       this.searchSubject.value
     );
 
-    return this.service.getAll({
-      page: this.page,
-      limit: this.limit,
-      sortBy: this.sortBy,
-      order: this.order,
-      filters: filterReplaced,
-    });
+    return this.service.getAll(
+      {
+        page: this.page,
+        limit: this.limit,
+        sortBy: this.sortBy,
+        order: this.order,
+        filters: filterReplaced,
+      },
+      this.searchSubject.value
+    );
   }
 
   protected updateQueryParams(): void {
@@ -217,5 +228,4 @@ export class ListHandler<T> {
         }
       });
   }
-  
 }

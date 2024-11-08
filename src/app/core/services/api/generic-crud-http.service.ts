@@ -36,7 +36,8 @@ export class GenericCrudHttpService<T> {
 
   // Obtener todos los registros
   public getAll(
-    params: { [key: string]: any } = {}
+    params: { [key: string]: any } = {},
+    searchTerm?: string
   ): Observable<{ data: T[] }> {
     this.isLoading = true;
 
@@ -57,7 +58,7 @@ export class GenericCrudHttpService<T> {
     }
 
     return this.apiService
-      .get<{ data: T[]; total_items: number }>(this.path, {
+      .get<{ data: T[]; total_items: number }>(`${this.path}?search=${searchTerm}`, {
         params: httpParams,
       })
       .pipe(

@@ -29,6 +29,14 @@ export class GeneralStatusComponent implements OnInit {
       'occuped': {
         label: 'Ocupado',
         badgeClass: 'bg-warning'
+      },
+      'finished': {
+        label: 'Finalizado',
+        badgeClass: 'bg-secondary'
+      },
+      'active': {
+        label: 'Activo',
+        badgeClass: 'bg-success'
       }
     }
 

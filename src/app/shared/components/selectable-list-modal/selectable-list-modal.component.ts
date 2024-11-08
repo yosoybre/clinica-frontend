@@ -1,0 +1,60 @@
+import { CommonModule } from '@angular/common';
+import { Component, inject, OnInit } from '@angular/core';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { FormModalComponent } from '../form-modal/form-modal.component';
+import { Role } from '../../../core/enums/role.enum';
+import { PeopleListComponent } from '../../../dashboard-people/components/people-list/people-list.component';
+import { RoomsListComponent } from '../../../dashboard-rooms/components/rooms-list/rooms-list.component';
+import { MatButtonModule } from '@angular/material/button';
+import { Router } from '@angular/router';
+
+@Component({
+  selector: 'app-selectable-list-modal',
+  standalone: true,
+  imports: [
+    CommonModule,
+    PeopleListComponent,
+    RoomsListComponent,
+    MatButtonModule,
+  ],
+  templateUrl: './selectable-list-modal.component.html',
+  styleUrl: './selectable-list-modal.component.css',
+})
+export class SelectableListModalComponent implements OnInit {
+  data = inject(MAT_DIALOG_DATA);
+  router = inject(Router);
+  dialogRef = inject(MatDialogRef<FormModalComponent>);
+  listType!: 'person' | 'room';
+  role!: Role;
+  selectedItem: any;
+
+  ngOnInit(): void {
+    const { listType, role, filter } = this.data;
+    this.listType = listType;
+    this.role = role;
+  }
+
+  onCancelClick() {
+    this.clearQueryParams();
+    this.dialogRef.close();
+  }
+
+  onSelectClick() {
+    this.clearQueryParams();
+    this.dialogRef.close({
+      listType: this.listType,
+      role: this.role,
+      item: this.selectedItem,
+    });
+  }
+
+  selectItem(item: any) {
+    this.selectedItem = item;
+  }
+
+  private clearQueryParams() {
+    this.router.navigate([], {
+      queryParams: {},
+    });
+  }
+}

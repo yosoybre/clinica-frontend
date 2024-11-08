@@ -1,5 +1,14 @@
-import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
-import { Room } from '../../../shared/models/room.model';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  TemplateRef,
+  ViewChild,
+} from '@angular/core';
+import { Room, RoomStatus } from '../../../shared/models/room.model';
 import { ListHandler } from '../../../core/classes/list-handler.class';
 import { RoomHttpService } from '../../services/room-http.service';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -42,12 +51,12 @@ import { MatTooltipModule } from '@angular/material/tooltip';
     MatMenuModule,
     RouterModule,
     GeneralStatusComponent,
-    MatTooltipModule
+    MatTooltipModule,
   ],
   templateUrl: './rooms-list.component.html',
   styleUrl: './rooms-list.component.css',
 })
-export class RoomsListComponent extends ListHandler<Room> implements OnInit {
+export class RoomsListComponent extends ListHandler<Room> implements OnInit, OnDestroy {
   @ViewChild('idTemplate', { static: true }) idTemplate!: TemplateRef<any>;
   @ViewChild('numberTemplate', { static: true })
   numberTemplate!: TemplateRef<any>;
@@ -57,6 +66,13 @@ export class RoomsListComponent extends ListHandler<Room> implements OnInit {
   createdAtTemplate!: TemplateRef<any>;
   @ViewChild('actionsTemplate', { static: true })
   actionsTemplate!: TemplateRef<any>;
+
+  @Input() showActions = true;
+  @Input() status: RoomStatus[] = [];
+  @Input() showAddNew = true;
+  @Input() pagination!: { limit?: number };
+
+  @Output() selectedRow = new EventEmitter<Room>();
 
   override data$!: Observable<Room[]>;
   currentRoomSelected: Room | null = null;
@@ -68,42 +84,74 @@ export class RoomsListComponent extends ListHandler<Room> implements OnInit {
     private readonly snackbarService: SnackbarService
   ) {
     super(roomService, route, router);
-    this.limit = 50
+    this.limit = 50;
   }
 
   ngOnInit(): void {
+    this.setPaginationSettings()
     this.init();
     this.setColumns();
     this.setFilters();
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe();
+  }
+
+  private unsubscribe() {
+    if (this.queryParamsSubscription) {
+      this.queryParamsSubscription.unsubscribe();
+    }
   }
 
   private setColumns() {
     this.columns = [
       { column: '_id', label: 'ID', sortable: true, template: this.idTemplate },
       { column: 'number', label: 'Número', sortable: true },
-      { column: 'status', label: 'Estatus', sortable: true, template: this.statusTemplate },
-      { column: 'createdAt', label: 'Fecha de registro', sortable: true, template: this.createdAtTemplate },
-      
       {
-        column: 'actions',
-        label: 'Acciones',
-        sortable: false,
-        template: this.actionsTemplate,
+        column: 'status',
+        label: 'Estatus',
+        sortable: true,
+        template: this.statusTemplate,
       },
+      {
+        column: 'createdAt',
+        label: 'Fecha de registro',
+        sortable: true,
+        template: this.createdAtTemplate,
+      },
+      ...(this.showActions
+        ? [
+            {
+              column: 'actions',
+              label: 'Acciones',
+              sortable: false,
+              template: this.actionsTemplate,
+            },
+          ]
+        : []),
     ];
   }
 
+  private setPaginationSettings() {
+    if(this.pagination?.limit) {
+      this.limit = this.pagination.limit;
+    }
+
+    this.updateQueryParams();
+  }
+
   private setFilters(): void {
+    const statusFilter = this.status?.length
+      ? { status: { $in: this.status || [] } }
+      : { status: { $ne: 'deleted' } };
+
     this.filters = {
-      $or: [
-        { number: { $regex: '{SEARCH_TERM}', $options: 'i' } },
-      ],
+      $or: [{ number: { $regex: '{SEARCH_TERM}', $options: 'i' } }],
       $and: [
+        statusFilter,
         {
-          $or: [
-            { deleted: { $exists: false } }, 
-            { deleted: false },
-          ],
+          $or: [{ deleted: { $exists: false } }, { deleted: false }],
         },
       ],
     };
@@ -127,7 +175,7 @@ export class RoomsListComponent extends ListHandler<Room> implements OnInit {
   };
 
   confirmDelete(room: Room): void {
-    if(room.status === 'occupied') {
+    if (room.status === 'occupied') {
       return;
     }
 
@@ -159,4 +207,8 @@ export class RoomsListComponent extends ListHandler<Room> implements OnInit {
     }
     this.currentRoomSelected = null;
   };
+
+  selectItem(room: Room) {
+    this.selectedRow.emit(room);
+  }
 }

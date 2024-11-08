@@ -218,3 +218,29 @@ table {
   padding: 10px;
   font-size: 10pt;
 }
+
+/** TIME PICKER **/
+.mat-timepicker-content-container {
+  background-color: #d8d8d8 ;
+}
+
+.mat-mdc-mini-fab {
+  background-color: #E2F1E7 !important;
+}
+
+.mat-time-period-item-active {
+  background-color: #387478 !important;
+  color: #E2F1E7 !important;
+}
+
+.mat-clock-dial-value-active {
+  background-color: #387478 !important;
+  color: #E2F1E7 !important;
+}
+
+.mat-clock-dial-cell-active {
+  background-color: #387478 !important;
+  color: #E2F1E7 !important;
+}
+
+/** TIME PICKER ENDS**/
