@@ -15,6 +15,7 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatDialog } from '@angular/material/dialog';
 import { FormModalComponent } from '../../../shared/components/form-modal/form-modal.component';
 import { Location } from '@angular/common';
+import { AdmissionsListComponent } from '../../../dashboard-admissions/components/admissions-list/admissions-list.component';
 @Component({
   selector: 'app-dashboard-room-detail-page',
   standalone: true,
@@ -27,7 +28,8 @@ import { Location } from '@angular/common';
     RouterModule,
     MatProgressSpinnerModule,
     GeneralStatusComponent,
-    MatDividerModule
+    MatDividerModule,
+    AdmissionsListComponent
   ],
   templateUrl: './dashboard-room-detail-page.component.html',
   styleUrl: './dashboard-room-detail-page.component.css',

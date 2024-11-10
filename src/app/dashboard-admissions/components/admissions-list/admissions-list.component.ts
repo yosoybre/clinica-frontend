@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Observable, lastValueFrom } from 'rxjs';
 import { ListHandler } from '../../../core/classes/list-handler.class';
@@ -56,10 +56,19 @@ export class AdmissionsListComponent
   roomTemplate!: TemplateRef<any>;
   @ViewChild('admissionedAtTemplate', { static: true })
   admissionedAtTemplate!: TemplateRef<any>;
+  @ViewChild('finishedAtTemplate', { static: true })
+  finishedAtTemplate!: TemplateRef<any>;
   @ViewChild('statusTemplate', { static: true })
   statusTemplate!: TemplateRef<any>;
   @ViewChild('actionsTemplate', { static: true })
   actionsTemplate!: TemplateRef<any>;
+
+  @Input() showAddNew = true;
+  @Input() showSearchInput = true;
+  @Input() patientId!: string;
+  @Input() doctorId!: string;
+  @Input() roomId!: string;
+
 
   override data$!: Observable<Admission[]>;
   currentAdmissionSelected: Admission | null = null;
@@ -124,6 +133,12 @@ export class AdmissionsListComponent
         template: this.admissionedAtTemplate,
       },
       {
+        column: 'finished_at',
+        label: 'Fecha de alta',
+        sortable: true,
+        template: this.finishedAtTemplate,
+      },
+      {
         column: 'actions',
         label: 'Acciones',
         sortable: false,
@@ -134,7 +149,10 @@ export class AdmissionsListComponent
 
   private setFilters(): void {
     this.filters = {
-      status: { $ne: "deleted" }
+      status: { $ne: "deleted" },
+      ...(this.patientId ? {patient_id: this.patientId} : {}),
+      ...(this.doctorId ? {doctor_id: this.doctorId} : {}),
+      ...(this.roomId ? {room_id: this.roomId} : {}),
     };
 
     this.updateQueryParams();

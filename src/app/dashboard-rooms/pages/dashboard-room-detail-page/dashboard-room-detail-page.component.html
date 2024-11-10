@@ -26,18 +26,26 @@
         </div>
 
         <div class="w-100 text-center mt-4">
-            <button mat-button color="accent" class="text-muted" (click)="openFormEditionModal()">
-              <mat-icon>edit</mat-icon> Modificar datos
-            </button>
-          </div>
+          <button
+            mat-button
+            color="accent"
+            class="text-muted"
+            (click)="openFormEditionModal()"
+          >
+            <mat-icon>edit</mat-icon> Modificar datos
+          </button>
+        </div>
       </div>
 
       <div class="col-12 col-md-8 col-lg-9 divide-left">
         <mat-divider class="my-3 d-lg-none"></mat-divider>
         <div class="h5 fw-bold mb-3">Historial de ingresos</div>
+        <app-admissions-list
+          [showAddNew]="false"
+          [showSearchInput]="false"
+          [roomId]="room._id"
+        ></app-admissions-list>
       </div>
-
-      
     </div>
 
     } @else {

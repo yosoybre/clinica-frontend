@@ -22,6 +22,7 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatDividerModule } from '@angular/material/divider';
 import { AgePipe } from '../../../shared/pipes/age.pipe';
 import { Doctor } from '../../../shared/models/doctor.model';
+import { AdmissionsListComponent } from '../../../dashboard-admissions/components/admissions-list/admissions-list.component';
 
 @Component({
   selector: 'app-doctor-profile-tab',
@@ -31,7 +32,11 @@ import { Doctor } from '../../../shared/models/doctor.model';
     TableEmptyComponent,
     MatProgressSpinnerModule,
     MatButtonModule,
-    MatIconModule, MatChipsModule, MatDividerModule, AgePipe
+    MatIconModule,
+    MatChipsModule,
+    MatDividerModule,
+    AgePipe,
+    AdmissionsListComponent,
   ],
   templateUrl: './doctor-profile-tab.component.html',
   styleUrl: './doctor-profile-tab.component.css',
@@ -69,5 +74,9 @@ export class DoctorProfileTabComponent
     if (this.roleSubscription) {
       this.roleSubscription.unsubscribe();
     }
+  }
+
+  get person(): Person {
+    return this.mainPerson;
   }
 }

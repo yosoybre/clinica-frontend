@@ -22,6 +22,7 @@ import { Subscription } from 'rxjs/internal/Subscription';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatDividerModule } from '@angular/material/divider';
 import { AgePipe } from '../../../shared/pipes/age.pipe';
+import { AdmissionsListComponent } from '../../../dashboard-admissions/components/admissions-list/admissions-list.component';
 
 @Component({
   selector: 'app-patient-profile-tab',
@@ -31,7 +32,11 @@ import { AgePipe } from '../../../shared/pipes/age.pipe';
     TableEmptyComponent,
     MatProgressSpinnerModule,
     MatButtonModule,
-    MatIconModule, MatChipsModule, MatDividerModule, AgePipe
+    MatIconModule,
+    MatChipsModule,
+    MatDividerModule,
+    AgePipe,
+    AdmissionsListComponent
   ],
   templateUrl: './patient-profile-tab.component.html',
   styleUrl: './patient-profile-tab.component.css',
@@ -45,15 +50,12 @@ export class PatientProfileTabComponent
     this.mainPerson = value;
   }
 
-  
-
   @Output() roleCompletion = new EventEmitter<boolean>();
 
   private roleSubscription!: Subscription;
 
-
-  constructor(){
-    super(Role.Patient)
+  constructor() {
+    super(Role.Patient);
   }
 
   get person(): Person {
@@ -77,6 +79,4 @@ export class PatientProfileTabComponent
       this.roleSubscription.unsubscribe();
     }
   }
-
-  
 }
