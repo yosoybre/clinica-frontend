@@ -14,7 +14,7 @@ import { SnackbarService } from '../../../shared/services/snackbar.service';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatDialog } from '@angular/material/dialog';
 import { FormModalComponent } from '../../../shared/components/form-modal/form-modal.component';
-
+import { Location } from '@angular/common';
 @Component({
   selector: 'app-dashboard-room-detail-page',
   standalone: true,
@@ -40,7 +40,8 @@ export class DashboardRoomDetailPageComponent implements OnInit, OnDestroy {
   constructor(
     private readonly router: Router,
     private readonly snackbarService: SnackbarService,
-    private readonly roomService: RoomHttpService, private route: ActivatedRoute, 
+    private readonly roomService: RoomHttpService, private route: ActivatedRoute,
+    private readonly location: Location
   ) {}
 
   ngOnInit(): void {
@@ -57,6 +58,10 @@ export class DashboardRoomDetailPageComponent implements OnInit, OnDestroy {
 
   public navigateToList() {
     this.router.navigate(['dashboard', 'rooms']);
+  }
+
+  public goBack() {
+this.location.back();
   }
 
   public openFormEditionModal() {

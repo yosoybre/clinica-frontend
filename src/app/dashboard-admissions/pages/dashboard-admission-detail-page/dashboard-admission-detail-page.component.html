@@ -1,1 +1,78 @@
-<p>dashboard-admission-detail-page works!</p>
+<div class="w-100 mb-2">
+  <button mat-button (click)="goBack()">
+    <mat-icon>arrow_back</mat-icon> Regresar
+  </button>
+</div>
+
+<mat-card>
+  <mat-card-header>
+    <div class="table-title mb-3">Detalle de Admisión</div>
+  </mat-card-header>
+  <mat-card-content>
+    @if (!isLoading && admission) {
+    <div class="row">
+      <div class="col-12 col-md-6">
+        @if (admission) {
+        <div class="w-100 mb-3">
+          <span class="fw-bold">Estatus de la admisión</span> <br />
+          <app-general-status [status]="admission?.status"></app-general-status>
+        </div>
+        }
+
+        <div class="w-100 mb-3">
+          <span class="fw-bold">Paciente</span> <br />
+          <a
+            routerLink="/dashboard/people/{{ admission?.patient_id }}/detail"
+            >{{ admission?.patient?.full_name }}</a
+          >
+        </div>
+        <div class="w-100 mb-3">
+          <span class="fw-bold">Doctor</span> <br />
+          <a routerLink="/dashboard/people/{{ admission?.doctor_id }}/detail">{{
+            admission?.doctor?.full_name
+          }}</a>
+        </div>
+        <div class="w-100 mb-3">
+          <span class="fw-bold">Habitación</span> <br />
+          <a routerLink="/dashboard/rooms/{{ admission?.room_id }}/detail">{{
+            admission?.room?.number
+          }}</a>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-6">
+        <div class="w-100 mb-3">
+          <span class="fw-bold">Fecha y hora de admisión</span> <br />
+          <span
+            >{{ admission?.admissioned_at | date : "dd/MM/yyyy" }}
+            <span class="text-muted">{{
+              admission?.admissioned_time | date : "HH:mm"
+            }}</span>
+          </span>
+        </div>
+        <div class="w-100 mb-3">
+          <span class="fw-bold">Razón de la admisión</span> <br />
+          <span>{{ admission?.reason }}</span>
+        </div>
+        <div class="w-100 mb-3">
+          <span class="fw-bold">Observaciones</span> <br />
+          <span>{{ admission?.observations || "Ninguna" }}</span>
+        </div>
+      </div>
+    </div>
+
+    @if(admission?.status === 'active') {
+    <div class="row">
+      <div class="col-12 text-end">
+        <button mat-flat-button color="primary" (click)="openDischargeModal()">
+          <mat-icon>check_circle</mat-icon> Dar de alta al paciente
+        </button>
+      </div>
+    </div>
+    } } @else {
+    <div class="spinner-container">
+      <mat-spinner></mat-spinner>
+    </div>
+    }
+  </mat-card-content>
+</mat-card>

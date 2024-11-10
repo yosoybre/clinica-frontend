@@ -13,4 +13,7 @@ export interface Admission {
   reason: string;
   observations?: string;
   status: AdmissionStatus;
+  patient: Person;
+  doctor: Person,
+  room: Room;
 }

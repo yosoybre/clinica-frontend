@@ -19,4 +19,8 @@ export class AdmissionHttpService extends GenericCrudHttpService<Admission> {
   public register(personId: string, body: any): Observable<any> {
     return this.requestService.post(`admission/${personId}`, body);
   }
+
+  public discharge(admissionId: string, body: any): Observable<{message: string}> {
+    return this.requestService.put(`admission/discharge/${admissionId}`, body)
+  }
 }

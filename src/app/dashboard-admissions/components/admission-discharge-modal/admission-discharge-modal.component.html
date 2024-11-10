@@ -1,0 +1,77 @@
+<div class="p-3 py-4">
+  @if (form && !isLoading) {
+  <div class="w-100">
+    <div class="table-title mb-3">Registro de Alta</div>
+  </div>
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="container">
+    <div class="row d-flex align-items-center mt-3 py-3">
+      <mat-form-field appearance="outline" class="col-12 col-md-6 mb-3">
+        <mat-label>Fecha de alta</mat-label>
+        <input
+          matInput
+          [matDatepicker]="picker"
+          formControlName="finished_at"
+          [max]="maxDate"
+          placeholder="DD/MM/YYYY"
+        />
+        <mat-datepicker-toggle
+          matIconSuffix
+          [for]="picker"
+        ></mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+
+        <mat-error *ngIf="form.get('finished_at')?.hasError('required')">
+          La fecha de finalización es obligatoria
+        </mat-error>
+        <mat-error
+          *ngIf="form.get('finished_at')?.hasError('matDatepickerMax')"
+        >
+          No puedes seleccionar una fecha futura.
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="col-12 col-md-6 mb-3">
+        <mat-label>Hora de alta</mat-label>
+        <input
+          type="text"
+          matInput
+          [matTimepicker]="timepicker"
+          formControlName="finished_time"
+        />
+        <mat-timepicker-toggle
+          matSuffix
+          [for]="timepicker"
+        ></mat-timepicker-toggle>
+        <mat-timepicker #timepicker></mat-timepicker>
+      </mat-form-field>
+    </div>
+
+    <div class="row d-flex align-items-center mt-3 py-3">
+      <div class="col-12 text-end">
+        <button
+          mat-stroked-button
+          type="button"
+          [disabled]="isLoading"
+          (click)="onCancelClick()"
+        >
+          Cancelar
+        </button>
+        &nbsp;
+
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          [disabled]="form.invalid || isLoading"
+        >
+          {{ "Registrar alta" }}
+        </button>
+      </div>
+    </div>
+  </form>
+  } @else {
+  <div class="spinner-container">
+    <mat-spinner></mat-spinner>
+  </div>
+  }
+</div>
