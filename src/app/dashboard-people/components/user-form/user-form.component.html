@@ -50,6 +50,9 @@
           <mat-error *ngIf="form.get('code')?.hasError('pattern')"
             >Debe ser un código de 6 dígitos.</mat-error
           >
+          <mat-error *ngIf="form.get('code')?.hasError('invalidCode')"
+          >El código no es válido, proporcione otro</mat-error
+        >
         </mat-form-field>
       </div>
     </div>

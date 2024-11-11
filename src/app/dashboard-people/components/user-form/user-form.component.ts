@@ -31,6 +31,7 @@ import { LoginMethodsComponent } from '../../../shared/components/login-methods/
 import { MatIconModule } from '@angular/material/icon';
 import { PeopleFormHandler } from '../../../core/classes/people-form-handler.class';
 import { Role } from '../../../core/enums/role.enum';
+import { userCodeValidator } from '../../validators/user-code.validator';
 
 @Component({
   selector: 'app-user-form',
@@ -69,7 +70,7 @@ export class UserFormComponent
     private fb: FormBuilder,
     router: Router,
     route: ActivatedRoute,
-    private authService: AuthService
+    private authService: AuthService,
   ) {
     super(authService, route, router);
     authService.setPath('auth/register');
@@ -119,7 +120,7 @@ export class UserFormComponent
   private setForm() {
     this.form = this.fb.group({
       login_methods: [['code'], Validators.required],
-      code: ['', [Validators.pattern(/^\d{6}$/)]], // Validación para un código de 6 dígitos
+      code: ['', [Validators.pattern(/^\d{6}$/)], userCodeValidator(this.authService)], // Validación para un código de 6 dígitos
       email: ['', [Validators.email]],
       password: [''],
       person_id: [this.resourceId || '', Validators.required],
@@ -182,3 +183,4 @@ export class UserFormComponent
     this.onOmitClicked()
   }
 }
+

@@ -98,7 +98,9 @@
         </ng-container>
 
         <tr mat-header-row *matHeaderRowDef="columnNames"></tr>
-        <tr mat-row *matRowDef="let row; columns: columnNames" (click)="selectItem(row)"></tr>
+        <tr mat-row *matRowDef="let row; columns: columnNames"
+        [ngClass]="{'row-selected': selectedItem?._id === row._id}"
+         (click)="selectItem(row)"></tr>
       </table>
     </div>
 

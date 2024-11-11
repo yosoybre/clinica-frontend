@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { PersonHttpService } from '../../services/person-http.service';
 import { lastValueFrom } from 'rxjs';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { Person } from '../../../shared/models/person.model';
 import { MatTabsModule } from '@angular/material/tabs';
 import { AvatarComponent } from '../../../shared/components/avatar/avatar.component';
@@ -26,6 +26,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatButtonModule } from '@angular/material/button';
 import { SnackbarService } from '../../../shared/services/snackbar.service';
+import { AssignRoleModalComponent } from '../assign-role-modal/assign-role-modal.component';
+import { MatDialog } from '@angular/material/dialog';
 
 interface RoleTab {
   role: Role;
@@ -74,6 +76,7 @@ export class PersonProfileComponent implements OnInit {
   private readonly personService = inject(PersonHttpService);
   private readonly location = inject(Location);
   private snackbarService = inject(SnackbarService);
+  private readonly dialog = inject(MatDialog);
   public person!: Person;
 
   roleTabs: RoleTab[] = [];
@@ -153,5 +156,21 @@ export class PersonProfileComponent implements OnInit {
 
   onReloadResource(): void {
     this.getPersonProfile();
+  }
+
+  openAssignRoleModal() {
+    const dialogRef = this.dialog.open(AssignRoleModalComponent, {
+      data: {
+        currentRoles: this.person.roles,
+        personId: this.person._id
+      },
+      minWidth: '50wh'
+    });
+
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result?.status) {
+        this.getPersonProfile();
+      }
+    });
   }
 }

@@ -1,74 +1,80 @@
 @if (isLoading) {
-<div class="spinner-container w-100">
-  <mat-spinner></mat-spinner>
-</div>
+  <div class="spinner-container w-100">
+    <mat-spinner></mat-spinner>
+  </div>
 } @else if (!roleData) {
-<app-table-empty [type]="'not-found'">
-  <ng-container>
-    <div class="w-100 text-center mt-5">
-      <button mat-flat-button color="primary" (click)="openFormDialog()">
-        <mat-icon>edit_document</mat-icon>
-        Registrar datos
-      </button>
-    </div>
-  </ng-container>
-</app-table-empty>
-
+  <app-table-empty [type]="'not-found'">
+    <ng-container>
+      <div class="w-100 text-center mt-5">
+        <button mat-flat-button color="primary" (click)="openFormDialog()">
+          <mat-icon>edit_document</mat-icon>
+          Registrar datos
+        </button>
+      </div>
+    </ng-container>
+  </app-table-empty>
 } @else {
-<div class="row">
-  <div class="col-12 col-lg-3">
-    <div class="w-100 mb-2">
-      <span class="fw-bold">Cédula profesional</span> <br />
-      <span>{{ roleData?.professional_license || "Sin especificar" }}</span>
-    </div>
+  <div class="row">
+    <div class="col-12 col-lg-3">
+      <div class="w-100 mb-2">
+        <span class="fw-bold">Cédula profesional</span> <br />
+        <span>{{ roleData?.professional_license || "Sin especificar" }}</span>
+        <mat-divider class="my-2"></mat-divider>
+      </div>
 
-    <div class="w-100 mb-2">
-      <span class="fw-bold">Especialidades</span> <br />
-      @if (roleData?.specialities?.length) {
-      <mat-chip
-        class="mr-2"
-        *ngFor="let speciality of roleData?.specialities || []; let i = index"
-      >
-        {{ speciality }}
-      </mat-chip>
-      &nbsp; } @else {
-      <span>Sin especificar</span>
+      <div class="w-100 mb-2">
+        <span class="fw-bold">Especialidades</span> <br />
+        @if (roleData?.specialities?.length) {
+          <mat-chip
+            class="mx-1 my-1"
+            *ngFor="
+              let speciality of roleData?.specialities || [];
+              let i = index
+            "
+          >
+            {{ speciality }}
+          </mat-chip>
+          &nbsp;
+        } @else {
+          <span>Sin especificar</span>
+        }
+        <mat-divider class="my-3"></mat-divider>
+      </div>
+
+      @if (person) {
+        <div class="w-100 mb-2">
+          <span class="fw-bold">Edad</span> <br />
+          <span
+            >{{ person.date_of_birth | age }}
+            {{ (person.date_of_birth | age) === 1 ? "año" : "años" }}</span
+          >
+          <mat-divider class="my-2"></mat-divider>
+        </div>
+      }
+
+      <div class="w-100 text-center">
+        <button
+          mat-button
+          color="accent"
+          class="text-muted"
+          (click)="openFormDialog()"
+        >
+          <mat-icon>edit</mat-icon> Modificar
+        </button>
+      </div>
+    </div>
+    <div class="col-12 col-lg-9 divide-left">
+      <mat-divider class="my-3 d-lg-none"></mat-divider>
+      <div class="h5 fw-bold mb-3">Historial de atenciones</div>
+      @if (person) {
+        <div class="w-100">
+          <app-admissions-list
+            [showAddNew]="false"
+            [showSearchInput]="false"
+            [doctorId]="person._id"
+          ></app-admissions-list>
+        </div>
       }
     </div>
-
-    @if (person) {
-    <div class="w-100 mb-2">
-      <span class="fw-bold">Edad</span> <br />
-      <span
-        >{{ person.date_of_birth | age }}
-        {{ (person.date_of_birth | age) === 1 ? "año" : "años" }}</span
-      >
-    </div>
-    }
-
-    <div class="w-100 text-center">
-      <button
-        mat-button
-        color="accent"
-        class="text-muted"
-        (click)="openFormDialog()"
-      >
-        <mat-icon>edit</mat-icon> Modificar
-      </button>
-    </div>
   </div>
-  <div class="col-12 col-lg-9 divide-left">
-    <mat-divider class="my-3 d-lg-none"></mat-divider>
-    <div class="h5 fw-bold mb-3">Historial de atenciones</div>
-    @if (person) {
-    <div class="w-100">
-      <app-admissions-list
-        [showAddNew]="false"
-        [showSearchInput]="false"
-        [doctorId]="person._id"
-      ></app-admissions-list>
-    </div>
-    }
-  </div>
-</div>
 }

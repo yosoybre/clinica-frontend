@@ -265,6 +265,7 @@ export class PeopleListComponent
   };
 
   selectItem(person: Person) {
+    this.selectedItem = person;
     this.selectedRow.emit(person)
   }
 }

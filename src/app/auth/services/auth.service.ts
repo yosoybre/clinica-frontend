@@ -6,6 +6,7 @@ import { ApiService } from '../../core/services/api/api.service';
 import { Profile } from '../../shared/models/profile.model';
 import { User } from '../../shared/models/user.model';
 import { GenericCrudHttpService } from '../../core/services/api/generic-crud-http.service';
+import { Role } from '../../core/enums/role.enum';
 
 @Injectable({
   providedIn: 'root',
@@ -64,6 +65,18 @@ export class AuthService extends GenericCrudHttpService<User> {
 
   public getCode(): Observable<{code: string}> {
     return this.apiService.get('user/code')
+  }
+
+  public validateCode(code: string): Observable<{ valid: boolean }> {
+    return this.apiService.post<{ valid: boolean }>('user/code/validate', {code})
+  }
+
+  public assignRole(personId: string, role: Role): Observable<any> {
+    return this.apiService.post(`auth/${personId}/role`, {role})
+  }
+
+  public unassignRole(personId: string, role: Role): Observable<any> {
+    return this.apiService.put(`auth/${personId}/role`, {role})
   }
 
   private handleToken(response: any): void {

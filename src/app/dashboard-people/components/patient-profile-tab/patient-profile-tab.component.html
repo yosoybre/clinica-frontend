@@ -20,6 +20,7 @@
     <div class="w-100 mb-2">
       <span class="fw-bold">Tipo de sangre</span> <br />
       <span>{{ roleData?.blood_type }}</span>
+      <mat-divider class="my-2"></mat-divider>
     </div>
 
     <div class="w-100 mb-2">
@@ -34,11 +35,13 @@
       &nbsp; } @else {
       <span>Ninguna</span>
       }
+      <mat-divider class="my-2"></mat-divider>
     </div>
 
     <div class="w-100 mb-2">
       <span class="fw-bold">Observaciones</span> <br />
       <span>{{ roleData?.observations || "Ninguna" }}</span>
+      <mat-divider class="my-2"></mat-divider>
     </div>
 
     @if (person) {

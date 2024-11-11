@@ -99,6 +99,7 @@
 
               <tr mat-header-row *matHeaderRowDef="columnNames"></tr>
               <tr
+              [ngClass]="{'row-selected': selectedItem?._id === row._id}"
                 mat-row
                 *matRowDef="let row; columns: columnNames"
                 (click)="selectItem(row)"

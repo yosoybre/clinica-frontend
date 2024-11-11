@@ -243,7 +243,6 @@ export class AdmissionFormComponent
     if(this.patient) {
       this.selectedPatient = this.patient;
       this.form.get('patient_id')?.setValue(this.patient._id);
-      debugger
     }
   }
 }

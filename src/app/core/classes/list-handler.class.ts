@@ -32,6 +32,7 @@ export class ListHandler<T> {
   }[] = [];
   searchQuery: string = '';
   searchSubject = new BehaviorSubject<string>('');
+  selectedItem!: T;
 
   private confirmationDialogService = inject(ConfirmationDialogService);
   protected queryParamsSubscription!: Subscription;

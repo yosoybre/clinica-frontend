@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import { ApiService } from '../../core/services/api/api.service';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AdmissionHttpService extends GenericCrudHttpService<Admission> {
   private readonly mainPath = 'admission';
@@ -20,7 +20,10 @@ export class AdmissionHttpService extends GenericCrudHttpService<Admission> {
     return this.requestService.post(`admission/${personId}`, body);
   }
 
-  public discharge(admissionId: string, body: any): Observable<{message: string}> {
-    return this.requestService.put(`admission/discharge/${admissionId}`, body)
+  public discharge(
+    admissionId: string,
+    body: any,
+  ): Observable<{ message: string; data: Admission }> {
+    return this.requestService.put(`admission/discharge/${admissionId}`, body);
   }
 }

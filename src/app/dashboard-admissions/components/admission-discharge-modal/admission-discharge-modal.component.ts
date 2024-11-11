@@ -24,7 +24,11 @@ import {
   MatTimepickerModule,
 } from '@dhutaryan/ngx-mat-timepicker';
 import { MomentDateAdapter } from '@angular/material-moment-adapter';
-import { DateAdapter, MAT_DATE_LOCALE, MAT_DATE_FORMATS } from '@angular/material/core';
+import {
+  DateAdapter,
+  MAT_DATE_LOCALE,
+  MAT_DATE_FORMATS,
+} from '@angular/material/core';
 import { DATE_FORMAT } from '../../../core/constants/date-format';
 
 @Component({
@@ -40,7 +44,7 @@ import { DATE_FORMAT } from '../../../core/constants/date-format';
     MatDatepickerModule,
     MatProgressSpinnerModule,
     MatNativeDateTimeModule,
-    MatTimepickerModule
+    MatTimepickerModule,
   ],
   templateUrl: './admission-discharge-modal.component.html',
   styleUrl: './admission-discharge-modal.component.css',
@@ -71,14 +75,14 @@ export class AdmissionDischargeModalComponent implements OnInit {
     this.setForm();
   }
 
-  onCancelClick() {
+  closeModal() {
     this.dialogRef.close(this.formResponse);
   }
 
   handleFormResponse(response: FormResponse) {
     this.formResponse = response;
     if (response.status) {
-      this.onCancelClick();
+      this.closeModal();
     }
   }
 
@@ -98,22 +102,28 @@ export class AdmissionDischargeModalComponent implements OnInit {
       this.admissionService.isLoading = true;
       try {
         const res = await lastValueFrom(
-          this.admissionService.discharge(this.admission._id, this.form.value)
+          this.admissionService.discharge(this.admission._id, this.form.value),
         );
+        //this.formResponse = res;
         // @ts-ignore
+        this.formResponse = {
+          status: true,
+          message: res.message,
+          data: res.data,
+        };
         this.snackbarService.openSnackBar(
           res.message as string,
           'OK',
-          'success'
+          'success',
         );
+        this.closeModal();
         // @ts-ignore
       } catch (e) {
         // @ts-ignore
-        const message = e?.error?.message || 'No fue posible realizar el registro';
+        const message =  e?.error?.message || 'No fue posible realizar el registro';
         this.snackbarService.openSnackBar(message, 'OK', 'error');
       }
       this.admissionService.isLoading = false;
-
     }
   }
 }

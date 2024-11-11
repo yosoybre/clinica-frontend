@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { Role } from '../../../core/enums/role.enum';
 import { CommonModule } from '@angular/common';
 import { MatTooltip } from '@angular/material/tooltip';
@@ -10,7 +10,7 @@ import { MatTooltip } from '@angular/material/tooltip';
   templateUrl: './roles.component.html',
   styleUrls: ['./roles.component.css'],
 })
-export class RolesComponent {
+export class RolesComponent implements OnChanges {
   @Input() roles: Role[] = [];
   @Input() maxRoles: number = 5; // Cantidad máxima de roles a mostrar
   @Input() order: Role[] = []; // Opcional: orden de roles a mostrar
@@ -28,7 +28,11 @@ export class RolesComponent {
   };
 
   ngOnInit(): void {
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
     this.updateRoles();
+    
   }
 
   private updateRoles(): void {

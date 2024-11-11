@@ -22,7 +22,7 @@
     <h3 class="fw-bold">{{ person.full_name }}</h3>
     <p class="text-muted d-flex justify-content-center align-items-center">
       <app-roles [roles]="person.roles || []" [maxRoles]="100"></app-roles>
-      <button mat-button><mat-icon>add</mat-icon> Asignar nuevo rol</button>
+      <button mat-button (click)="openAssignRoleModal()"><mat-icon>add</mat-icon> Asignar nuevo rol</button>
     </p>
   </div>
 

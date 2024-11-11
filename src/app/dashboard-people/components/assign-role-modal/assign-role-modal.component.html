@@ -1,0 +1,33 @@
+<div class="p-3">
+  <div class="w-100 h4 fw-bold mb-3">Asignación de nuevo rol</div>
+
+  <mat-radio-group
+    aria-labelledby="example-radio-group-label"
+    class="example-radio-group"
+    [(ngModel)]="roleSelected"
+  >
+    @for (role of filteredRoles; track role) {
+      <mat-radio-button class="example-radio-button" [value]="role.role">{{
+        role.label
+      }}</mat-radio-button
+      ><br />
+    }
+  </mat-radio-group>
+
+  <div class="modal-bottom w-100 text-end my-4">
+    <button mat-stroked-button type="button" (click)="onCloseClick()">
+      Cancelar
+    </button>
+    &nbsp;
+
+    <button
+      mat-flat-button
+      color="primary"
+      type="submit"
+      [disabled]="!roleSelected"
+      (click)="onAssignClick()"
+    >
+      {{ "Asignar" }}
+    </button>
+  </div>
+</div>

@@ -34,6 +34,14 @@ export class SelectableListModalComponent implements OnInit {
     this.role = role;
   }
 
+  get selectWhat(): string {
+    if(this.listType === 'room') {
+      return 'Habitación'
+    }
+
+    return this.role === Role.Patient ? 'Paciente' : 'Médico'
+  }
+
   onCancelClick() {
     this.clearQueryParams();
     this.dialogRef.close();

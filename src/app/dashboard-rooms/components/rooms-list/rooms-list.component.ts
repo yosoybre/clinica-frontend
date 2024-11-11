@@ -209,6 +209,7 @@ export class RoomsListComponent extends ListHandler<Room> implements OnInit, OnD
   };
 
   selectItem(room: Room) {
+    this.selectedItem = room;
     this.selectedRow.emit(room);
   }
 }

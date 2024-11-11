@@ -109,7 +109,7 @@ table .mat-mdc-cell {
 
 table {
   tr.mat-mdc-row:nth-child(odd) {
-    background-color: rgb(245, 245, 245) !important; 
+    background-color: rgb(245, 245, 245) ; 
   }
 
   tr.mat-mdc-row:hover {
@@ -151,6 +151,7 @@ table {
 .mat-mdc-button {
   /* default color */
   --mdc-text-button-label-text-color: #387478;
+  border-radius: 5px;
 }
 
 .fw-bold {
@@ -244,3 +245,8 @@ table {
 }
 
 /** TIME PICKER ENDS**/
+
+
+.row-selected {
+  background-color: #E2F1E7 !important;
+}
