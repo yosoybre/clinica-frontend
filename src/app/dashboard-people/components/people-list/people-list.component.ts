@@ -37,6 +37,7 @@ import { AgePipe } from '../../../shared/pipes/age.pipe';
 import { GenderPipe } from '../../../shared/pipes/gender.pipe';
 import { MatMenuModule } from '@angular/material/menu';
 import { SnackbarService } from '../../../shared/services/snackbar.service';
+import { HasRoleDirective } from '../../../auth/directives/has-role.directive';
 
 @Component({
   selector: 'app-people-list',
@@ -63,6 +64,7 @@ import { SnackbarService } from '../../../shared/services/snackbar.service';
     GenderPipe,
     MatMenuModule,
   ],
+  providers: [HasRoleDirective],
   templateUrl: './people-list.component.html',
   styleUrl: './people-list.component.css',
 })

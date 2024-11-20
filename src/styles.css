@@ -151,7 +151,7 @@ table {
 .mat-mdc-button {
   /* default color */
   --mdc-text-button-label-text-color: #387478;
-  border-radius: 5px;
+  border-radius: 5px !important;
 }
 
 .fw-bold {

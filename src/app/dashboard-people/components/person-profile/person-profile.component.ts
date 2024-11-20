@@ -173,4 +173,8 @@ export class PersonProfileComponent implements OnInit {
       }
     });
   }
+
+  onRoleRemoved() {
+    void this.getPersonProfile();
+  }
 }

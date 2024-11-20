@@ -27,5 +27,6 @@ mat-toolbar {
   flex: 1 1 auto;
 }
 .side-content {
-  background-color: #243642;
+  background: rgb(36,54,66);
+  background: linear-gradient(0deg, rgba(36,54,66,1) 0%, rgba(46,85,93,1) 51%, rgba(56,116,120,1) 100%, rgba(239,250,255,1) 100%);
 }

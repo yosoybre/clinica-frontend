@@ -1,6 +1,7 @@
 import {
   Component,
   EventEmitter,
+  inject,
   Input,
   OnChanges,
   OnDestroy,
@@ -8,7 +9,7 @@ import {
   Output,
   SimpleChanges,
 } from '@angular/core';
-import { Subscription } from 'rxjs';
+import { lastValueFrom, Subscription } from 'rxjs';
 import { Role } from '../../../core/enums/role.enum';
 import { Person } from '../../../shared/models/person.model';
 import { RoleTabHandler } from '../../../core/classes/role-tab-handler.class';
@@ -20,8 +21,17 @@ import { MatIconModule } from '@angular/material/icon';
 import { User } from '../../../shared/models/user.model';
 import { MatDividerModule } from '@angular/material/divider';
 import { LoginMethodsComponent } from '../../../shared/components/login-methods/login-methods.component';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import {
+  MatSlideToggleChange,
+  MatSlideToggleModule,
+} from '@angular/material/slide-toggle';
 import { ConfirmationDialogService } from '../../../shared/services/confirmation-dialog.service';
+import { LoginMethodsFormModalComponent } from '../../../dashboard-peoplecomponents/login-methods-form-modal/login-methods-form-modal.component';
+import { LoginCodeFormModalComponent } from '../../../dashboard-peoplecomponents/login-code-form-modal/login-code-form-modal.component';
+import { LoginCredentialsFormModalComponent } from '../../../dashboard-peoplecomponents/login-credentials-form-modal/login-credentials-form-modal.component';
+import { AuthService } from '../../../auth/services/auth.service';
+import { SnackbarService } from '../../../shared/services/snackbar.service';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-user-profile-tab',
@@ -35,6 +45,7 @@ import { ConfirmationDialogService } from '../../../shared/services/confirmation
     MatDividerModule,
     LoginMethodsComponent,
     MatSlideToggleModule,
+    FormsModule,
   ],
   templateUrl: './user-profile-tab.component.html',
   styleUrl: './user-profile-tab.component.css',
@@ -52,18 +63,22 @@ export class UserProfileTabComponent
 
   private roleSubscription!: Subscription;
 
+  private readonly authService = inject(AuthService);
+
   showCode = false;
 
-  constructor(
-    private confirmationDialogService: ConfirmationDialogService,
+  activatedStatus = false;
 
-  ) {
+  constructor(private confirmationDialogService: ConfirmationDialogService) {
     super(Role.User);
   }
 
   ngOnInit(): void {
     this.roleSubscription = this.roleCompletion$.subscribe((isComplete) => {
       this.roleCompletion.emit(isComplete);
+      if (isComplete) {
+        this.setActivationStatus();
+      }
     });
   }
 
@@ -79,31 +94,69 @@ export class UserProfileTabComponent
     }
   }
 
+  private setActivationStatus(): void {
+    this.activatedStatus = this.roleData.status === 'activated';
+  }
+
   toggleCodeVisibility() {
     this.showCode = !this.showCode;
   }
+  isChangingStatus = false;
 
-  askForUserStatusChange() {
+  askForUserStatusChange(toggle: MatSlideToggleChange) {
+    toggle.source.checked = !toggle.source.checked;
+    // Set isChangingStatus to true to block immediate change
+    this.isChangingStatus = true;
     this.openConfirmation(
-      this.roleData.status === 'activated' ? '¿Desactivar Usuario?' : 'Activar Usuario?',
-      this.roleData.status === 'activated' ? 'Al confirmar esta acción el usuario seguirá existiendo pero no podrá ingresar al sistema.' : 'Al confirmar esta acción el usuario podrá ingresar al sistema.',
-
-      `${this.roleData.status === 'activated' ? 'Sí, desactivar': 'Sí, activar'}`,
+      this.roleData.status === 'activated'
+        ? '¿Desactivar Usuario?'
+        : 'Activar Usuario?',
+      this.roleData.status === 'activated'
+        ? 'Al confirmar esta acción el usuario seguirá existiendo pero no podrá ingresar al sistema.'
+        : 'Al confirmar esta acción el usuario podrá ingresar al sistema.',
+      `${this.roleData.status === 'activated' ? 'Sí, desactivar' : 'Sí, activar'}`,
       'Cancelar',
-      this.changeStatus
+      async () => {
+        // Confirmed, apply status change and allow toggle
+        await this.changeStatus(toggle);
+        this.isChangingStatus = false;
+      },
+      () => {
+        // Canceled, revert toggle back to previous state
+        toggle.source.checked = !toggle.checked;
+        this.isChangingStatus = false;
+      },
     );
   }
 
-  changeStatus = () => {
-    // TODO
-  };
+  private async changeStatus(toggle: MatSlideToggleChange) {
+    this.authService.isLoading = true;
+
+    try {
+      const res = await lastValueFrom(
+        this.authService.changeActivation(this.roleData._id),
+      );
+      this.snackbarService.openSnackBar(res.message, 'OK', 'success');
+      this.activatedStatus = res.data.status === 'activated';
+      this.roleData.status = res.data.status;
+      toggle.source.checked = !toggle.source.checked;
+    } catch (e) {
+      // @ts-ignore
+      const message = e?.error?.message || 'No fue posible cambiar el status';
+      this.snackbarService.openSnackBar(message, 'OK', 'error');
+    } finally {
+      this.authService.isLoading = false;
+      this.isChangingStatus = false;
+    }
+  }
 
   openConfirmation(
     title: string,
     message: string,
     confirmText: string,
     cancelText: string,
-    actionConfirm?: () => any
+    actionConfirm?: () => any,
+    p0?: () => void,
   ): void {
     this.confirmationDialogService
       .confirm({
@@ -117,5 +170,50 @@ export class UserProfileTabComponent
           actionConfirm();
         }
       });
+  }
+
+  openAccessMethodsModal() {
+    const dialogRef = this.dialog.open(LoginMethodsFormModalComponent, {
+      data: {
+        user: this.roleData,
+      },
+      width: '500px',
+    });
+
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result?.status) {
+        this.getRelation();
+      }
+    });
+  }
+
+  openLoginCodeModal() {
+    const dialogRef = this.dialog.open(LoginCodeFormModalComponent, {
+      data: {
+        user: this.roleData,
+      },
+      width: '500px',
+    });
+
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result?.status) {
+        this.getRelation();
+      }
+    });
+  }
+
+  openLoginCredentialsModal() {
+    const dialogRef = this.dialog.open(LoginCredentialsFormModalComponent, {
+      data: {
+        user: this.roleData,
+      },
+      width: '500px',
+    });
+
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result?.status) {
+        this.getRelation();
+      }
+    });
   }
 }

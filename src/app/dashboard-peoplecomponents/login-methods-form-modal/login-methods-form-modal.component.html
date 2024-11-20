@@ -1,0 +1,47 @@
+<div class="p-3 py-5">
+  <div class="w-100 fw-bold mb-3 h5 px-3 mb-5">Modificar métodos de acceso</div>
+  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="row">
+      <div class="col-12 col-md-12 mb-4">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Métodos de inicio de sesión</mat-label>
+          <mat-select formControlName="login_methods" multiple>
+            <mat-option
+              *ngFor="let method of loginMethods"
+              [value]="method.value"
+            >
+              {{ method.label }}
+            </mat-option>
+          </mat-select>
+          <mat-hint
+            >Los métodos seleccionados aquí son con los que el usuario podrá
+            iniciar sesión.</mat-hint
+          >
+        </mat-form-field>
+      </div>
+    </div>
+
+    <div class="row d-flex align-items-center mt-3 py-3">
+        <div class="col-12 text-end">
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="isLoading"
+            (click)="closeModal()"
+          >
+            Cancelar
+          </button>
+          &nbsp;
+  
+          <button
+            mat-flat-button
+            color="primary"
+            type="submit"
+            [disabled]="form.invalid || isLoading"
+          >
+            {{ "Guardar" }}
+          </button>
+        </div>
+      </div>
+  </form>
+</div>

@@ -3,9 +3,15 @@
     <span 
       class="badge me-2 float-start" 
       [ngClass]="getRoleColor(role)"
-      matTooltip="{{ getRoleLabel(role) }}" 
+      matTooltip="{{ !canDelete ? getRoleLabel(role) : '' }}" 
     >
       {{ getRoleLabel(role) }} <!-- Muestra el label del rol -->
+      @if (canDelete) {
+        &nbsp;
+        <button class="icon-delete" mat-icon-button matTooltip="Eliminar rol" (click)="openDeleteConfirmation(role)">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
     </span>
   </ng-container>
 

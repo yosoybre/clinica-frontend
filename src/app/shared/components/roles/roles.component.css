@@ -1,4 +1,15 @@
-
+.badge {
+    button {
+        width: 20px !important;
+        height: 20px !important;
+        padding: 0 !important;
+        margin-top: -5px !important;
+    }
+    .icon-delete {
+        color: white !important;
+        font-size: 10pt !important;
+    }
+}
 
 .badge-patient {
     background-color: blueviolet;

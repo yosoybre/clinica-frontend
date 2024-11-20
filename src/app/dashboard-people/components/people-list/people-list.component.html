@@ -99,7 +99,7 @@
 
               <tr mat-header-row *matHeaderRowDef="columnNames"></tr>
               <tr
-              [ngClass]="{'row-selected': selectedItem?._id === row._id}"
+                [ngClass]="{ 'row-selected': selectedItem?._id === row._id }"
                 mat-row
                 *matRowDef="let row; columns: columnNames"
                 (click)="selectItem(row)"
@@ -123,7 +123,11 @@
 
 <ng-template #buttonCreate>
   @if (showAddNew) {
-    <button mat-flat-button color="primary" (click)="requestGoToCreate()">
+    <button
+      mat-flat-button
+      color="primary"
+      (click)="requestGoToCreate()"
+    >
       <mat-icon>add</mat-icon> Nuevo
     </button>
   }

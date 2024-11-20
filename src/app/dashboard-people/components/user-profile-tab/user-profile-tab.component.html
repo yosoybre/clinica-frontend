@@ -1,83 +1,100 @@
 @if (isLoading) {
-<div class="spinner-container w-100">
-  <mat-spinner></mat-spinner>
-</div>
+  <div class="spinner-container w-100">
+    <mat-spinner></mat-spinner>
+  </div>
 } @else if (!roleData) {
-<app-table-empty [type]="'not-found'">
-  <ng-container>
-    <div class="w-100 text-center mt-5">
-      <button mat-flat-button color="primary" (click)="openFormDialog()">
-        <mat-icon>edit_document</mat-icon>
-        Registrar datos
-      </button>
-    </div>
-  </ng-container>
-</app-table-empty>
-
+  <app-table-empty [type]="'not-found'">
+    <ng-container>
+      <div class="w-100 text-center mt-5">
+        <button mat-flat-button color="primary" (click)="openFormDialog()">
+          <mat-icon>edit_document</mat-icon>
+          Registrar datos
+        </button>
+      </div>
+    </ng-container>
+  </app-table-empty>
 } @else {
-<div class="row d-flex align-items-center">
-  <div class="col-12 col-md-6 col-lg-4 mb-2">
-    <span class="fw-bold">Métodos de acceso</span> <br />
-    <app-login-methods
-      [loginMethodTypes]="roleData?.login_methods || []"
-    ></app-login-methods>
-  </div>
-  <div class="col-12 col-md-6 col-lg-8 mb-2">
-    <button mat-button color="accent" class="text-muted">
-      <mat-icon>edit</mat-icon> Modificar métodos de acceso
-    </button>
-  </div>
-</div>
-<mat-divider class="my-3"></mat-divider>
-
-@if (roleData.login_methods.includes('credentials')) {
-<div class="row d-flex align-items-center">
-  <div class="col-12 col-md-6 col-lg-4 mb-2">
-    <span class="fw-bold">Correo electrónico</span> <br />
-    <span>{{ roleData?.email }}</span>
-  </div>
-  <div class="col-12 col-md-6 col-lg-8 mb-2">
-    <button mat-button color="accent" class="text-muted">
-      <mat-icon>edit</mat-icon> Modificar correo electrónico
-    </button>
-    &nbsp;
-    <button mat-button color="accent" class="text-muted">
-      <mat-icon>edit</mat-icon> Modificar contraseña
-    </button>
-  </div>
-</div>
-<mat-divider class="my-3"></mat-divider>
-} @if (roleData.login_methods.includes('code')) {
-<div class="row d-flex align-items-center">
-  <div class="col-12 col-md-6 col-lg-4 mb-2">
-    <span class="fw-bold">Código de acceso</span> <br />
-    <div class="d-flex align-items-center">
-      <span>{{ showCode ? roleData?.code : "• • • • • •" }}</span>
+  <div class="row d-flex align-items-center">
+    <div class="col-12 col-md-6 col-lg-4 mb-2">
+      <span class="fw-bold">Métodos de acceso</span> <br />
+      <app-login-methods
+        [loginMethodTypes]="roleData?.login_methods || []"
+      ></app-login-methods>
+    </div>
+    <div class="col-12 col-md-6 col-lg-8 mb-2">
       <button
-        mat-icon-button
-        (click)="toggleCodeVisibility()"
-        aria-label="Toggle visibility"
+        mat-button
+        color="accent"
+        class="text-muted"
+        (click)="openAccessMethodsModal()"
       >
-        <mat-icon>{{ showCode ? "visibility_off" : "visibility" }}</mat-icon>
+        <mat-icon>edit</mat-icon> Modificar métodos de acceso
       </button>
     </div>
   </div>
-  <div class="col-12 col-md-6 col-lg-8 mb-2">
-    <button mat-button color="accent" class="text-muted">
-      <mat-icon>edit</mat-icon> Modificar código de acceso
-    </button>
-  </div>
-</div>
-<mat-divider class="my-3"></mat-divider>
-}
+  <mat-divider class="my-3"></mat-divider>
 
-<div class="row d-flex align-items-center">
-  <div class="col-12 col-md-6 col-lg-4 mb-2">
-    <span class="fw-bold">Estatus</span> <br />
+  @if (roleData.login_methods.includes("credentials")) {
+    <div class="row d-flex align-items-center">
+      <div class="col-12 col-md-6 col-lg-4 mb-2">
+        <span class="fw-bold">Correo electrónico</span> <br />
+        <span>{{ roleData?.email || 'Sin especificar' }}</span>
+      </div>
+      <div class="col-12 col-md-6 col-lg-8 mb-2">
+        <button mat-button color="accent" class="text-muted" [hidden]="true">
+          <mat-icon>edit</mat-icon> Modificar correo electrónico
+        </button>
+        &nbsp;
+        <button mat-button color="accent" class="text-muted" (click)="openLoginCredentialsModal()">
+          <mat-icon>edit</mat-icon> Modificar contraseña
+        </button>
+      </div>
+    </div>
+    <mat-divider class="my-3"></mat-divider>
+  }
+  @if (roleData.login_methods.includes("code")) {
+    <div class="row d-flex align-items-center">
+      <div class="col-12 col-md-6 col-lg-4 mb-2">
+        <span class="fw-bold">Código de acceso</span> <br />
+        @if (roleData?.code) {
+          <div class="d-flex align-items-center">
+            <span>{{ showCode ? roleData?.code : "• • • • • •" }}</span>
+            <button
+              mat-icon-button
+              (click)="toggleCodeVisibility()"
+              aria-label="Toggle visibility"
+            >
+              <mat-icon>{{
+                showCode ? "visibility_off" : "visibility"
+              }}</mat-icon>
+            </button>
+          </div>
+        } @else {
+          Sin asignar
+        }
+      </div>
+      <div class="col-12 col-md-6 col-lg-8 mb-2">
+        <button mat-button color="accent" class="text-muted" (click)="openLoginCodeModal()">
+          <mat-icon>edit</mat-icon> 
+          {{roleData?.code ? 'Modificar código de acceso' : 'Establecer código de acceso'}}
+          
+        </button>
+      </div>
+    </div>
+    <mat-divider class="my-3"></mat-divider>
+  }
 
-    <mat-slide-toggle class="mt-3" [checked]="roleData?.status === 'activated'" (change)="askForUserStatusChange()">
-      {{ roleData?.status === "activated" ? "Activado" : "Desactivado" }}
-    </mat-slide-toggle>
+  <div class="row d-flex align-items-center">
+    <div class="col-12 col-md-6 col-lg-4 mb-2">
+      <span class="fw-bold">Estatus</span> <br />
+
+      <mat-slide-toggle
+        class="mt-3"
+        [(ngModel)]="activatedStatus"
+        (change)="askForUserStatusChange($event)"
+      >
+        {{ roleData?.status === "activated" ? "Activado" : "Desactivado" }}
+      </mat-slide-toggle>
+    </div>
   </div>
-</div>
 }

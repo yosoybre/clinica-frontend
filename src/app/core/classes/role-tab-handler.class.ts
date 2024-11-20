@@ -11,8 +11,8 @@ export class RoleTabHandler<T> {
   protected mainPerson!: Person;
   protected roleData!: T;
   private readonly personService = inject(PersonHttpService);
-  private readonly snackbarService = inject(SnackbarService);
-  private readonly dialog = inject(MatDialog);
+  protected readonly snackbarService = inject(SnackbarService);
+  protected readonly dialog = inject(MatDialog);
   private role!: Role;
   protected roleCompletion$ = new BehaviorSubject<boolean>(false)
 

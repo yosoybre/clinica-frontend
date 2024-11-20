@@ -18,18 +18,17 @@ export class AuthService extends GenericCrudHttpService<User> {
   private tokenStorageKey = 'token';
   private profileStorageKey = 'profile';
 
-  constructor(){
+  constructor() {
     super();
     this.setPath('auth');
   }
 
-
   // Getter y setter para el token en sessionStorage
-  public  get token(): string | null {
+  public get token(): string | null {
     return sessionStorage.getItem(this.tokenStorageKey);
   }
 
-  private  set token(value: string | null) {
+  private set token(value: string | null) {
     if (value) {
       sessionStorage.setItem(this.tokenStorageKey, value);
     } else {
@@ -38,17 +37,28 @@ export class AuthService extends GenericCrudHttpService<User> {
   }
 
   // Getter y setter para el perfil de usuario en sessionStorage
-  public  get userProfile(): Profile | null {
+  public get userProfile(): Profile | null {
     const profile = sessionStorage.getItem(this.profileStorageKey);
     return profile ? JSON.parse(profile) : null;
   }
 
-  private  set userProfile(value: any | null) {
+  private set userProfile(value: any | null) {
     if (value) {
       sessionStorage.setItem(this.profileStorageKey, JSON.stringify(value));
     } else {
       sessionStorage.removeItem(this.profileStorageKey);
     }
+  }
+
+  public validateSessionRole(allowedRoles: Role[]): boolean {
+    // @ts-ignore
+    const { person: { roles }, } = this.userProfile;
+    for (const role of roles) {
+      if (allowedRoles.includes(role)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   public login(data: {
@@ -58,25 +68,43 @@ export class AuthService extends GenericCrudHttpService<User> {
     method?: 'code' | 'credentials';
   }): Observable<any> {
     return this.apiService.post('auth/login', data).pipe(
-      tap(response => this.handleToken(response)),
-      switchMap(() => this.fetchUserProfile())
+      tap((response) => this.handleToken(response)),
+      switchMap(() => this.fetchUserProfile()),
     );
   }
 
-  public getCode(): Observable<{code: string}> {
-    return this.apiService.get('user/code')
+  public getCode(): Observable<{ code: string }> {
+    return this.apiService.get('user/code');
   }
 
   public validateCode(code: string): Observable<{ valid: boolean }> {
-    return this.apiService.post<{ valid: boolean }>('user/code/validate', {code})
+    return this.apiService.post<{ valid: boolean }>('user/code/validate', {
+      code,
+    });
   }
 
   public assignRole(personId: string, role: Role): Observable<any> {
-    return this.apiService.post(`auth/${personId}/role`, {role})
+    return this.apiService.post(`auth/${personId}/role`, { role });
   }
 
   public unassignRole(personId: string, role: Role): Observable<any> {
-    return this.apiService.put(`auth/${personId}/role`, {role})
+    return this.apiService.put(`auth/${personId}/role`, { role });
+  }
+
+  public updateLoginMethods(userId: string, data: any): Observable<any> {
+    return this.apiService.put(`auth/${userId}/login-methods`, data);
+  }
+
+  public updatePassword(userId: string, data: any): Observable<any> {
+    return this.apiService.put(`auth/${userId}/password`, data);
+  }
+
+  public updateCode(userId: string, data: any): Observable<any> {
+    return this.apiService.put(`auth/${userId}/code`, data);
+  }
+
+  public changeActivation(userId: string): Observable<any> {
+    return this.apiService.put(`auth/${userId}/change-activation`, null);
   }
 
   private handleToken(response: any): void {
@@ -87,9 +115,9 @@ export class AuthService extends GenericCrudHttpService<User> {
 
   private fetchUserProfile(): Observable<any> {
     return this.apiService.get('auth/profile').pipe(
-      tap(profile => (this.userProfile = profile)),
+      tap((profile) => (this.userProfile = profile)),
       tap(() => this.redirectToDashboard()),
-      catchError(error => this.handleProfileError(error))
+      catchError((error) => this.handleProfileError(error)),
     );
   }
 

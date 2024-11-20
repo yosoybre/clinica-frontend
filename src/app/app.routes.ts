@@ -14,6 +14,7 @@ import { DashboardRoomDetailPageComponent } from './dashboard-rooms/pages/dashbo
 import { DashboardAdmissionListPageComponent } from './dashboard-admissions/pages/dashboard-admission-list-page/dashboard-admission-list-page.component';
 import { DashboardAdmissionCreatePageComponent } from './dashboard-admissions/pages/dashboard-admission-create-page/dashboard-admission-create-page.component';
 import { DashboardAdmissionDetailPageComponent } from './dashboard-admissions/pages/dashboard-admission-detail-page/dashboard-admission-detail-page.component';
+import { roleGuard } from './auth/guards/role.guard';
 
 export const routes: Routes = [
   {
@@ -54,22 +55,31 @@ export const routes: Routes = [
           {
             path: 'list',
             component: DashboardPeoplePageComponent,
-            data: { breadcrumb: 'Lista' },
+            data: { breadcrumb: 'Lista', allowedRoles: [Role.Admin] },
+            canActivate: [roleGuard],
           },
           {
             path: 'create',
             component: DashboardPeopleCreatePageComponent,
-            data: { breadcrumb: 'Nueva Persona' },
+            data: { breadcrumb: 'Nueva Persona', allowedRoles: [Role.Admin] },
+            canActivate: [roleGuard],
           },
           {
             path: ':id/detail',
             component: DashboardPersonDetailComponent,
-            data: { breadcrumb: 'Detalle de Persona' },
+            data: {
+              breadcrumb: 'Detalle de Persona',
+              allowedRoles: [Role.Admin],
+            },
+            canActivate: [roleGuard],
           },
           /** ALL PEOPLE ENDS */
           {
             path: 'users',
-            data: { breadcrumb: 'Usuarios', roles: [Role.User] },
+            data: {
+              breadcrumb: 'Usuarios',
+              roles: [Role.User],
+            },
             children: [
               {
                 path: '',
@@ -79,12 +89,17 @@ export const routes: Routes = [
               {
                 path: 'list',
                 component: DashboardPeoplePageComponent,
-                data: { breadcrumb: 'Lista' },
+                data: { breadcrumb: 'Lista', allowedRoles: [Role.Admin] },
+                canActivate: [roleGuard],
               },
               {
                 path: 'create',
                 component: DashboardPeopleCreatePageComponent,
-                data: { breadcrumb: 'Nuevo Usuario' },
+                data: {
+                  breadcrumb: 'Nuevo Usuario',
+                  allowedRoles: [Role.Admin],
+                },
+                canActivate: [roleGuard],
               },
             ],
           },
@@ -100,18 +115,26 @@ export const routes: Routes = [
               {
                 path: 'list',
                 component: DashboardPeoplePageComponent,
-                data: { breadcrumb: 'Lista' },
+                data: { breadcrumb: 'Lista', allowedRoles: [Role.Admin, Role.Receptionist] },
+                canActivate: [roleGuard],
               },
               {
                 path: 'create',
                 component: DashboardPeopleCreatePageComponent,
-                data: { breadcrumb: 'Nuevo Paciente' },
+                data: {
+                  breadcrumb: 'Nuevo Paciente',
+                  allowedRoles: [Role.Admin, Role.Receptionist],
+                },
+                canActivate: [roleGuard],
               },
             ],
           },
           {
             path: 'doctors',
-            data: { breadcrumb: 'Médicos', roles: [Role.Doctor] },
+            data: {
+              breadcrumb: 'Médicos',
+              roles: [Role.Doctor],
+            },
             children: [
               {
                 path: '',
@@ -121,18 +144,26 @@ export const routes: Routes = [
               {
                 path: 'list',
                 component: DashboardPeoplePageComponent,
-                data: { breadcrumb: 'Lista' },
+                data: { breadcrumb: 'Lista', allowedRoles: [Role.Admin] },
+                canActivate: [roleGuard],
               },
               {
                 path: 'create',
                 component: DashboardPeopleCreatePageComponent,
-                data: { breadcrumb: 'Nuevo Médico' },
+                data: {
+                  breadcrumb: 'Nuevo Médico',
+                  allowedRoles: [Role.Admin],
+                },
+                canActivate: [roleGuard],
               },
             ],
           },
           {
             path: 'nurses',
-            data: { breadcrumb: 'Enfermeros/as', roles: [Role.Nurse] },
+            data: {
+              breadcrumb: 'Enfermeros/as',
+              roles: [Role.Nurse],
+            },
             children: [
               {
                 path: '',
@@ -142,18 +173,26 @@ export const routes: Routes = [
               {
                 path: 'list',
                 component: DashboardPeoplePageComponent,
-                data: { breadcrumb: 'Lista' },
+                data: { breadcrumb: 'Lista', allowedRoles: [Role.Admin] },
+                canActivate: [roleGuard],
               },
               {
                 path: 'create',
                 component: DashboardPeopleCreatePageComponent,
-                data: { breadcrumb: 'Nuevo/a Enfermero/a' },
+                data: {
+                  breadcrumb: 'Nuevo/a Enfermero/a',
+                  allowedRoles: [Role.Admin],
+                },
+                canActivate: [roleGuard],
               },
             ],
           },
           {
             path: 'receptionists',
-            data: { breadcrumb: 'Recepcionistas', roles: [Role.Receptionist] },
+            data: {
+              breadcrumb: 'Recepcionistas',
+              roles: [Role.Receptionist],
+            },
             children: [
               {
                 path: '',
@@ -163,12 +202,17 @@ export const routes: Routes = [
               {
                 path: 'list',
                 component: DashboardPeoplePageComponent,
-                data: { breadcrumb: 'Lista' },
+                data: { breadcrumb: 'Lista', allowedRoles: [Role.Admin] },
+                canActivate: [roleGuard],
               },
               {
                 path: 'create',
                 component: DashboardPeopleCreatePageComponent,
-                data: { breadcrumb: 'Nuevo Recepcionista' },
+                data: {
+                  breadcrumb: 'Nuevo Recepcionista',
+                  allowedRoles: [Role.Admin],
+                },
+                canActivate: [roleGuard],
               },
             ],
           },
@@ -186,17 +230,26 @@ export const routes: Routes = [
           {
             path: 'list',
             component: DashboardRoomPageComponent,
-            data: { breadcrumb: 'Lista' },
+            data: { breadcrumb: 'Lista', allowedRoles: [Role.Admin] },
+            canActivate: [roleGuard],
           },
           {
             path: 'create',
             component: DashboardRoomCreatePageComponent,
-            data: { breadcrumb: 'Nueva Habitación' },
+            data: {
+              breadcrumb: 'Nueva Habitación',
+              allowedRoles: [Role.Admin],
+            },
+            canActivate: [roleGuard],
           },
           {
             path: ':id/detail',
             component: DashboardRoomDetailPageComponent,
-            data: { breadcrumb: 'Detalle de Habitación' },
+            data: {
+              breadcrumb: 'Detalle de Habitación',
+              allowedRoles: [Role.Admin],
+            },
+            canActivate: [roleGuard],
           },
         ],
       },
@@ -212,17 +265,23 @@ export const routes: Routes = [
           {
             path: 'list',
             component: DashboardAdmissionListPageComponent,
-            data: { breadcrumb: 'Lista' },
+            data: { breadcrumb: 'Lista', allowedRoles: [Role.Admin] },
+            canActivate: [roleGuard],
           },
           {
             path: 'create',
             component: DashboardAdmissionCreatePageComponent,
-            data: { breadcrumb: 'Nueva Admisión' },
+            data: { breadcrumb: 'Nueva Admisión', allowedRoles: [Role.Admin] },
+            canActivate: [roleGuard],
           },
           {
             path: ':id/detail',
             component: DashboardAdmissionDetailPageComponent,
-            data: { breadcrumb: 'Detalle de Admisión' },
+            data: {
+              breadcrumb: 'Detalle de Admisión',
+              allowedRoles: [Role.Admin],
+            },
+            canActivate: [roleGuard],
           },
         ],
       },
