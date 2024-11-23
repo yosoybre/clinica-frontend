@@ -22,6 +22,11 @@ body {
 
 }
 
+.mat-mdc-list-base .submenu-list {
+  padding-left: 25px;
+  font-size: 9pt;
+}
+
 .mat-mdc-standard-chip {
   --mdc-chip-elevated-container-color: #E2F1E7;
   --mdc-chip-label-text-color: #243642;
@@ -249,4 +254,16 @@ table {
 
 .row-selected {
   background-color: #E2F1E7 !important;
+}
+
+.text-success {
+  color: #198754 !important;
+}
+
+.btn-danger {
+  background-color: brown !important;
+}
+
+.btn-success {
+  background-color: green !important;
 }

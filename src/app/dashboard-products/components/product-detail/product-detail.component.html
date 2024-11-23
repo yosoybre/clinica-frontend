@@ -1,0 +1,104 @@
+<div class="row detail-content">
+  @if (!isLoading && product) {
+    <div class="col-12 col-lg-3">
+      <div class="w-100 mb-2">
+        <span class="fw-bold">Código</span> <br />
+        <span>{{ product?.code || "Sin asignar" }}</span>
+      </div>
+      <div class="w-100 mb-2">
+        <span class="fw-bold">Nombre</span> <br />
+        <span>{{ product?.name || "Sin asignar" }}</span>
+      </div>
+      <div class="w-100 mb-2">
+        <span class="fw-bold">Descripción</span> <br />
+        <span>{{ product?.description || "Sin asignar" }}</span>
+      </div>
+
+      <div class="w-100">
+        <mat-divider class="my-3"></mat-divider>
+      </div>
+
+      <div class="w-100 mb-2">
+        <span class="fw-bold">Existencias</span> <br />
+        <span class="qty-label">{{ product?.stock || 0 | number }}</span>
+      </div>
+
+      <div class="w-100">
+        <mat-divider class="my-3"></mat-divider>
+      </div>
+
+      <div class="w-100 mb-2">
+        <span class="fw-bold">Precio unitario</span> <br />
+        <span class="qty-label">{{
+          product?.price || 0 | currency: "MXN"
+        }}</span>
+      </div>
+
+      <div class="w-100 mb-2">
+        <span class="fw-bold"
+          >Total
+          <small class="text-muted"
+            >(Precio unitario &times; Existencias)</small
+          ></span
+        >
+        <br />
+        <span class="qty-label">{{
+          (product?.price || 0) * (product?.stock || 0) || 0 | currency: "MXN"
+        }}</span>
+      </div>
+
+      <div class="w-100">
+        <mat-divider class="my-3"></mat-divider>
+      </div>
+
+      <div class="w-100 mb-2">
+        <span class="fw-bold">Precio de venta</span> <br />
+        <span class="qty-label">{{
+          product?.sale_price || 0 | currency: "MXN"
+        }}</span>
+      </div>
+
+      <div class="w-100 mb-2">
+        <span class="fw-bold"
+          >Total
+          <small class="text-muted"
+            >(Precio de venta &times; Existencias)</small
+          ></span
+        >
+        <br />
+        <span class="qty-label">{{
+          (product?.sale_price || 0) * (product?.stock || 0) || 0
+            | currency: "MXN"
+        }}</span>
+      </div>
+
+      <div class="w-100 text-center mt-4">
+        <button
+          mat-button
+          color="accent"
+          class="text-muted"
+          (click)="openFormEditionModal()"
+        >
+          <mat-icon>edit</mat-icon> Modificar datos
+        </button>
+      </div>
+    </div>
+  } @else {
+    <div class="spinner-container">
+      <mat-spinner></mat-spinner>
+    </div>
+  }
+
+  @if (productId) {
+    <div class="col-12 col-lg-9 divide-left">
+      <mat-divider class="my-3 d-lg-none"></mat-divider>
+      <div class="h5 fw-bold mb-3">Inventario (Entradas y Salidas)</div>
+      <app-inventory-list
+        [showActions]="true"
+        [showAddNew]="true"
+        [productId]="product?._id || productId"
+        (listReloaded)="handleListReloaded()"
+      ></app-inventory-list>
+    </div>
+  }
+</div>

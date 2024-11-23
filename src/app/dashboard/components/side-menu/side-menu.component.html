@@ -1,8 +1,8 @@
-<div class="w-100 text-center my-5">
+<div class="w-100 text-center my-5" [routerLink]="'/home'">
   <img src="images/logo.png" alt="Logo" />
   <div class="w-100 mt-3 text-logo">
     <span
-      >CLÍNICA <br />
+      >HOSPITAL <br />
       SAN MARTÍN</span
     >
   </div>
@@ -41,7 +41,7 @@
             "
             class="expand-button float-end"
           >
-            <mat-icon>{{
+            <mat-icon (click)="item.expanded = !item.expanded">{{
               item.expanded ? "expand_less" : "expand_more"
             }}</mat-icon>
           </button>
@@ -56,6 +56,8 @@
               class="sub-menu-item"
               routerLinkActive="active"
               [queryParams]="subItem.queryParams"
+              [matTooltip]="subItem.title"
+              [matTooltipPosition]="'right'"
             >
               <mat-icon matListItemIcon class="menu-icon">{{
                 subItem.icon

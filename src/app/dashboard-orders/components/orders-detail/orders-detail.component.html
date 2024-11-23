@@ -1,0 +1,219 @@
+@if (!isLoading && order) {
+  <div class="row d-flex align-items-center mb-3">
+    <div class="col-12 col-md-5 col-lg-4 fw-bold h4">
+      <span class="text-muted">Folio:</span>&nbsp;
+      <span>{{ order?.folio }}</span>
+    </div>
+    <div class="col-12 col-md-7 col-lg-8 text-end">
+      @if (order.status === "created") {
+        <button
+          mat-flat-button
+          color="primary"
+          class="mx-2 mb-2"
+          (click)="openActionModal('Send')"
+        >
+          <mat-icon>send</mat-icon> Enviar Orden
+        </button>
+      }
+      @if (order.status === "created" || order.status === "pending") {
+        <button
+          mat-flat-button
+          color="danger"
+          class="btn-danger mx-2 mb-2"
+          (click)="openActionModal('Cancel')"
+        >
+          <mat-icon>block</mat-icon> Cancelar Orden
+        </button>
+      }
+
+      @if (order.status === "pending") {
+        <button
+          mat-flat-button
+          color="primary"
+          class="btn-success mx-2 mb-2"
+          (click)="openActionModal('Complete')"
+        >
+          <mat-icon>check_circle</mat-icon> Completar Orden
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-12">
+      <mat-divider class="my-3"></mat-divider>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-12 col-md-4 col-xl-3 mb-3">
+      <div class="w-100 mb-2">
+        <span class="fw-bold">Creada por</span> <br />
+        <span>
+          <a routerLink="/dashboard/people/{{ order.created_by._id }}/detail">{{
+            order.created_by?.full_name
+          }}</a>
+        </span>
+      </div>
+
+      <div class="w-100 mb-2">
+        <span class="fw-bold">Fecha y hora de creación</span> <br />
+        <span>
+          {{ order.createdAt | date: "dd/MM/yyyy" }}
+          {{ order.createdAt | date: "HH:mm" }}
+        </span>
+      </div>
+
+      @if (order.admission_id) {
+        <div class="w-100 mb-2">
+          <span class="fw-bold">Admisión</span> <br />
+          <span>
+            <a
+              [routerLink]="
+                '/dashboard/admissions/' + order.admission_id + '/detail'
+              "
+              >{{ order.admission_id | shortId }}</a
+            >
+          </span>
+        </div>
+      }
+
+      <div class="w-100 my-3">
+        <mat-divider></mat-divider>
+      </div>
+
+      <div class="w-100 mb-3">
+        <span class="fw-bold">Estatus</span> <br />
+        <app-general-status [status]="order?.status"></app-general-status>
+      </div>
+
+      @if (order?.status_changed_by) {
+        <div class="w-100 mb-3">
+          @switch (order?.status) {
+            @case ("pending") {
+              <span class="fw-bold">Orden enviada por</span>
+            }
+            @case ("completed") {
+              <span class="fw-bold">Orden completada por</span>
+            }
+            @case ("canceled") {
+              <span class="fw-bold">Orden cancelada por</span>
+            }
+          }
+          <br />
+          <span>
+            <a
+              routerLink="/dashboard/people/{{
+                order?.status_changed_by?._id
+              }}/detail"
+              >{{ order?.status_changed_by?.full_name }}</a
+            >
+            <br />
+            <small class="text-muted">
+              {{ order.status_changed_at | date: "dd/MM/yyyy" }}
+              {{ order.status_changed_at | date: "HH:mm" }}
+            </small>
+          </span>
+        </div>
+      }
+
+      @if (order?.cancellation_reason) {
+        <div class="w-100 mb-3">
+          <span class="fw-bold">Razón de la cancelación</span> <br />
+          {{ order.cancellation_reason }}
+        </div>
+      }
+
+      @if (order?.status === "created") {
+        <div class="w-100 text-center mt-4">
+          <a
+            mat-button
+            color="accent"
+            class="text-muted"
+            [routerLink]="'/dashboard/orders/' + order._id + '/edit'"
+          >
+            <mat-icon>edit</mat-icon> Editar datos
+          </a>
+        </div>
+      }
+    </div>
+
+    <div class="col-12 col-md-8 col-xl-9 mb-3 divide-left">
+      <div class="w-100 h5 fw-bold mb-3">Lista de Productos / Medicamentos</div>
+
+      @if (!loadingProducts) {
+        <div class="table-container">
+          <table mat-table [dataSource]="productsDataSource">
+            <ng-container
+              *ngFor="let column of productListColumns"
+              [matColumnDef]="column.column"
+            >
+              <th mat-header-cell *matHeaderCellDef>
+                {{ column.label }}
+              </th>
+
+              <td mat-cell *matCellDef="let row">
+                <ng-container
+                  *ngIf="column.template; else defaultTemplate"
+                  [ngTemplateOutlet]="column.template"
+                  [ngTemplateOutletContext]="{ $implicit: row }"
+                >
+                </ng-container>
+
+                <ng-template #defaultTemplate>
+                  {{ row[column.column] }}
+                </ng-template>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="columnNames"></tr>
+            <tr mat-row *matRowDef="let row; columns: columnNames"></tr>
+          </table>
+        </div>
+
+        <div class="w-100 text-end my-3">
+          <span class="fw-bold">Total</span> <br />
+          <span class="h3 fw-bold">{{ order.total | currency: "MXN" }}</span>
+        </div>
+      } @else {
+        <div class="spinner-container">
+          <mat-spinner></mat-spinner>
+        </div>
+      }
+    </div>
+  </div>
+} @else {
+  <div class="spinner-container">
+    <mat-spinner></mat-spinner>
+  </div>
+}
+
+<ng-template #idTemplate let-row>
+  {{ row._id | shortId }}
+</ng-template>
+
+<ng-template #productTemplate let-row>
+  {{ row.name }}
+</ng-template>
+
+<ng-template #descriptionTemplate let-row>
+  {{ row.description }}
+</ng-template>
+
+<ng-template #quantityTemplate let-row>
+  <div class="text-center">
+    {{ row.quantity | number }}
+  </div>
+</ng-template>
+
+<ng-template #priceTemplate let-row>
+  <div class="text-end">
+    {{ row.price | currency: "MXN" }}
+  </div>
+</ng-template>
+
+<ng-template #totalTemplate let-row>
+  <div class="text-end">
+    {{ row.total | currency: "MXN" }}
+  </div>
+</ng-template>

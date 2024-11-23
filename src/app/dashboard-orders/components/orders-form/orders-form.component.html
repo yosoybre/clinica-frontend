@@ -1,0 +1,96 @@
+@if (form && !isLoading && !loadingEdition) {
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="container">
+    <div class="row">
+      <div
+        class="col-12 mb-4 d-flex align-items-center justify-content-between"
+      >
+        <span class="fw-bold"
+          >Admisión <small class="text-muted">(Opcional)</small></span
+        >
+
+        <button mat-stroked-button type="button" (click)="openAdmissionList()">
+          {{
+            form?.get("admission_id")?.value
+              ? "Seleccionar otra admisión"
+              : "Seleccionar admisión"
+          }}
+        </button>
+      </div>
+
+      @if (admission) {
+        <div class="col-12 my-3">
+          <div class="alert alert-primary w-100" role="alert">
+            <div class="w-100 fw-bold">
+              Datos de la admisión
+              <mat-divider class="my-2"></mat-divider>
+            </div>
+            <div class="w-100">
+              <span class="fw-bold">Paciente:</span>
+              {{ admission.patient_id.full_name }} <br />
+              <span class="fw-bold">Habitación:</span>
+              {{ admission.room_id.number }} <br />
+              <span class="fw-bold">Médico asignado:</span>
+              {{ admission.doctor_id.full_name }} <br />
+              <span class="fw-bold">Fecha de admisión:</span>
+              {{ admission.admissioned_at | date: "dd/MM/yyyy" }}
+              {{ admission.admissioned_time | date: "HH:mm" }} <br />
+              @if (admission.status === "finished") {
+                <span class="fw-bold">Fecha de alta:</span>
+                {{ admission.finished_at | date: "dd/MM/yyyy" }}
+                {{ admission.finished_time | date: "HH:mm" }} <br />
+              }
+            </div>
+          </div>
+        </div>
+      } @else {
+        <div class="col-12 my-3">Ninguna admisión seleccionada</div>
+      }
+
+      <div class="col-12 mb-4">
+        <mat-divider></mat-divider>
+      </div>
+
+      <!-- Número -->
+      <div class="col-12 mb-4">
+        <app-order-products-form
+          [products]="products"
+          (productsChanged)="onProductsChanged()"
+        ></app-order-products-form>
+      </div>
+
+      <div
+        class="col-12 mb-4 alert alert-primary d-flex align-items-center"
+        role="alert"
+      >
+        <mat-icon>info</mat-icon>&nbsp; Los productos serán descontados del
+        inventario una vez que la orden pase al estatus &nbsp;
+        <strong>"completada"</strong>
+      </div>
+
+      <div class="col-12 text-end">
+        <button
+          mat-stroked-button
+          type="button"
+          [disabled]="isLoading"
+          (click)="onCancelClick()"
+        >
+          Cancelar
+        </button>
+        &nbsp;
+
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          [disabled]="form.invalid || isLoading"
+        >
+          {{ resourceId ? "Editar" : "Guardar" }}
+        </button>
+      </div>
+    </div>
+  </form>
+} @else {
+  <div class="spinner-container">
+    <mat-spinner></mat-spinner>
+  </div>
+}

@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Observable, lastValueFrom } from 'rxjs';
 import { ListHandler } from '../../../core/classes/list-handler.class';
@@ -64,11 +64,15 @@ export class AdmissionsListComponent
   actionsTemplate!: TemplateRef<any>;
 
   @Input() showAddNew = true;
+  @Input() showActions = true;
+  @Input() showLinks = true;
   @Input() showSearchInput = true;
   @Input() patientId!: string;
   @Input() doctorId!: string;
   @Input() roomId!: string;
-
+  @Input() pagination!: { limit?: number };
+  @Input() filter!: { [key: string]: any };
+  @Output() selectedRow = new EventEmitter<Admission>();
 
   override data$!: Observable<Admission[]>;
   currentAdmissionSelected: Admission | null = null;
@@ -80,10 +84,10 @@ export class AdmissionsListComponent
     private readonly snackbarService: SnackbarService
   ) {
     super(admissionService, route, router);
-    this.limit = 50;
   }
 
   ngOnInit(): void {
+    this.setPaginationSettings()
     this.init();
     this.setColumns();
     this.setFilters();
@@ -91,12 +95,23 @@ export class AdmissionsListComponent
 
   ngOnDestroy(): void {
     this.unsubscribe();
+    this.clearQueryParams();
   }
 
   private unsubscribe() {
     if (this.queryParamsSubscription) {
       this.queryParamsSubscription.unsubscribe();
     }
+  }
+
+  
+
+  private setPaginationSettings() {
+    if(this.pagination?.limit) {
+      this.limit = this.pagination.limit;
+    }
+
+    this.updateQueryParams();
   }
 
   private setColumns() {
@@ -138,21 +153,28 @@ export class AdmissionsListComponent
         sortable: true,
         template: this.finishedAtTemplate,
       },
-      {
-        column: 'actions',
-        label: 'Acciones',
-        sortable: false,
-        template: this.actionsTemplate,
-      },
+      ...(this.showActions
+        ? [
+            {
+              column: 'actions',
+              label: 'Acciones',
+              sortable: false,
+              template: this.actionsTemplate,
+            },
+          ]
+        : []),
     ];
   }
 
   private setFilters(): void {
+    const extraFilters = this.filter || {}
+
     this.filters = {
       status: { $ne: "deleted" },
       ...(this.patientId ? {patient_id: this.patientId} : {}),
       ...(this.doctorId ? {doctor_id: this.doctorId} : {}),
       ...(this.roomId ? {room_id: this.roomId} : {}),
+      ...extraFilters
     };
 
     this.updateQueryParams();
@@ -206,4 +228,9 @@ export class AdmissionsListComponent
     }
     this.currentAdmissionSelected = null;
   };
+
+  selectItem(admission: Admission) {
+    this.selectedItem = admission;
+    this.selectedRow.emit(admission);
+  }
 }

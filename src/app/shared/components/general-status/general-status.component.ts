@@ -37,6 +37,22 @@ export class GeneralStatusComponent implements OnInit {
       'active': {
         label: 'Activo',
         badgeClass: 'bg-success'
+      },
+      'created': {
+        label: 'Creada',
+        badgeClass: 'bg-primary'
+      },
+      'pending': {
+        label: 'Pendiente',
+        badgeClass: 'bg-warning'
+      },
+      'completed': {
+        label: 'Completada',
+        badgeClass: 'bg-success'
+      },
+      'canceled': {
+        label: 'Cancelada',
+        badgeClass: 'bg-danger'
       }
     }
 

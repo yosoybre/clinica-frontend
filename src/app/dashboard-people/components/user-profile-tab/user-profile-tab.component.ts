@@ -26,12 +26,11 @@ import {
   MatSlideToggleModule,
 } from '@angular/material/slide-toggle';
 import { ConfirmationDialogService } from '../../../shared/services/confirmation-dialog.service';
-import { LoginMethodsFormModalComponent } from '../../../dashboard-peoplecomponents/login-methods-form-modal/login-methods-form-modal.component';
-import { LoginCodeFormModalComponent } from '../../../dashboard-peoplecomponents/login-code-form-modal/login-code-form-modal.component';
-import { LoginCredentialsFormModalComponent } from '../../../dashboard-peoplecomponents/login-credentials-form-modal/login-credentials-form-modal.component';
+import { LoginMethodsFormModalComponent } from '../login-methods-form-modal/login-methods-form-modal.component';
+import { LoginCredentialsFormModalComponent } from '../login-credentials-form-modal/login-credentials-form-modal.component';
 import { AuthService } from '../../../auth/services/auth.service';
-import { SnackbarService } from '../../../shared/services/snackbar.service';
 import { FormsModule } from '@angular/forms';
+import { LoginCodeFormModalComponent } from '../login-code-form-modal/login-code-form-modal.component';
 
 @Component({
   selector: 'app-user-profile-tab',

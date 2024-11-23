@@ -1,0 +1,182 @@
+@if (form && !isLoading) {
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-container">
+    <div class="row mt-3">
+      <!-- Número -->
+      <div class="col-12 mb-3 d-flex align-items-center">
+        <span class="fw-bold">Tipo de movimiento</span> &nbsp; &nbsp;
+
+        <mat-button-toggle-group formControlName="type" class="ml-3">
+          <mat-button-toggle value="entry">Entrada</mat-button-toggle>
+          <mat-button-toggle value="exit">Salida</mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+
+      <div class="w-100 alert alert-info mb-4" role="alert">
+        <small>
+          @if (form.get("type")?.value === "entry") {
+            <strong>Entrada:</strong> Una entrada en el inventario se refiere al
+            registro de productos que ingresan al almacén, ya sea por compras,
+            devoluciones, o ajustes para aumentar el stock disponible.
+          } @else {
+            <strong>Salida:</strong> Una salida en el inventario representa el
+            registro de productos que se retiran del almacén, ya sea por ventas,
+            consumo interno, devoluciones a proveedores, o ajustes para reducir
+            el stock disponible.
+          }
+        </small>
+      </div>
+
+      <div class="col-12 mb-3">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>
+            @if (form.get("type")?.value === "entry") {
+              ¿Cuántas unidades van a ingresar al inventario?
+            } @else {
+              ¿Cuántas unidades van a salir del inventario?
+            }
+          </mat-label>
+          <input
+            matInput
+            type="number"
+            formControlName="quantity"
+            placeholder="0"
+            min="0"
+            [ngClass]="{
+              'is-invalid':
+                form.get('quantity')?.invalid && form.get('quantity')?.touched,
+            }"
+          />
+          <mat-error *ngIf="form.get('quantity')?.getError('required')">
+            La cantidad es obligatoria
+          </mat-error>
+
+          <mat-error *ngIf="form.get('quantity')?.getError('min')">
+            La cantidad debe ser mayor a cero
+          </mat-error>
+
+          <mat-error *ngIf="form.get('quantity')?.getError('max')">
+            La cantidad debe ser menor a {{ product?.stock }}
+          </mat-error>
+
+          @if (
+            form.get("quantity")?.dirty && form.get("quantity")?.value >= 0
+          ) {
+            <mat-hint>
+              Después de registrar el movimiento habrá
+
+              @if (form.get("type")?.value === "entry") {
+                {{ ((product?.stock || 0) + (form.get("quantity")?.value || 0)) | number }}
+              } @else {
+                {{ ((product?.stock || 0) - (form.get("quantity")?.value || 0)) | number }}
+              }
+              existencias del producto
+            </mat-hint>
+          }
+        </mat-form-field>
+
+        <mat-divider class="my-3"></mat-divider>
+      </div>
+
+      @if (form.get("type")?.value === "exit") {
+        <div
+          class="col-12 mb-3 d-flex align-items-center justify-content-between"
+        >
+          <span class="fw-bold"
+            >Admisión <small class="text-muted">(Opcional)</small></span
+          >
+
+          <button
+            mat-stroked-button
+            type="button"
+            (click)="openList('admission')"
+          >
+            {{
+              form?.get("admission_id")?.value
+                ? "Seleccionar otra admisión"
+                : "Seleccionar admisión"
+            }}
+          </button>
+        </div>
+
+        @if (admission) {
+          <div class="col-12 my-3">
+            <div class="alert alert-primary w-100" role="alert">
+              <div class="w-100 fw-bold">
+                Datos de la admisión
+                <mat-divider class="my-2"></mat-divider>
+              </div>
+              <div class="w-100">
+                <span class="fw-bold">Paciente:</span>
+                {{ admission.patient_id.full_name }} <br />
+                <span class="fw-bold">Habitación:</span>
+                {{ admission.room_id.number }} <br />
+                <span class="fw-bold">Médico asignado:</span>
+                {{ admission.doctor_id.full_name }} <br />
+                <span class="fw-bold">Fecha de admisión:</span>
+                {{ admission.admissioned_at | date: "dd/MM/yyyy" }}
+                {{ admission.admissioned_time | date: "HH:mm" }} <br />
+                @if (admission.status === "finished") {
+                  <span class="fw-bold">Fecha de alta:</span>
+                  {{ admission.finished_at | date: "dd/MM/yyyy" }}
+                  {{ admission.finished_time | date: "HH:mm" }} <br />
+                }
+                <span class="fw-bold">Estatus:</span> &nbsp;
+                <app-general-status
+                  [status]="admission.status"
+                ></app-general-status>
+              </div>
+            </div>
+          </div>
+        }
+      }
+
+      <div class="col-12 mb-3">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label
+            >Razón de la
+            {{
+              form.get("type")?.value === "entry" ? "entrada" : "salida"
+            }}
+            (opcional)</mat-label
+          >
+          <input
+            matInput
+            type="text"
+            formControlName="reason"
+            [ngClass]="{
+              'is-invalid':
+                form.get('reason')?.invalid && form.get('reason')?.touched,
+            }"
+          />
+        </mat-form-field>
+      </div>
+
+      <div class="col-12 text-end">
+       
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="isLoading"
+            (click)="onCancelClick()"
+          >
+            Cancelar
+          </button>
+          &nbsp;
+        
+
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          [disabled]="form.invalid || isLoading"
+        >
+          {{ resourceId ? "Editar" : "Guardar" }}
+        </button>
+      </div>
+    </div>
+  </form>
+} @else {
+  <div class="spinner-container">
+    <mat-spinner></mat-spinner>
+  </div>
+}

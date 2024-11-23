@@ -1,12 +1,15 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { FormResponse } from '../../models/form-response.model';
-import { RoomFormComponent } from "../../../dashboard-rooms/components/room-form/room-form.component";
+import { RoomFormComponent } from '../../../dashboard-rooms/components/room-form/room-form.component';
+import { ProductFormComponent } from '../../../dashboard-products/components/product-form/product-form.component';
+import { InventoryFormComponent } from '../../../dashboard-inventory/components/inventory-form/inventory-form.component';
+import { InventoryDetailComponent } from '../../../dashboard-inventory/components/inventory-detail/inventory-detail.component';
 
 @Component({
   selector: 'app-form-modal',
   standalone: true,
-  imports: [RoomFormComponent],
+  imports: [RoomFormComponent, ProductFormComponent, InventoryFormComponent, InventoryDetailComponent],
   templateUrl: './form-modal.component.html',
   styleUrl: './form-modal.component.css',
 })
@@ -16,11 +19,13 @@ export class FormModalComponent implements OnInit {
   formResponse!: FormResponse;
   resourceType!: string;
   resourceId!: string;
+  productId?: string;
 
   ngOnInit(): void {
-    const { id, type } = this.data;
+    const { id, type, productId } = this.data;
     this.resourceId = id;
     this.resourceType = type;
+    this.productId = productId;
   }
 
   onCancelClick() {

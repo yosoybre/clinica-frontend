@@ -177,6 +177,14 @@ export class ListHandler<T> {
     this.onSearch('');
   }
 
+  protected clearQueryParams() {
+    // Elimina los query params manteniendo la ruta actual
+    this.router.navigate([], {
+      queryParams: {}, // Establece un objeto vacío para eliminar los query params
+      queryParamsHandling: 'merge', // Mantiene otros valores si es necesario
+    });
+  }
+
   private replaceSearchTermInFilters(filters = {}, searchTerm: string): object {
     function createAccentInsensitiveRegex(term: string): string {
       return term

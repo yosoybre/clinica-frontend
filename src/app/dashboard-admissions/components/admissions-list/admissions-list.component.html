@@ -1,122 +1,130 @@
 <div class="example-container">
-  @if ( !searchQuery && !(data$ | async)?.length) { @if (isLoading) {
-  <ng-container *ngIf="!columnNames?.length">
-    <div class="spinner-container">
-      <mat-spinner></mat-spinner>
-    </div>
-  </ng-container>
+  @if (!searchQuery && !(data$ | async)?.length) {
+    @if (isLoading) {
+      <ng-container *ngIf="!columnNames?.length">
+        <div class="spinner-container">
+          <mat-spinner></mat-spinner>
+        </div>
+      </ng-container>
+    } @else {
+      <div class="w-100 text-end">
+        <ng-container *ngTemplateOutlet="buttonCreate"></ng-container>
+      </div>
+
+      <app-table-empty [type]="'empty'"></app-table-empty>
+    }
   } @else {
-  <div class="w-100 text-end">
-    <ng-container *ngTemplateOutlet="buttonCreate"></ng-container>
-  </div>
-
-  <app-table-empty [type]="'empty'"></app-table-empty>
-
-  } } @else {
-  <div
-    class="w-100 d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-3"
-  >
-  @if (showSearchInput) {
-    <mat-form-field
-    appearance="outline"
-    class="table-search-input w-100 w-md-50 mb-2 mb-md-0"
-  >
-    <mat-label>Búsqueda...</mat-label>
-    <input
-      matInput
-      type="text"
-      placeholder=""
-      [ngModel]="searchQuery"
-      (ngModelChange)="onSearch($event)"
-    />
-    <!-- Ícono de lupa al inicio del campo de búsqueda -->
-    <mat-icon matPrefix>search</mat-icon>
-    <!-- Botón de limpiar búsqueda -->
-    <button
-      *ngIf="searchQuery"
-      matSuffix
-      mat-icon-button
-      aria-label="Clear"
-      (click)="clearSearch()"
+    <div
+      class="w-100 d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-3"
     >
-      <mat-icon>close</mat-icon>
-    </button>
-    <mat-hint>
-      Buscar por nombre de paciente, nombre de médico o número de habitación
-    </mat-hint>
-  </mat-form-field>
-  }
-    
-
-    <!-- Botón de crear en su propio contenedor para mejor control en pantallas pequeñas -->
-    <div class="text-end w-100 w-md-auto">
-      <ng-container *ngTemplateOutlet="buttonCreate"></ng-container>
-    </div>
-  </div>
-
-  <ng-container *ngIf="isLoading || !columnNames?.length">
-    <div class="spinner-container">
-      <mat-spinner></mat-spinner>
-    </div>
-  </ng-container>
-
-  @if (searchQuery && !(data$ | async)?.length && !isLoading) {
-  <app-table-empty [type]="'not-found'"></app-table-empty>
-
-  } @else { @if (!isLoading) {
-  <ng-container *ngIf="data$ | async as data">
-    <div class="table-container">
-      <table
-        mat-table
-        [dataSource]="data"
-        matSort
-        [matSortActive]="sortBy"
-        matSortDisableClear
-        [matSortDirection]="order"
-        (matSortChange)="handleSortChange($event)"
-      >
-        <ng-container
-          *ngFor="let column of columns"
-          [matColumnDef]="column.column"
+      @if (showSearchInput) {
+        <mat-form-field
+          appearance="outline"
+          class="table-search-input w-100 w-md-50 mb-2 mb-md-0"
         >
-          <th
-            mat-header-cell
-            *matHeaderCellDef
-            [mat-sort-header]="column.sortable ? column.column : ''"
-            [disabled]="!column.sortable"
+          <mat-label>Búsqueda...</mat-label>
+          <input
+            matInput
+            type="text"
+            placeholder=""
+            [ngModel]="searchQuery"
+            (ngModelChange)="onSearch($event)"
+          />
+          <!-- Ícono de lupa al inicio del campo de búsqueda -->
+          <mat-icon matPrefix>search</mat-icon>
+          <!-- Botón de limpiar búsqueda -->
+          <button
+            *ngIf="searchQuery"
+            matSuffix
+            mat-icon-button
+            aria-label="Clear"
+            (click)="clearSearch()"
           >
-            {{ column.label }}
-          </th>
+            <mat-icon>close</mat-icon>
+          </button>
+          <mat-hint>
+            Buscar por nombre de paciente, nombre de médico o número de
+            habitación
+          </mat-hint>
+        </mat-form-field>
+      }
 
-          <td mat-cell *matCellDef="let row">
-            <ng-container
-              *ngIf="column.template; else defaultTemplate"
-              [ngTemplateOutlet]="column.template"
-              [ngTemplateOutletContext]="{ $implicit: row }"
-            >
-            </ng-container>
-
-            <ng-template #defaultTemplate>
-              {{ row[column.column] }}
-            </ng-template>
-          </td>
-        </ng-container>
-
-        <tr mat-header-row *matHeaderRowDef="columnNames"></tr>
-        <tr mat-row *matRowDef="let row; columns: columnNames"></tr>
-      </table>
+      <!-- Botón de crear en su propio contenedor para mejor control en pantallas pequeñas -->
+      <div class="text-end w-100 w-md-auto">
+        <ng-container *ngTemplateOutlet="buttonCreate"></ng-container>
+      </div>
     </div>
 
-    <mat-paginator
-      [pageIndex]="page - 1"
-      [length]="totalItems"
-      [pageSize]="limit"
-      [pageSizeOptions]="pageSizeOptions"
-      aria-label="Select page"
-      (page)="handlePaginationChange($event)"
-    ></mat-paginator>
-  </ng-container>
-  } } }
+    <ng-container *ngIf="isLoading || !columnNames?.length">
+      <div class="spinner-container">
+        <mat-spinner></mat-spinner>
+      </div>
+    </ng-container>
+
+    @if (searchQuery && !(data$ | async)?.length && !isLoading) {
+      <app-table-empty [type]="'not-found'"></app-table-empty>
+    } @else {
+      @if (!isLoading) {
+        <ng-container *ngIf="data$ | async as data">
+          <div class="table-container">
+            <table
+              mat-table
+              [dataSource]="data"
+              matSort
+              [matSortActive]="sortBy"
+              matSortDisableClear
+              [matSortDirection]="order"
+              (matSortChange)="handleSortChange($event)"
+            >
+              <ng-container
+                *ngFor="let column of columns"
+                [matColumnDef]="column.column"
+              >
+                <th
+                  mat-header-cell
+                  *matHeaderCellDef
+                  [mat-sort-header]="column.sortable ? column.column : ''"
+                  [disabled]="!column.sortable"
+                >
+                  {{ column.label }}
+                </th>
+
+                <td mat-cell *matCellDef="let row">
+                  <ng-container
+                    *ngIf="column.template; else defaultTemplate"
+                    [ngTemplateOutlet]="column.template"
+                    [ngTemplateOutletContext]="{ $implicit: row }"
+                  >
+                  </ng-container>
+
+                  <ng-template #defaultTemplate>
+                    {{ row[column.column] }}
+                  </ng-template>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="columnNames"></tr>
+              <tr
+                mat-row
+                *matRowDef="let row; columns: columnNames"
+                [ngClass]="{ 'row-selected': selectedItem?._id === row._id }"
+                (click)="selectItem(row)"
+              ></tr>
+            </table>
+          </div>
+
+          <mat-paginator
+            [pageIndex]="page - 1"
+            [length]="totalItems"
+            [pageSize]="limit"
+            [pageSizeOptions]="pageSizeOptions"
+            aria-label="Select page"
+            (page)="handlePaginationChange($event)"
+          ></mat-paginator>
+        </ng-container>
+      }
+    }
+  }
 </div>
 
 <ng-template #buttonCreate>
@@ -125,7 +133,6 @@
       <mat-icon>add</mat-icon> Nuevo
     </button>
   }
-
 </ng-template>
 
 <!-- Definir plantillas personalizadas fuera de la tabla -->
@@ -134,36 +141,47 @@
 </ng-template>
 
 <ng-template #patientTemplate let-row>
-  <a routerLink="/dashboard/people/{{ row.patient_id._id }}/detail">{{
-    row.patient_id?.full_name
-  }}</a>
+  @if (showLinks) {
+    <a routerLink="/dashboard/people/{{ row.patient_id._id }}/detail">{{
+      row.patient_id?.full_name
+    }}</a>
+  } @else {
+    {{ row.patient_id?.full_name }}
+  }
 </ng-template>
 
 <ng-template #doctorTemplate let-row>
-  <a routerLink="/dashboard/people/{{ row.doctor_id._id }}/detail">{{
-    row.doctor_id?.full_name
-  }}</a>
+  @if (showLinks) {
+    <a routerLink="/dashboard/people/{{ row.doctor_id._id }}/detail">{{
+      row.doctor_id?.full_name
+    }}</a>
+  } @else {
+    {{ row.doctor_id?.full_name }}
+  }
 </ng-template>
 
 <ng-template #roomTemplate let-row>
-  <a routerLink="/dashboard/rooms/{{ row.room_id._id }}/detail">
+  @if (showLinks) {
+    <a routerLink="/dashboard/rooms/{{ row.room_id._id }}/detail">
+      {{ row.room_id?.number }}
+    </a>
+  } @else {
     {{ row.room_id?.number }}
-  </a>
+  }
 </ng-template>
 
 <ng-template #admissionedAtTemplate let-row>
-  {{ row.admissioned_at | date : "dd/MM/yyyy" }}
-  {{ row.admissioned_time | date : "HH:mm" }}
+  {{ row.admissioned_at | date: "dd/MM/yyyy" }}
+  {{ row.admissioned_time | date: "HH:mm" }}
 </ng-template>
 
 <ng-template #finishedAtTemplate let-row>
   @if (row.finished_at) {
-    {{ row.finished_at | date : "dd/MM/yyyy" }}
-    {{ row.finished_time | date : "HH:mm" }}
+    {{ row.finished_at | date: "dd/MM/yyyy" }}
+    {{ row.finished_time | date: "HH:mm" }}
   } @else {
     N/A
   }
-  
 </ng-template>
 
 <ng-template #statusTemplate let-row>

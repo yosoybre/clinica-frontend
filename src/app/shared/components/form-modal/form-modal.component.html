@@ -1,10 +1,42 @@
-<div class="p-3 py-5">
-  <div class="w-100 fw-bold mb-4 h5 px-3 mb-5">Modificar datos</div>
-  @switch (resourceType) { @case ('room') {
-  <app-room-form
-    [id]="resourceId"
-    (cancelClicked)="onCancelClick()"
-    (formResponse)="handleFormResponse($event)"
-  ></app-room-form>
-  } }
+<div class="p-3">
+  <div class="w-100 fw-bold h5 px-2 mb-2">
+    @if (resourceType.includes("detail")) {
+      Detalles
+    } @else {
+      {{
+        resourceType !== "inventory"
+          ? "Modificar datos"
+          : "Registrar movimiento de inventario"
+      }}
+    }
+  </div>
+  @switch (resourceType) {
+    @case ("room") {
+      <app-room-form
+        [id]="resourceId"
+        (cancelClicked)="onCancelClick()"
+        (formResponse)="handleFormResponse($event)"
+      ></app-room-form>
+    }
+    @case ("product") {
+      <app-product-form
+        [id]="resourceId"
+        (cancelClicked)="onCancelClick()"
+        (formResponse)="handleFormResponse($event)"
+      ></app-product-form>
+    }
+    @case ("inventory") {
+      <app-inventory-form
+        [productId]="productId || ''"
+        (cancelClicked)="onCancelClick()"
+        (formResponse)="handleFormResponse($event)"
+      ></app-inventory-form>
+    }
+    @case ("inventory-detail") {
+      <app-inventory-detail
+        [inventoryMovementId]="resourceId"
+        [dialogRef]="dialogRef"
+      ></app-inventory-detail>
+    }
+  }
 </div>

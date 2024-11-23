@@ -7,6 +7,8 @@ import { PeopleListComponent } from '../../../dashboard-people/components/people
 import { RoomsListComponent } from '../../../dashboard-rooms/components/rooms-list/rooms-list.component';
 import { MatButtonModule } from '@angular/material/button';
 import { Router } from '@angular/router';
+import { AdmissionsListComponent } from '../../../dashboard-admissions/components/admissions-list/admissions-list.component';
+import { ProductsListComponent } from '../../../dashboard-products/components/products-list/products-list.component';
 
 @Component({
   selector: 'app-selectable-list-modal',
@@ -16,6 +18,8 @@ import { Router } from '@angular/router';
     PeopleListComponent,
     RoomsListComponent,
     MatButtonModule,
+    AdmissionsListComponent,
+    ProductsListComponent
   ],
   templateUrl: './selectable-list-modal.component.html',
   styleUrl: './selectable-list-modal.component.css',
@@ -24,19 +28,29 @@ export class SelectableListModalComponent implements OnInit {
   data = inject(MAT_DIALOG_DATA);
   router = inject(Router);
   dialogRef = inject(MatDialogRef<FormModalComponent>);
-  listType!: 'person' | 'room';
+  listType!: 'person' | 'room' | 'admission' | 'product';
   role!: Role;
   selectedItem: any;
+  filter!: {[key: string]: any}
 
   ngOnInit(): void {
     const { listType, role, filter } = this.data;
     this.listType = listType;
     this.role = role;
+    this.filter = filter;
   }
 
   get selectWhat(): string {
     if(this.listType === 'room') {
       return 'Habitación'
+    }
+
+    if(this.listType === 'admission') {
+      return 'Admisión'
+    }
+
+    if(this.listType === 'product') {
+      return 'Producto'
     }
 
     return this.role === Role.Patient ? 'Paciente' : 'Médico'

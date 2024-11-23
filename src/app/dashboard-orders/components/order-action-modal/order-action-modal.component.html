@@ -1,0 +1,38 @@
+<h2 mat-dialog-title>{{ data.title }}</h2>
+
+<mat-dialog-content [formGroup]="cancelForm">
+  <p>{{ data.description }}</p>
+
+  <ng-container *ngIf="data.action === 'Cancel'">
+    <mat-form-field class="w-100 mt-3" appearance="outline">
+      <mat-label>Razón de cancelación</mat-label>
+      <textarea
+        matInput
+        formControlName="reason"
+        rows="4"
+      ></textarea>
+    </mat-form-field>
+
+    <div
+      *ngIf="
+        cancelForm.controls['reason'].invalid &&
+        cancelForm.controls['reason'].touched
+      "
+      class="error"
+    >
+      La razón de cancelación es obligatoria.
+    </div>
+  </ng-container>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button color="primary" (click)="closeDialog()">Cancelar</button>
+  <button
+    mat-button
+    color="primary"
+    [disabled]="data.action === 'Cancel' && cancelForm.invalid"
+    (click)="performAction()"
+  >
+    Aceptar
+  </button>
+</mat-dialog-actions>

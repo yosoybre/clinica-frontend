@@ -1,0 +1,138 @@
+@if (form && !isLoading) {
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="container mt-4">
+    <div class="row">
+      <!-- Número -->
+      <div class="col-12 col-md-6 mb-3" [ngClass]="{ 'd-none': isEdition }">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Código</mat-label>
+          <input
+            matInput
+            type="text"
+            formControlName="code"
+            [ngClass]="{
+              'is-invalid':
+                form.get('code')?.invalid && form.get('code')?.touched,
+            }"
+          />
+          <mat-error *ngIf="form.get('code')?.getError('required')">
+            El código es obligatorio.
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="col-12 col-md-6 mb-3">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Nombre</mat-label>
+          <input
+            matInput
+            type="text"
+            formControlName="name"
+            [ngClass]="{
+              'is-invalid':
+                form.get('name')?.invalid && form.get('name')?.touched,
+            }"
+          />
+          <mat-error *ngIf="form.get('name')?.getError('required')">
+            El nombre es obligatorio.
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <!-- Descripción -->
+      <div class="col-12 mb-3">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Descripción</mat-label>
+          <input
+            matInput
+            type="text"
+            formControlName="description"
+            [ngClass]="{
+              'is-invalid':
+                form.get('description')?.invalid &&
+                form.get('description')?.touched,
+            }"
+          />
+          <mat-error *ngIf="form.get('description')?.getError('required')">
+            La descripción es obligatoria.
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="col-12 col-md-6 mb-3">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Precio unitario</mat-label>
+          <input
+            matInput
+            type="number"
+            formControlName="price"
+            placeholder="0.00"
+            min="0"
+            [ngClass]="{
+              'is-invalid':
+                form.get('price')?.invalid && form.get('price')?.touched,
+            }"
+          />
+          <mat-error *ngIf="form.get('price')?.getError('required')">
+            El precio unitario es obligatorio.
+          </mat-error>
+
+          <mat-error *ngIf="form.get('price')?.getError('min')">
+            El precio unitario debe ser mayor a cero
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="col-12 col-md-6 mb-3">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Precio de venta</mat-label>
+          <input
+            matInput
+            type="number"
+            formControlName="sale_price"
+            placeholder="0.00"
+            min="0"
+            [ngClass]="{
+              'is-invalid':
+                form.get('sale_price')?.invalid &&
+                form.get('sale_price')?.touched,
+            }"
+          />
+          <mat-error *ngIf="form.get('sale_price')?.getError('required')">
+            El precio de venta es obligatorio.
+          </mat-error>
+
+          <mat-error *ngIf="form.get('sale_price')?.getError('min')">
+            El precio de venta debe ser mayor a cero
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="col-12 text-end">
+        @if (resourceId) {
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="isLoading"
+            (click)="onCancelClick()"
+          >
+            Cancelar
+          </button>
+          &nbsp;
+        }
+
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          [disabled]="form.invalid || isLoading"
+        >
+          {{ resourceId ? "Editar" : "Guardar" }}
+        </button>
+      </div>
+    </div>
+  </form>
+} @else {
+  <div class="spinner-container">
+    <mat-spinner></mat-spinner>
+  </div>
+}

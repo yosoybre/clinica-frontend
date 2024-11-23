@@ -1,0 +1,14 @@
+<div class="w-100 mb-2">
+  <button mat-button (click)="goBack()">
+    <mat-icon>arrow_back</mat-icon> Regresar
+  </button>
+</div>
+
+<mat-card>
+  <mat-card-header>
+    <div class="table-title mb-3">Detalle de Producto / Medicamento</div>
+  </mat-card-header>
+  <mat-card-content>
+    <app-product-detail [productId]="productId"></app-product-detail>
+  </mat-card-content>
+</mat-card>

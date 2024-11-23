@@ -15,6 +15,14 @@ import { DashboardAdmissionListPageComponent } from './dashboard-admissions/page
 import { DashboardAdmissionCreatePageComponent } from './dashboard-admissions/pages/dashboard-admission-create-page/dashboard-admission-create-page.component';
 import { DashboardAdmissionDetailPageComponent } from './dashboard-admissions/pages/dashboard-admission-detail-page/dashboard-admission-detail-page.component';
 import { roleGuard } from './auth/guards/role.guard';
+import { DashboardProductsPageComponent } from './dashboard-products/pages/dashboard-products-page/dashboard-products-page.component';
+import { DashboardProductsCreatePageComponent } from './dashboard-products/pages/dashboard-products-create-page/dashboard-products-create-page.component';
+import { DashboardProductsDetailPageComponent } from './dashboard-products/pages/dashboard-products-detail-page/dashboard-products-detail-page.component';
+import { DashboardInventoryPageComponent } from './dashboard-inventory/pages/dashboard-inventory-page/dashboard-inventory-page.component';
+import { DashboardOrdersPageComponent } from './dashboard-orders/page/dashboard-orders-page/dashboard-orders-page.component';
+import { DashboardOrdersCreatePageComponent } from './dashboard-orders/page/dashboard-orders-create-page/dashboard-orders-create-page.component';
+import { DashboardOrdersDetailPageComponent } from './dashboard-orders/page/dashboard-orders-detail-page/dashboard-orders-detail-page.component';
+import { DashboardOrdersEditPageComponent } from './dashboard-orders/page/dashboard-orders-edit-page/dashboard-orders-edit-page.component';
 
 export const routes: Routes = [
   {
@@ -115,7 +123,10 @@ export const routes: Routes = [
               {
                 path: 'list',
                 component: DashboardPeoplePageComponent,
-                data: { breadcrumb: 'Lista', allowedRoles: [Role.Admin, Role.Receptionist] },
+                data: {
+                  breadcrumb: 'Lista',
+                  allowedRoles: [Role.Admin, Role.Receptionist],
+                },
                 canActivate: [roleGuard],
               },
               {
@@ -279,6 +290,102 @@ export const routes: Routes = [
             component: DashboardAdmissionDetailPageComponent,
             data: {
               breadcrumb: 'Detalle de Admisión',
+              allowedRoles: [Role.Admin],
+            },
+            canActivate: [roleGuard],
+          },
+        ],
+      },
+      {
+        path: 'products',
+        data: { breadcrumb: 'Productos / Medicamentos' },
+        children: [
+          {
+            path: '',
+            redirectTo: 'list',
+            pathMatch: 'full',
+          },
+          {
+            path: 'list',
+            component: DashboardProductsPageComponent,
+            data: { breadcrumb: 'Lista', allowedRoles: [Role.Admin] },
+            canActivate: [roleGuard],
+          },
+          {
+            path: 'create',
+            component: DashboardProductsCreatePageComponent,
+            data: {
+              breadcrumb: 'Nuevo Producto / Medicamento',
+              allowedRoles: [Role.Admin],
+            },
+            canActivate: [roleGuard],
+          },
+          {
+            path: ':id/detail',
+            component: DashboardProductsDetailPageComponent,
+            data: {
+              breadcrumb: 'Detalle de Producto / Medicamento',
+              allowedRoles: [Role.Admin],
+            },
+            canActivate: [roleGuard],
+          },
+        ],
+      },
+      {
+        path: 'inventory',
+        data: { breadcrumb: 'Inventario' },
+        children: [
+          {
+            path: '',
+            redirectTo: 'list',
+            pathMatch: 'full',
+          },
+          {
+            path: 'list',
+            component: DashboardInventoryPageComponent,
+            data: { breadcrumb: 'Lista', allowedRoles: [Role.Admin] },
+            canActivate: [roleGuard],
+          },
+        ],
+      },
+      {
+        path: 'orders',
+        data: { breadcrumb: 'Órdenes / Peticiones' },
+        children: [
+          {
+            path: '',
+            redirectTo: 'list',
+            pathMatch: 'full',
+          },
+          {
+            path: 'list',
+            component: DashboardOrdersPageComponent,
+            data: { breadcrumb: 'Lista', allowedRoles: [Role.Admin] },
+            canActivate: [roleGuard],
+          },
+          {
+            path: 'create',
+            component: DashboardOrdersCreatePageComponent,
+            data: {
+              breadcrumb: 'Nueva Orden / Petición',
+              allowedRoles: [Role.Admin],
+            },
+            canActivate: [roleGuard],
+          },
+          {
+            path: ':id/detail',
+            component: DashboardOrdersDetailPageComponent,
+            data: {
+              breadcrumb: 'Detalle de Orden / Petición',
+              allowedRoles: [Role.Admin],
+            },
+            canActivate: [roleGuard],
+          },
+          {
+            path: ':id/edit',
+            component: DashboardOrdersEditPageComponent,
+            data: {
+              breadcrumb: 'Editar Orden / Petición',
               allowedRoles: [Role.Admin],
             },
             canActivate: [roleGuard],

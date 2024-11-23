@@ -1,0 +1,88 @@
+@if (!isLoading && movement) {
+  <div class="row px-3 mt-4">
+    <div class="col-6 mb-3">
+      <span class="fw-bold">Producto</span> <br />
+      <span>
+        <a
+          [routerLink]="
+            '/dashboard/products/' + movement.product_id._id + '/detail'
+          "
+          >{{ movement.product_id.name }}</a
+        >
+      </span>
+    </div>
+    <div class="col-6 mb-3">
+      <span class="fw-bold">Cantidad</span> <br />
+      <span>
+        @if (movement.type === "entry") {
+          <strong class="text-success"
+            >+{{ movement.quantity | number }}</strong
+          >
+        } @else {
+          <strong class="text-danger">-{{ movement.quantity | number }}</strong>
+        }
+      </span>
+    </div>
+
+    @if (movement.reason) {
+      <div class="col-12 mb-3">
+        <span class="fw-bold">Razón del movimiento</span> <br />
+        <span>
+            {{movement.reason}}
+        </span>
+      </div>
+    }
+
+    @if (movement.admission_id) {
+      <div class="col-6 mb-3">
+        <span class="fw-bold">Admisión</span> <br />
+        <span>
+          <a
+            [routerLink]="
+              '/dashboard/admissions/' + movement.admission_id._id + '/detail'
+            "
+            >{{ movement.admission_id._id | shortId }}</a
+          >
+        </span>
+      </div>
+    }
+
+    @if (movement.created_by) {
+      <div class="col-6 mb-3">
+        <span class="fw-bold">Registrado por</span> <br />
+        <span>
+          <a
+            [routerLink]="
+              '/dashboard/people/' + movement.created_by._id + '/detail'
+            "
+            >{{ movement.created_by.full_name }}</a
+          >
+        </span>
+      </div>
+    }
+
+    <div class="col-6 mb-3">
+      <span class="fw-bold">Fecha de registro</span> <br />
+      <span>
+        {{ movement.createdAt | date: "dd/MM/yyyy" }}
+        {{ movement.createdAt | date: "HH:mm" }}
+      </span>
+    </div>
+
+    <div class="col-12 text-end">
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          [disabled]="isLoading"
+          (click)="closeDialog()"
+        >
+          Cerrar
+        </button>
+    </div>
+  </div>
+} @else {
+  <div class="spinner-container">
+    <mat-spinner></mat-spinner>
+  </div>
+}

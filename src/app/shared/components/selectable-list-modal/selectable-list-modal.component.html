@@ -1,42 +1,65 @@
 <div class="p-3">
   @if (listType) {
-  <div class="w-100 h4 fw-bold mb-3">Seleccionar {{selectWhat}}</div>
-  <div class="modal-content">
-    @switch (listType) { @case ('person') {
-    <br />
-    <app-people-list
-      [roles]="[role]"
-      [showActions]="false"
-      [showAddNew]="false"
-      [pagination]="{ limit: 8 }"
-      [showRolesColumn]="false"
-      (selectedRow)="selectItem($event)"
-    ></app-people-list>
-    } @case ('room') {
-    <app-rooms-list
-      [status]="['available']"
-      [showActions]="false"
-      [showAddNew]="false"
-      [pagination]="{ limit: 8 }"
-      (selectedRow)="selectItem($event)"
-    ></app-rooms-list>
-    } }
-  </div>
-  <div class="modal-bottom w-100 text-end my-3">
-    <button mat-stroked-button type="button" (click)="onCancelClick()">
-      Cancelar
-    </button>
-    &nbsp;
+    <div class="w-100 h4 fw-bold mb-3">Seleccionar {{ selectWhat }}</div>
+    <div class="modal-content">
+      @switch (listType) {
+        @case ("person") {
+          <br />
+          <app-people-list
+            [roles]="[role]"
+            [showActions]="false"
+            [showAddNew]="false"
+            [pagination]="{ limit: 8 }"
+            [showRolesColumn]="false"
+            (selectedRow)="selectItem($event)"
+          ></app-people-list>
+        }
+        @case ("room") {
+          <app-rooms-list
+            [status]="['available']"
+            [showActions]="false"
+            [showAddNew]="false"
+            [pagination]="{ limit: 8 }"
+            (selectedRow)="selectItem($event)"
+          ></app-rooms-list>
+        }
+        @case ("admission") {
+          <app-admissions-list
+            [showActions]="false"
+            [showAddNew]="false"
+            [showLinks]="false"
+            [pagination]="{ limit: 10 }"
+            [filter]="filter"
+            (selectedRow)="selectItem($event)"
+          ></app-admissions-list>
+        }
+        @case ("product") {
+          <app-products-list
+            [showActions]="false"
+            [showAddNew]="false"
+            [showCreatedAt]="false"
+            [pagination]="{ limit: 10 }"
+            [filter]="filter"
+            (selectedRow)="selectItem($event)"
+          ></app-products-list>
+        }
+      }
+    </div>
+    <div class="modal-bottom w-100 text-end my-3">
+      <button mat-stroked-button type="button" (click)="onCancelClick()">
+        Cancelar
+      </button>
+      &nbsp;
 
-    <button
-      mat-flat-button
-      color="primary"
-      type="submit"
-      [disabled]="!selectedItem"
-      (click)="onSelectClick()"
-    >
-      {{ "Seleccionar" }}
-    </button>
-  </div>
+      <button
+        mat-flat-button
+        color="primary"
+        type="submit"
+        [disabled]="!selectedItem"
+        (click)="onSelectClick()"
+      >
+        {{ "Seleccionar" }}
+      </button>
+    </div>
   }
 </div>

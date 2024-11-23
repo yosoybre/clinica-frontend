@@ -34,7 +34,6 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 @Component({
   selector: 'app-rooms-list',
   standalone: true,
-
   imports: [
     CommonModule,
     MatProgressSpinnerModule,
@@ -56,7 +55,10 @@ import { MatTooltipModule } from '@angular/material/tooltip';
   templateUrl: './rooms-list.component.html',
   styleUrl: './rooms-list.component.css',
 })
-export class RoomsListComponent extends ListHandler<Room> implements OnInit, OnDestroy {
+export class RoomsListComponent
+  extends ListHandler<Room>
+  implements OnInit, OnDestroy
+{
   @ViewChild('idTemplate', { static: true }) idTemplate!: TemplateRef<any>;
   @ViewChild('numberTemplate', { static: true })
   numberTemplate!: TemplateRef<any>;
@@ -81,14 +83,14 @@ export class RoomsListComponent extends ListHandler<Room> implements OnInit, OnD
     private readonly roomService: RoomHttpService,
     route: ActivatedRoute,
     router: Router,
-    private readonly snackbarService: SnackbarService
+    private readonly snackbarService: SnackbarService,
   ) {
     super(roomService, route, router);
     this.limit = 50;
   }
 
   ngOnInit(): void {
-    this.setPaginationSettings()
+    this.setPaginationSettings();
     this.init();
     this.setColumns();
     this.setFilters();
@@ -134,7 +136,7 @@ export class RoomsListComponent extends ListHandler<Room> implements OnInit, OnD
   }
 
   private setPaginationSettings() {
-    if(this.pagination?.limit) {
+    if (this.pagination?.limit) {
       this.limit = this.pagination.limit;
     }
 
@@ -165,7 +167,7 @@ export class RoomsListComponent extends ListHandler<Room> implements OnInit, OnD
       'Antes de crear un registro, por favor verifique que no existe, esta confirmación ayuda a no crear registros duplicados.',
       'Sí, crear nuevo',
       'Voy a buscar',
-      this.goToCreate
+      this.goToCreate,
     );
   }
 
@@ -185,24 +187,24 @@ export class RoomsListComponent extends ListHandler<Room> implements OnInit, OnD
       `¿Está seguro de eliminar la habitación ${room.number}?`,
       'Sí, eliminar',
       'Cancelar',
-      this.deleteRoom
+      this.deleteRoom,
     );
   }
 
   deleteRoom = async () => {
     try {
       await lastValueFrom(
-        this.roomService.delete(this.currentRoomSelected?._id || '')
+        this.roomService.delete(this.currentRoomSelected?._id || ''),
       );
       this.init();
       this.snackbarService.openSnackBar(
         'Habitación eliminada con éxito',
         'OK',
-        'success'
+        'success',
       );
-    } catch (e) {
-      // @ts-ignore
-      const message = e?.error?.message || 'No fue posible realizar la eliminación';
+    } catch (e: any) {
+      const message =
+        e?.error?.message || 'No fue posible realizar la eliminación';
       this.snackbarService.openSnackBar(message, 'OK', 'error');
     }
     this.currentRoomSelected = null;

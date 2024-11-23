@@ -6,6 +6,7 @@ import { MatListModule } from '@angular/material/list';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../../auth/services/auth.service';
 import { Role } from '../../../core/enums/role.enum';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 interface MenuItem {
   title: string;
@@ -26,6 +27,7 @@ interface MenuItem {
     MatIconModule,
     RouterModule,
     MatButtonModule,
+    MatTooltipModule
   ],
   templateUrl: './side-menu.component.html',
   styleUrl: './side-menu.component.scss',
@@ -77,7 +79,7 @@ export class SideMenuComponent {
           hide: !this.authService.validateSessionRole([Role.Admin]),
         },
         {
-          title: 'Receptionistas',
+          title: 'Recepcionistas',
           icon: 'person_apron',
           path: 'receptionists',
           hide: !this.authService.validateSessionRole([Role.Admin]),
@@ -98,6 +100,38 @@ export class SideMenuComponent {
         Role.Admin,
         Role.Receptionist,
       ]),
+    },
+    {
+      title: 'CEUCONDI',
+      icon: 'workspaces',
+      path: '',
+      expanded: this.router.url.includes('products'),
+      subItems: [
+        {
+          title: 'Productos / Medicamentos',
+          icon: 'vaccines',
+          path: 'dashboard/products/list',
+          hide: !this.authService.validateSessionRole([Role.Admin]),
+        },
+        {
+          title: 'Inventario General (Entradas y Salidas)',
+          icon: 'inventory',
+          path: 'dashboard/inventory/list',
+          hide: !this.authService.validateSessionRole([Role.Admin]),
+        },
+        {
+          title: 'Laboratorio',
+          icon: 'science',
+          path: 'dashboard/laboratory/list',
+          hide: !this.authService.validateSessionRole([Role.Admin]),
+        },
+        {
+          title: 'Órdenes / Peticiones',
+          icon: 'production_quantity_limits',
+          path: 'dashboard/orders/list',
+          hide: !this.authService.validateSessionRole([Role.Admin]),
+        },
+      ],
     },
   ];
 

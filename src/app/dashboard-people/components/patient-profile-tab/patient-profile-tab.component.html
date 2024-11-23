@@ -27,12 +27,11 @@
       <span class="fw-bold">Alergias</span> <br />
       @if (roleData?.allergies?.length) {
       <mat-chip
-        class="mr-2"
+        class="m-1"
         *ngFor="let allergy of roleData?.allergies || []; let i = index"
       >
         {{ allergy }}
-      </mat-chip>
-      &nbsp; } @else {
+      </mat-chip> } @else {
       <span>Ninguna</span>
       }
       <mat-divider class="my-2"></mat-divider>
