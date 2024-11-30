@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { PeopleFormHandler } from '../../../core/classes/people-form-handler.class';
 import { FormResponse } from '../../../shared/models/form-response.model';
-import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -20,7 +20,6 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { CommonModule } from '@angular/common';
-import { CatalogHttpService } from '../../../shared/services/catalog-http.service';
 import { Role } from '../../../core/enums/role.enum';
 import { Nurse } from '../../../shared/models/nurse.model.';
 import { NurseHttpService } from '../../services/nurse-http.service';
@@ -55,7 +54,7 @@ export class NurseFormComponent
     private fb: FormBuilder,
     router: Router,
     route: ActivatedRoute,
-    private nurseService: NurseHttpService
+    private nurseService: NurseHttpService,
   ) {
     super(nurseService, route, router);
   }
@@ -82,7 +81,10 @@ export class NurseFormComponent
   }
 
   private setForm() {
-    this.form = this.fb.group({});
+    this.form = this.fb.group({
+      professional_license: [''],
+      person_id: [this.resourceId || ''],
+    });
   }
 
   private subscribeToEvents() {
@@ -98,8 +100,10 @@ export class NurseFormComponent
     });
   }
 
-  private fillFormForEdition({}: Nurse): void {
-    //this.form.get('person_id')?.setValue(this.resourceId);
+  private fillFormForEdition({professional_license}: Nurse): void {
+    this.form.get('person_id')?.setValue(this.resourceId);
+    this.form.get('professional_license')?.setValue(professional_license);
+  
   }
 
   onCancelClick() {

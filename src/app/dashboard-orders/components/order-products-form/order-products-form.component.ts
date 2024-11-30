@@ -76,6 +76,12 @@ export class OrderProductsFormComponent
 
   ngOnInit() {
     this.updateTable();
+
+    this.products.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => {
+        this.productsChanged.emit();
+      });
   }
 
   ngOnDestroy() {
@@ -137,7 +143,7 @@ export class OrderProductsFormComponent
     try {
       const result = await lastValueFrom(dialogRef.afterClosed());
       if (result) {
-        this.addProduct(result.item);
+        this.addProduct(result?.item);
       }
     } catch (error) {
       console.error('Error al cerrar el diálogo:', error);

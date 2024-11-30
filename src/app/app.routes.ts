@@ -23,6 +23,9 @@ import { DashboardOrdersPageComponent } from './dashboard-orders/page/dashboard-
 import { DashboardOrdersCreatePageComponent } from './dashboard-orders/page/dashboard-orders-create-page/dashboard-orders-create-page.component';
 import { DashboardOrdersDetailPageComponent } from './dashboard-orders/page/dashboard-orders-detail-page/dashboard-orders-detail-page.component';
 import { DashboardOrdersEditPageComponent } from './dashboard-orders/page/dashboard-orders-edit-page/dashboard-orders-edit-page.component';
+import { DashboardLabAnalysisPageComponent } from './dashboard-lab-analysis/pages/dashboard-lab-analysis-page/dashboard-lab-analysis-page.component';
+import { DashboardLabAnalysisCreatePageComponent } from './dashboard-lab-analysis/pages/dashboard-lab-analysis-create-page/dashboard-lab-analysis-create-page.component';
+import { DashboardLabAnalysisDetailPageComponent } from './dashboard-lab-analysis/pages/dashboard-lab-analysis-detail-page/dashboard-lab-analysis-detail-page.component';
 
 export const routes: Routes = [
   {
@@ -386,6 +389,41 @@ export const routes: Routes = [
             component: DashboardOrdersEditPageComponent,
             data: {
               breadcrumb: 'Editar Orden / Petición',
+              allowedRoles: [Role.Admin],
+            },
+            canActivate: [roleGuard],
+          },
+        ],
+      },
+      {
+        path: 'laboratory',
+        data: { breadcrumb: 'Análisis de Laboratorio' },
+        children: [
+          {
+            path: '',
+            redirectTo: 'list',
+            pathMatch: 'full',
+          },
+          {
+            path: 'list',
+            component: DashboardLabAnalysisPageComponent,
+            data: { breadcrumb: 'Lista', allowedRoles: [Role.Admin] },
+            canActivate: [roleGuard],
+          },
+          {
+            path: 'create',
+            component: DashboardLabAnalysisCreatePageComponent,
+            data: {
+              breadcrumb: 'Nuevo Análisis',
+              allowedRoles: [Role.Admin],
+            },
+            canActivate: [roleGuard],
+          },
+          {
+            path: ':id/detail',
+            component: DashboardLabAnalysisDetailPageComponent,
+            data: {
+              breadcrumb: 'Detalle de Análisis',
               allowedRoles: [Role.Admin],
             },
             canActivate: [roleGuard],

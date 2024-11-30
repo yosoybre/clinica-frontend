@@ -4,9 +4,12 @@
       <div
         class="col-12 mb-4 d-flex align-items-center justify-content-between"
       >
-        <span class="fw-bold"
-          >Admisión <small class="text-muted">(Opcional)</small></span
-        >
+        <span>
+          <span class="fw-bold"
+            ><span class="h4">Admisión</span> <br />
+            <small class="text-muted">(Opcional)</small></span
+          >
+        </span>
 
         <button mat-stroked-button type="button" (click)="openAdmissionList()">
           {{
@@ -52,10 +55,24 @@
 
       <!-- Número -->
       <div class="col-12 mb-4">
+        <span class="fw-bold h4">Productos / Medicamentos </span><br />
         <app-order-products-form
           [products]="products"
           (productsChanged)="onProductsChanged()"
         ></app-order-products-form>
+      </div>
+
+      <div class="col-12 mb-4">
+        <mat-divider></mat-divider>
+      </div>
+
+      <!-- Número -->
+      <div class="col-12 mb-4">
+        <span class="fw-bold h4">Análisis </span><br />
+        <app-order-analysis-form
+          [analysis]="analysis"
+          (analysisChanged)="onAnalysisChanged()"
+        ></app-order-analysis-form>
       </div>
 
       <div
@@ -65,6 +82,12 @@
         <mat-icon>info</mat-icon>&nbsp; Los productos serán descontados del
         inventario una vez que la orden pase al estatus &nbsp;
         <strong>"completada"</strong>
+      </div>      
+
+
+      <div class="col-12 text-end my-3">
+        <span class="fw-bold">Total (general)</span> <br>
+        <span class="h3 fw-bold">{{form.get('total')?.value| currency: 'MXN'}}</span>
       </div>
 
       <div class="col-12 text-end">

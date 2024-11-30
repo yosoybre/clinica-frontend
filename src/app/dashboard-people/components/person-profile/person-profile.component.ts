@@ -124,11 +124,11 @@ export class PersonProfileComponent implements OnInit {
           template = this.doctorTemplate; // Asegúrate de tener el template definido en el HTML
           icon = 'medication';
           break;
-        case 'receptionist':
+        /*case 'receptionist':
           label = 'Datos del recepcionista';
           template = this.receptionistTemplate; // Asegúrate de tener el template definido en el HTML
           icon = 'person_apron';
-          break;
+          break;*/
         case 'nurse':
           label = 'Datos del enfermero/a';
           template = this.nurseTemplate; // Asegúrate de tener el template definido en el HTML

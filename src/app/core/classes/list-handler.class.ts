@@ -5,6 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import {
   BehaviorSubject,
   debounceTime,
+  map,
   Observable,
   of,
   Subscription,
@@ -15,6 +16,7 @@ import * as _ from 'lodash';
 import { ConfirmationDialogService } from '../../shared/services/confirmation-dialog.service';
 
 export class ListHandler<T> {
+  enableQueryParams = true;
   data$!: Observable<T[]>;
   page: number = 1;
   limit: number = 15;
@@ -44,50 +46,55 @@ export class ListHandler<T> {
       totalItems: number;
     },
     protected route: ActivatedRoute,
-    protected router: Router
+    protected router: Router,
   ) {}
 
   init(): void {
-    // Suscribirse al parámetro de búsqueda con debounce
-    this.searchSubject
-      .pipe(
-        debounceTime(300), // Espera 300 ms después de que el usuario deja de escribir
-        switchMap((query) => {
-          //this.replaceSearchTermInFilters(this.filters, query)
-          return this.fetchData();
-        })
-      )
-      .subscribe((data) => {
-        this.data$ = of(data.data);
-        this.updateQueryParams(); // Actualizar parámetros de búsqueda en la URL
-      });
+    if (this.enableQueryParams) {
+      this.searchSubject
+        .pipe(
+          debounceTime(300), // Espera 300 ms después de que el usuario deja de escribir
+          switchMap((query) => {
+            //this.replaceSearchTermInFilters(this.filters, query)
+            return this.fetchData();
+          }),
+        )
+        .subscribe((data) => {
+          this.data$ = of(data.data);
+          this.updateQueryParams(); // Actualizar parámetros de búsqueda en la URL
+        });
 
-    this.queryParamsSubscription = this.route.queryParams
-      .pipe(
-        switchMap((params) => {
-          this.page = params['page'] ? +params['page'] : this.page;
-          this.limit = params['limit'] ? +params['limit'] : this.limit;
-          this.sortBy = params['sortBy'] || this.sortBy;
-          this.order = params['order'] || this.order;
-          this.searchQuery = params['search'] || this.searchQuery;
-          if (this.searchQuery) {
-            this.searchSubject.next(this.searchQuery);
-          }
-          this.filters = params['filters']
-            ? JSON.parse(params['filters'])
-            : this.filters;
-          return this.fetchData();
-        })
-      )
-      .subscribe((data) => {
-        this.data$ = of(data.data);
-      });
+      this.queryParamsSubscription = this.route.queryParams
+        .pipe(
+          switchMap((params) => {
+            this.page = params['page'] ? +params['page'] : this.page;
+            this.limit = params['limit'] ? +params['limit'] : this.limit;
+            this.sortBy = params['sortBy'] || this.sortBy;
+            this.order = params['order'] || this.order;
+            this.searchQuery = params['search'] || this.searchQuery;
+            if (this.searchQuery) {
+              this.searchSubject.next(this.searchQuery);
+            }
+            this.filters = params['filters']
+              ? JSON.parse(params['filters'])
+              : this.filters;
+            return this.fetchData();
+          }),
+        )
+        .subscribe((data) => {
+          this.data$ = of(data.data);
+        });
+    } else {
+      this.data$ = this.fetchData().pipe(
+        map((response) => response.data), // Extrae la propiedad 'data' del objeto
+      );
+    }
   }
 
   protected fetchData(): Observable<{ data: T[] }> {
     const filterReplaced = this.replaceSearchTermInFilters(
       this.filters,
-      this.searchSubject.value
+      this.searchSubject.value,
     );
 
     return this.service.getAll(
@@ -98,23 +105,26 @@ export class ListHandler<T> {
         order: this.order,
         filters: filterReplaced,
       },
-      this.searchSubject.value
+      this.searchSubject.value,
     );
   }
 
   protected updateQueryParams(): void {
-    this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: {
-        page: this.searchQuery ? 1 : this.page,
-        limit: this.limit,
-        sortBy: this.sortBy,
-        order: this.order,
-        search: this.searchSubject.value,
-        filters: JSON.stringify(this.filters),
-      },
-      queryParamsHandling: 'merge',
-    });
+    if(this.enableQueryParams) {
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: {
+          page: this.searchQuery ? 1 : this.page,
+          limit: this.limit,
+          sortBy: this.sortBy,
+          order: this.order,
+          search: this.searchSubject.value,
+          filters: JSON.stringify(this.filters),
+        },
+        queryParamsHandling: 'merge',
+      });
+    }
+    
   }
 
   // Método para actualizar el término de búsqueda y trigger debounce
@@ -143,7 +153,7 @@ export class ListHandler<T> {
   public onFilterChange(newFilters: { [key: string]: any }): void {
     this.filters = this.replaceSearchTermInFilters(
       newFilters,
-      this.searchSubject.value
+      this.searchSubject.value,
     );
 
     this.updateQueryParams();
@@ -208,7 +218,7 @@ export class ListHandler<T> {
     const filterString = JSON.stringify(filters);
     const filterStringReplaced = filterString.replaceAll(
       '{SEARCH_TERM}',
-      searchRegex
+      searchRegex,
     );
     return JSON.parse(filterStringReplaced);
   }
@@ -222,7 +232,7 @@ export class ListHandler<T> {
     message: string,
     confirmText: string,
     cancelText: string,
-    actionConfirm?: () => any
+    actionConfirm?: () => any,
   ): void {
     this.confirmationDialogService
       .confirm({

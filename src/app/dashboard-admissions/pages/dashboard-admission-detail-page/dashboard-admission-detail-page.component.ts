@@ -16,6 +16,10 @@ import { AdmissionFormComponent } from '../../components/admission-form/admissio
 import { AdmissionHttpService } from '../../services/admission-http.service';
 import { Admission } from '../../../shared/models/admission.model';
 import { AdmissionDischargeModalComponent } from '../../components/admission-discharge-modal/admission-discharge-modal.component';
+import { MatTabsModule } from '@angular/material/tabs';
+import { InventoryListComponent } from '../../../dashboard-inventory/components/inventory-list/inventory-list.component';
+import { OrdersListComponent } from '../../../dashboard-orders/components/orders-list/orders-list.component';
+import { OrderHttpService } from '../../../dashboard-orders/services/order-http.service';
 
 @Component({
   selector: 'app-dashboard-admission-detail-page',
@@ -30,6 +34,9 @@ import { AdmissionDischargeModalComponent } from '../../components/admission-dis
     MatProgressSpinnerModule,
     GeneralStatusComponent,
     MatDividerModule,
+    MatTabsModule,
+    InventoryListComponent,
+    OrdersListComponent,
   ],
   templateUrl: './dashboard-admission-detail-page.component.html',
   styleUrl: './dashboard-admission-detail-page.component.css',
@@ -40,13 +47,15 @@ export class DashboardAdmissionDetailPageComponent
   admission!: Admission;
   private destroy$ = new Subject<void>();
   private readonly dialog = inject(MatDialog);
+  public totalAmount: number | null = null;
 
   constructor(
     private readonly router: Router,
     private readonly snackbarService: SnackbarService,
     private readonly admissionService: AdmissionHttpService,
+    private readonly orderService: OrderHttpService,
     private readonly location: Location,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
   ) {}
 
   ngOnInit(): void {
@@ -67,7 +76,7 @@ export class DashboardAdmissionDetailPageComponent
 
   public goBack() {
     this.location.back();
-      }
+  }
 
   public openFormEditionModal() {
     const dialogRef = this.dialog.open(FormModalComponent, {
@@ -87,9 +96,9 @@ export class DashboardAdmissionDetailPageComponent
   public openDischargeModal() {
     const dialogRef = this.dialog.open(AdmissionDischargeModalComponent, {
       data: {
-        admission: this.admission, 
+        admission: this.admission,
       },
-      minWidth: '50wh'
+      minWidth: '50wh',
     });
 
     dialogRef.afterClosed().subscribe((result) => {
@@ -107,10 +116,22 @@ export class DashboardAdmissionDetailPageComponent
     try {
       const res = await lastValueFrom(this.admissionService.getById(id));
       this.admission = res;
+      await this.getTotal();
     } catch (e) {
       // @ts-ignore
       const message = e?.error?.message || 'No fue posible obtener el detalle';
       this.snackbarService.openSnackBar(message, 'OK', 'error');
+    }
+  }
+
+  private async getTotal(): Promise<void> {
+    try {
+      const res = await lastValueFrom(this.orderService.getTotalOfAdmission(this.admission._id)) 
+      if(res?.total) {
+        this.totalAmount = res.total;
+      }
+    } catch(e: any) {
+
     }
   }
 }

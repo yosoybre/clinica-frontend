@@ -20,7 +20,7 @@ import { AdmissionsListComponent } from '../../../dashboard-admissions/component
 import { OrderHttpService } from '../../../dashboard-orders/services/order-http.service';
 import { FormModalComponent } from '../../../shared/components/form-modal/form-modal.component';
 import { GeneralStatusComponent } from '../../../shared/components/general-status/general-status.component';
-import { Order, OrderProduct } from '../../../shared/models/order.model';
+import { Order, OrderAnalysis, OrderProduct } from '../../../shared/models/order.model';
 import { SnackbarService } from '../../../shared/services/snackbar.service';
 import { Product } from '../../../shared/models/product.model';
 import { ProductHttpService } from '../../../dashboard-products/services/product-http.service';
@@ -28,6 +28,10 @@ import { MatSortModule, SortDirection } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { ShortIdPipe } from '../../../shared/pipes/short-id.pipe';
 import { OrderActionModalComponent } from '../order-action-modal/order-action-modal.component';
+import { AdmissionHttpService } from '../../../dashboard-admissions/services/admission-http.service';
+import { Admission } from '../../../shared/models/admission.model';
+import { LabAnalysis } from '../../../shared/models/lab-analysis.model';
+import { LabAnalysisHttpService } from '../../../dashboard-lab-analysis/services/lab-analysis-http.service';
 
 @Component({
   selector: 'app-orders-detail',
@@ -55,12 +59,16 @@ export class OrdersDetailComponent implements OnInit, OnDestroy {
   @ViewChild('codeTemplate', { static: true }) codeTemplate!: TemplateRef<any>;
   @ViewChild('productTemplate', { static: true })
   productTemplate!: TemplateRef<any>;
+  @ViewChild('analysisTemplate', { static: true })
+  analysisTemplate!: TemplateRef<any>;
   @ViewChild('descriptionTemplate', { static: true })
   descriptionTemplate!: TemplateRef<any>;
   @ViewChild('quantityTemplate', { static: true })
   quantityTemplate!: TemplateRef<any>;
   @ViewChild('priceTemplate', { static: true })
   priceTemplate!: TemplateRef<any>;
+  @ViewChild('analysisPriceTemplate', { static: true })
+  analysisPriceTemplate!: TemplateRef<any>;
   @ViewChild('totalTemplate', { static: true })
   totalTemplate!: TemplateRef<any>;
 
@@ -69,7 +77,10 @@ export class OrdersDetailComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
   private readonly dialog = inject(MatDialog);
   public loadingProducts = false;
+  public loadingAnalysis = false;
   private products: (Product | OrderProduct)[] = [];
+  private analysis: (LabAnalysis | OrderAnalysis)[] = [];
+  public admission!: Admission;
   public productListColumns: {
     column: string;
     label: string;
@@ -78,13 +89,24 @@ export class OrdersDetailComponent implements OnInit, OnDestroy {
     defaultSortDirection?: SortDirection;
     template?: TemplateRef<any>;
   }[] = [];
+  public analysisListColumns: {
+    column: string;
+    label: string;
+    sortable: boolean;
+    defaultSort?: boolean;
+    defaultSortDirection?: SortDirection;
+    template?: TemplateRef<any>;
+  }[] = [];
   public productsDataSource!: MatTableDataSource<Product | OrderProduct>;
+  public analysisDataSource!: MatTableDataSource<LabAnalysis | OrderAnalysis>;
 
   constructor(
     private readonly router: Router,
     private readonly snackbarService: SnackbarService,
     private readonly orderService: OrderHttpService,
     private readonly productService: ProductHttpService,
+    private readonly analysisService: LabAnalysisHttpService,
+    private readonly admissionService: AdmissionHttpService,
     private route: ActivatedRoute,
   ) {}
 
@@ -100,8 +122,12 @@ export class OrdersDetailComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  get columnNames(): string[] {
+  get productColumnNames(): string[] {
     return this.productListColumns.map((col) => col.column);
+  }
+
+  get analysisColumnNames(): string[] {
+    return this.analysisListColumns.map((col) => col.column);
   }
 
   public navigateToList() {
@@ -117,9 +143,23 @@ export class OrdersDetailComponent implements OnInit, OnDestroy {
       const res = await lastValueFrom(this.orderService.getById(id));
       this.order = res;
       await this.getProducts(this.order.products);
+      await this.getAnalysis(this.order.analysis);
+      await this.getAdmissionDetails(this.order.admission_id)
     } catch (e) {
       // @ts-ignore
       const message = e?.error?.message || 'No fue posible obtener el detalle';
+      this.snackbarService.openSnackBar(message, 'OK', 'error');
+    }
+  }
+
+  private async getAdmissionDetails(admissionId?: string): Promise<void> {
+    if(!admissionId) return;
+    try {
+      const res = await lastValueFrom(this.admissionService.getById(admissionId));
+      this.admission = res;
+    } catch (e) {
+      // @ts-ignore
+      const message = e?.error?.message || 'No fue posible obtener el detalle de la admisión';
       this.snackbarService.openSnackBar(message, 'OK', 'error');
     }
   }
@@ -147,6 +187,31 @@ export class OrdersDetailComponent implements OnInit, OnDestroy {
     this.productsDataSource = new MatTableDataSource(this.products);
 
     this.loadingProducts = false;
+  }
+
+  private async getAnalysis(orderAnalysis: OrderAnalysis[]) {
+    this.analysis = [];
+    this.loadingAnalysis = true;
+
+    for (const orderAn of orderAnalysis) {
+      try {
+        const fullAnalysis = await lastValueFrom(
+          this.analysisService.getById(orderAn.analysis_id),
+        );
+        this.analysis.push({ ...fullAnalysis, ...orderAn });
+      } catch (e) {
+        this.snackbarService.openSnackBar(
+          'Error al obtener análisis',
+          'OK',
+          'error',
+        );
+      }
+    }
+
+    this.setAnalysisListColumns();
+    this.analysisDataSource = new MatTableDataSource(this.analysis);
+
+    this.loadingAnalysis = false;
   }
 
   private setProductListColumns() {
@@ -195,6 +260,29 @@ export class OrdersDetailComponent implements OnInit, OnDestroy {
     ];
   }
 
+  private setAnalysisListColumns() {
+    this.analysisListColumns = [
+      {
+        column: '_id',
+        label: 'ID',
+        sortable: false,
+        template: this.idTemplate,
+      },
+      {
+        column: 'analysis',
+        label: 'Análisis',
+        sortable: false,
+        template: this.analysisTemplate,
+      },
+      {
+        column: 'price',
+        label: 'Precio',
+        sortable: false,
+        template: this.analysisPriceTemplate,
+      },
+    ];
+  }
+
   async openActionModal(action: 'Send' | 'Cancel' | 'Complete'): Promise<void> {
     const dialogRef = this.dialog.open(OrderActionModalComponent, {
       width: '500px',
@@ -209,14 +297,27 @@ export class OrdersDetailComponent implements OnInit, OnDestroy {
     try {
       const result = await lastValueFrom(dialogRef.afterClosed());
       if (result?.success) {
-        this.snackbarService.openSnackBar(result?.response.message || 'Acción realizada exitosamente', 'OK', 'success')
+        this.snackbarService.openSnackBar(
+          result?.response.message || 'Acción realizada exitosamente',
+          'OK',
+          'success',
+        );
         this.getDetails(this.id);
       } else {
-        this.snackbarService.openSnackBar(result?.response.message || 'No fue posible realizar la acción', 'OK', 'error')
+        if (result !== null) {
+          this.snackbarService.openSnackBar(
+            result?.response.message || 'No fue posible realizar la acción',
+            'OK',
+            'error',
+          );
+        }
       }
     } catch (e: any) {
-      this.snackbarService.openSnackBar(e?.error?.message || 'No fue posible realizar la acción', 'OK', 'error')
-      
+      this.snackbarService.openSnackBar(
+        e?.error?.message || 'No fue posible realizar la acción',
+        'OK',
+        'error',
+      );
     }
   }
 

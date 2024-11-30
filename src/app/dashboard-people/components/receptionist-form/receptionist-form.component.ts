@@ -25,7 +25,6 @@ import { MatButtonModule } from '@angular/material/button';
 import { CommonModule } from '@angular/common';
 import { CatalogHttpService } from '../../../shared/services/catalog-http.service';
 import { Role } from '../../../core/enums/role.enum';
-import { Nurse } from '../../../shared/models/nurse.model.';
 import { Receptionist } from '../../../shared/models/receptionist.model';
 import { ReceptionistHttpService } from '../../services/receptionist-http.service';
 @Component({
@@ -54,8 +53,6 @@ implements OnChanges
 @Output() cancelClicked = new EventEmitter<boolean>();
 public medicalSpecialities: string[] = [];
 
-private catalogService = inject(CatalogHttpService);
-
 constructor(
   private fb: FormBuilder,
   router: Router,
@@ -66,6 +63,9 @@ constructor(
 }
 
 ngOnInit(): void {
+              // Este codigo salta el formulatio de Recepcionista 
+  this.formResponse.emit({status: true});
+  return;
   this.setForm();
   this.subscribeToEvents();
 }

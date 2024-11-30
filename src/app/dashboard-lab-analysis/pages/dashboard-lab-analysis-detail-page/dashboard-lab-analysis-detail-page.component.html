@@ -1,0 +1,43 @@
+<div class="w-100 mb-2">
+  <button mat-button (click)="goBack()">
+    <mat-icon>arrow_back</mat-icon> Regresar
+  </button>
+</div>
+
+<mat-card>
+  <mat-card-header>
+    <div class="table-title mb-3">Detalle de Análisis</div>
+  </mat-card-header>
+  <mat-card-content>
+    @if (!isLoading && analysis) {
+    <div class="row">
+      <div class="col-12 ">
+        <div class="w-100 mb-2">
+          <span class="fw-bold">Nombre</span> <br />
+          <span>{{ analysis?.name }}</span>
+        </div>
+        <div class="w-100 mb-2">
+          <span class="fw-bold">Precio</span> <br />
+          <span>{{ analysis?.price | currency: 'MXN' }}</span>
+        </div>
+        
+        <div class="w-100 text-center mt-4">
+          <button
+            mat-button
+            color="accent"
+            class="text-muted"
+            (click)="openFormEditionModal()"
+          >
+            <mat-icon>edit</mat-icon> Modificar datos
+          </button>
+        </div>
+      </div>
+    </div>
+
+    } @else {
+    <div class="spinner-container">
+      <mat-spinner></mat-spinner>
+    </div>
+    }
+  </mat-card-content>
+</mat-card>

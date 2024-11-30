@@ -43,6 +43,16 @@
             (selectedRow)="selectItem($event)"
           ></app-products-list>
         }
+        @case ("analysis") {
+          <app-lab-analysis-list
+            [showActions]="false"
+            [showAddNew]="false"
+            [showCreatedAt]="false"
+            [pagination]="{ limit: 10 }"
+            [filter]="filter"
+            (selectedRow)="selectItem($event)"
+          ></app-lab-analysis-list>
+        }
       }
     </div>
     <div class="modal-bottom w-100 text-end my-3">

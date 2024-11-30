@@ -1,20 +1,25 @@
 @if (isLoading) {
-    <div class="spinner-container w-100">
-      <mat-spinner></mat-spinner>
-    </div>
-    } @else if (!roleData) {
-    <app-table-empty [type]="'not-found'">
-      <ng-container>
-        <div class="w-100 text-center mt-5">
-          <button mat-flat-button color="primary" (click)="openFormDialog()">
-            <mat-icon>edit_document</mat-icon>
-            Registrar datos
+  <div class="spinner-container w-100">
+    <mat-spinner></mat-spinner>
+  </div>
+} @else if (!roleData) {
+  <app-table-empty [type]="'not-found'">
+    <ng-container>
+      <div class="w-100 text-center mt-5">
+        <button mat-flat-button color="primary" (click)="openFormDialog()">
+          <mat-icon>edit_document</mat-icon>
+          Registrar datos
         </button>
-        </div>
-      </ng-container>
-    </app-table-empty>
-    
-    } @else {
-    {{ roleData | json }}
-    }
-    
+      </div>
+    </ng-container>
+  </app-table-empty>
+} @else {
+  <div class="row">
+    <div class="col-12 col-lg-3">
+      <div class="w-100 mb-2">
+        <span class="fw-bold">Cédula profesional</span> <br />
+        <span>{{ roleData?.professional_license || "Sin especificar" }}</span>
+      </div>
+    </div>
+  </div>
+}

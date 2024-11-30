@@ -7,8 +7,7 @@ import {
   Output,
   SimpleChanges,
 } from '@angular/core';
-import { lastValueFrom, Subscription } from 'rxjs';
-import { FormHandler } from '../../../core/classes/form-handler.class';
+import { lastValueFrom } from 'rxjs';
 import { FormResponse } from '../../../shared/models/form-response.model';
 import { DoctorHttpService } from '../../services/doctor-http.service';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';

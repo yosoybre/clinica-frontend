@@ -94,14 +94,21 @@ export class PeopleCreateComponent implements OnInit, AfterViewInit {
 
   handleFormResponse(
     resource: `${Role}` | 'person' | 'admission',
-    response: FormResponse
+    response: FormResponse,
   ): void {
     if (resource === 'person') {
       this.personForm = response;
 
       if (response.status) {
         if (this.roleSteps.length) {
-          setTimeout(() => this.stepper.next(), 5);
+          setTimeout(() => {
+            this.stepper.next();
+
+            // Este codigo salta el formulatio de Recepcionista (revisar on init de receptionist-form)
+            if (this.currentRole === Role.Receptionist) {
+              setTimeout(() => this.stepper.next(), 5);
+            }
+          }, 5);
         } else {
           this.navigateToProfile();
         }
@@ -111,11 +118,13 @@ export class PeopleCreateComponent implements OnInit, AfterViewInit {
 
       try {
         this.roleSteps[index].formResponse = response;
-        setTimeout(() => this.stepper.next(), 5);
-        if(index === this.roleSteps.length - 1) {
+        setTimeout(() => {
+          this.stepper.next();
+        }, 5);
+        if (index === this.roleSteps.length - 1) {
           this.navigateToProfile();
         }
-      } catch(e) {
+      } catch (e) {
         this.navigateToProfile();
       }
     }
@@ -125,7 +134,6 @@ export class PeopleCreateComponent implements OnInit, AfterViewInit {
     this.router.navigate([
       'dashboard',
       'people',
-
       this.personForm?.data?._id,
       'detail',
     ]);
@@ -183,9 +191,30 @@ export class PeopleCreateComponent implements OnInit, AfterViewInit {
         formResponse: null,
       });
     }
+
+    if (
+      this.roles.includes(Role.Nurse) ||
+      this.roles.includes(Role.Receptionist)
+    ) {
+      this.roleSteps.push({
+        role: 'user',
+        label: 'Datos del usuario',
+        template: this.userTemplate,
+        icon: 'manage_accounts',
+        formResponse: null,
+      });
+    }
   }
 
-  get personRegistered(): Person  {
+  get personRegistered(): Person {
     return this.personForm?.data as Person;
+  }
+
+  get currentStep(): number {
+    return this.stepper?.selectedIndex ?? 0;
+  }
+
+  get currentRole(): string {
+    return this.roleSteps[this.currentStep - 1]?.role ?? '';
   }
 }

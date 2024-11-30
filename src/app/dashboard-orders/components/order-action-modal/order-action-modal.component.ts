@@ -67,7 +67,9 @@ export class OrderActionModalComponent {
         payload = { reason: this.cancelForm.value.reason };
       }
 
-      const response = await lastValueFrom(this.apiService.put(this.data.endpoint, payload)) 
+      const response = await lastValueFrom(
+        this.apiService.put(this.data.endpoint, payload),
+      );
 
       // Notify the parent component
       this.dialogRef.close({
@@ -75,9 +77,14 @@ export class OrderActionModalComponent {
         action: this.data.action,
         response,
       });
-    } catch (error) {
-      console.error('Error performing action:', error);
-      this.dialogRef.close({ success: false, action: this.data.action, error });
+    } catch (e: any) {
+      this.dialogRef.close({
+        success: false,
+        action: this.data.action,
+        error: e,
+        message: e?.error?.message,
+        response: { message: e?.error?.message },
+      });
     }
   }
 }

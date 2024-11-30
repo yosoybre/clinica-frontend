@@ -27,7 +27,7 @@ interface MenuItem {
     MatIconModule,
     RouterModule,
     MatButtonModule,
-    MatTooltipModule
+    MatTooltipModule,
   ],
   templateUrl: './side-menu.component.html',
   styleUrl: './side-menu.component.scss',
@@ -105,7 +105,11 @@ export class SideMenuComponent {
       title: 'CEUCONDI',
       icon: 'workspaces',
       path: '',
-      expanded: this.router.url.includes('products'),
+      expanded:
+        this.router.url.includes('products') ||
+        this.router.url.includes('inventory') ||
+        this.router.url.includes('laboratory') ||
+        this.router.url.includes('orders'),
       subItems: [
         {
           title: 'Productos / Medicamentos',

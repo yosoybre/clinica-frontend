@@ -9,6 +9,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { Router } from '@angular/router';
 import { AdmissionsListComponent } from '../../../dashboard-admissions/components/admissions-list/admissions-list.component';
 import { ProductsListComponent } from '../../../dashboard-products/components/products-list/products-list.component';
+import { LabAnalysisListComponent } from '../../../dashboard-lab-analysis/components/lab-analysis-list/lab-analysis-list.component';
 
 @Component({
   selector: 'app-selectable-list-modal',
@@ -19,7 +20,8 @@ import { ProductsListComponent } from '../../../dashboard-products/components/pr
     RoomsListComponent,
     MatButtonModule,
     AdmissionsListComponent,
-    ProductsListComponent
+    ProductsListComponent,
+    LabAnalysisListComponent,
   ],
   templateUrl: './selectable-list-modal.component.html',
   styleUrl: './selectable-list-modal.component.css',
@@ -28,7 +30,7 @@ export class SelectableListModalComponent implements OnInit {
   data = inject(MAT_DIALOG_DATA);
   router = inject(Router);
   dialogRef = inject(MatDialogRef<FormModalComponent>);
-  listType!: 'person' | 'room' | 'admission' | 'product';
+  listType!: 'person' | 'room' | 'admission' | 'product' | 'analysis';
   role!: Role;
   selectedItem: any;
   filter!: {[key: string]: any}
@@ -51,6 +53,10 @@ export class SelectableListModalComponent implements OnInit {
 
     if(this.listType === 'product') {
       return 'Producto'
+    }
+
+    if(this.listType === 'analysis') {
+      return 'Análisis'
     }
 
     return this.role === Role.Patient ? 'Paciente' : 'Médico'

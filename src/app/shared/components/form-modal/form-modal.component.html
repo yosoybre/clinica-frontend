@@ -38,5 +38,12 @@
         [dialogRef]="dialogRef"
       ></app-inventory-detail>
     }
+    @case ("analysis") {
+      <app-lab-analysis-form
+        [id]="resourceId"
+        (cancelClicked)="onCancelClick()"
+        (formResponse)="handleFormResponse($event)"
+      ></app-lab-analysis-form>
+    }
   }
 </div>

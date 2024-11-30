@@ -110,6 +110,36 @@
       </mat-error>
     </mat-form-field>
 
+    <div class="col-12 mb-3">
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Dirección</mat-label>
+        <input
+          matInput
+          type="text"
+          formControlName="address"
+          [ngClass]="{
+            'is-invalid':
+              form.get('address')?.invalid && form.get('address')?.touched
+          }"
+        />
+      </mat-form-field>
+    </div>
+
+    <div class="col-6 mb-3">
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Teléfono</mat-label>
+        <input
+          matInput
+          type="text"
+          formControlName="phone"
+          [ngClass]="{
+            'is-invalid':
+              form.get('phone')?.invalid && form.get('phone')?.touched
+          }"
+        />
+      </mat-form-field>
+    </div>
+
     <mat-radio-group aria-label="Select an option" class="col-12 col-md-6 mb-3" formControlName="gender">
       <mat-label class="fw-bold">Género</mat-label> <br>
       <mat-radio-button value="male" color="primary">Masculino</mat-radio-button> &nbsp;

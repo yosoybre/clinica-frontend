@@ -63,7 +63,7 @@
 <ng-template #receptionistTemplate>
   <app-receptionist-form
     [personId]="personForm?.data?._id || ''"
-    (formResponse)="handleFormResponse('nurse', $event)"
+    (formResponse)="handleFormResponse('receptionist', $event)"
   ></app-receptionist-form>
 </ng-template>
 

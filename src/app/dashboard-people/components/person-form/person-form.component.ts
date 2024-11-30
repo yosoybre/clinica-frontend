@@ -132,6 +132,8 @@ implements OnChanges, OnDestroy
       ],
       roles: [[]],
       gender: ['male', Validators.required],
+      address: [''],
+      phone: ['']
     });
   }
 
@@ -156,7 +158,9 @@ implements OnChanges, OnDestroy
     second_last_name,
     date_of_birth,
     gender,
-    roles
+    roles,
+    address,
+    phone
   }: Person): void {
     this.form.get('name')?.setValue(name);
     this.form.get('last_name')?.setValue(last_name);
@@ -164,7 +168,8 @@ implements OnChanges, OnDestroy
     this.form.get('date_of_birth')?.setValue(date_of_birth);
     this.form.get('gender')?.setValue(gender);
     this.form.get('roles')?.setValue(roles);
-
+    this.form.get('address')?.setValue(address);
+    this.form.get('phone')?.setValue(phone);
   }
 
   onCancelClick() {

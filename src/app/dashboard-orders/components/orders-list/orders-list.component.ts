@@ -3,9 +3,11 @@ import {
   Component,
   EventEmitter,
   Input,
+  OnChanges,
   OnDestroy,
   OnInit,
   Output,
+  SimpleChanges,
   TemplateRef,
   ViewChild,
 } from '@angular/core';
@@ -56,7 +58,7 @@ import { OrderHttpService } from '../../services/order-http.service';
 })
 export class OrdersListComponent
   extends ListHandler<Order>
-  implements OnInit, OnDestroy
+  implements OnInit, OnDestroy, OnChanges
 {
   @ViewChild('totalTemplate', { static: true })
   totalTemplate!: TemplateRef<any>;
@@ -70,9 +72,12 @@ export class OrdersListComponent
   actionsTemplate!: TemplateRef<any>;
 
   @Input() showActions = true;
+  @Input() useQueryParams = true;
   @Input() status: OrderStatus[] = [];
+  @Input() admissionId!: string;
   @Input() showAddNew = true;
   @Input() pagination!: { limit?: number };
+  @Input() showSearch = true;
 
   @Output() selectedRow = new EventEmitter<Order>();
 
@@ -90,9 +95,18 @@ export class OrdersListComponent
 
   ngOnInit(): void {
     this.setPaginationSettings();
-    this.init();
     this.setColumns();
     this.setFilters();
+    this.init();
+  }
+
+  ngOnChanges({ useQueryParams, admissionId }: SimpleChanges): void {
+    if(admissionId && this.admissionId) {
+      this.setFilters()
+    }
+    if (useQueryParams) {
+      this.enableQueryParams = this.useQueryParams;
+    }
   }
 
   ngOnDestroy(): void {
@@ -158,10 +172,14 @@ export class OrdersListComponent
       ? { status: { $in: this.status || [] } }
       : { status: { $ne: 'deleted' } };
 
+    const admissionFilters = this.admissionId ? { admission_id: this.admissionId } : {};
+
+
     this.filters = {
       $or: [{ folio: { $regex: '{SEARCH_TERM}', $options: 'i' } }],
       $and: [
         statusFilter,
+        admissionFilters,
         {
           $or: [{ deleted: { $exists: false } }, { deleted: false }],
         },
@@ -169,6 +187,7 @@ export class OrdersListComponent
     };
 
     this.updateQueryParams();
+
   }
 
   requestGoToCreate() {
@@ -182,9 +201,15 @@ export class OrdersListComponent
   }
 
   goToCreate = () => {
-    let path = 'dashboard/orders/';
-    return this.router.navigate([path, 'create']);
+    const path = 'dashboard/orders/create';
+  
+    const queryParams = this.admissionId
+      ? { admissionId: this.admissionId }
+      : {};
+  
+    return this.router.navigate([path], { queryParams });
   };
+  
 
   confirmDelete(order: Order): void {
     if (order.status === 'pending') {

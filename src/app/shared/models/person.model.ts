@@ -9,5 +9,7 @@ export interface Person {
     roles: Role[]; // Una lista de roles asignados a la persona
     deleted: boolean; // Indica si la persona ha sido eliminada
     full_name: string;
-    gender: 'male' | 'female'
+    gender: 'male' | 'female',
+    address?: string;
+    phone?: string;
   }

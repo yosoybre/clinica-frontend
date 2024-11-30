@@ -81,6 +81,7 @@ export class InventoryListComponent
   actionsTemplate!: TemplateRef<any>;
 
   @Input() showActions = false;
+  @Input() useQueryParams = true;
   @Input() showAddNew = false;
   @Input() showSearch = false;
   @Input() showProductName = false;
@@ -116,9 +117,13 @@ export class InventoryListComponent
     this.unsubscribe();
   }
 
-  ngOnChanges({productId, admissionId}: SimpleChanges): void {
+  ngOnChanges({productId, admissionId, useQueryParams}: SimpleChanges): void {
     if((productId && this.productId) || (admissionId && this.admissionId) ) {
       this.setFilters();
+    }
+
+    if(useQueryParams) {
+      this.enableQueryParams = this.useQueryParams;
     }
   }
 
@@ -237,7 +242,7 @@ export class InventoryListComponent
   confirmDelete(inventory: Inventory): void {
     this.currentInventorySelected = inventory;
     this.openConfirmation(
-      'Eliminación de habitación',
+      'Eliminación de registro de inventario',
       `¿Está seguro de eliminar el movimiento?`,
       'Sí, eliminar',
       'Cancelar',

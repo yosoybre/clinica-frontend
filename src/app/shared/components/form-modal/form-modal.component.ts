@@ -5,11 +5,12 @@ import { RoomFormComponent } from '../../../dashboard-rooms/components/room-form
 import { ProductFormComponent } from '../../../dashboard-products/components/product-form/product-form.component';
 import { InventoryFormComponent } from '../../../dashboard-inventory/components/inventory-form/inventory-form.component';
 import { InventoryDetailComponent } from '../../../dashboard-inventory/components/inventory-detail/inventory-detail.component';
+import { LabAnalysisFormComponent } from '../../../dashboard-lab-analysis/components/lab-analysis-form/lab-analysis-form.component';
 
 @Component({
   selector: 'app-form-modal',
   standalone: true,
-  imports: [RoomFormComponent, ProductFormComponent, InventoryFormComponent, InventoryDetailComponent],
+  imports: [RoomFormComponent, ProductFormComponent, InventoryFormComponent, InventoryDetailComponent, LabAnalysisFormComponent],
   templateUrl: './form-modal.component.html',
   styleUrl: './form-modal.component.css',
 })
