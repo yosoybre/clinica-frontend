@@ -27,6 +27,7 @@
 
         <div class="w-100 text-center mt-4">
           <button
+          *appHasRole="['admin']"
             mat-button
             color="accent"
             class="text-muted"
@@ -44,6 +45,7 @@
           [showAddNew]="false"
           [showSearchInput]="false"
           [roomId]="room._id"
+          [showLinks]="showPeopleLinks"
         ></app-admissions-list>
       </div>
     </div>

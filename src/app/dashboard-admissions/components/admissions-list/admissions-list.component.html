@@ -129,7 +129,7 @@
 
 <ng-template #buttonCreate>
   @if (showAddNew) {
-    <button mat-flat-button color="primary" (click)="requestGoToCreate()">
+    <button mat-flat-button color="primary" (click)="requestGoToCreate()" *appHasRole="['admin', 'receptionist']">
       <mat-icon>add</mat-icon> Nuevo
     </button>
   }
@@ -151,7 +151,7 @@
 </ng-template>
 
 <ng-template #doctorTemplate let-row>
-  @if (showLinks) {
+  @if (showLinks && hasRoleAdmin) {
     <a routerLink="/dashboard/people/{{ row.doctor_id._id }}/detail">{{
       row.doctor_id?.full_name
     }}</a>

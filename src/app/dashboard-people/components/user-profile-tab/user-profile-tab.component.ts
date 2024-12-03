@@ -31,6 +31,7 @@ import { LoginCredentialsFormModalComponent } from '../login-credentials-form-mo
 import { AuthService } from '../../../auth/services/auth.service';
 import { FormsModule } from '@angular/forms';
 import { LoginCodeFormModalComponent } from '../login-code-form-modal/login-code-form-modal.component';
+import { HasRoleDirective } from '../../../auth/directives/has-role.directive';
 
 @Component({
   selector: 'app-user-profile-tab',
@@ -45,6 +46,7 @@ import { LoginCodeFormModalComponent } from '../login-code-form-modal/login-code
     LoginMethodsComponent,
     MatSlideToggleModule,
     FormsModule,
+    HasRoleDirective
   ],
   templateUrl: './user-profile-tab.component.html',
   styleUrl: './user-profile-tab.component.css',

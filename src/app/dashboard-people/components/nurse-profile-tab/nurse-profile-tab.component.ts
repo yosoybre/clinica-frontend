@@ -18,50 +18,54 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { Nurse } from '../../../shared/models/nurse.model.';
+import { HasRoleDirective } from '../../../auth/directives/has-role.directive';
 
 @Component({
   selector: 'app-nurse-profile-tab',
   standalone: true,
-  imports: [    CommonModule,
+  imports: [
+    CommonModule,
     TableEmptyComponent,
     MatProgressSpinnerModule,
     MatButtonModule,
-    MatIconModule,],
+    MatIconModule,
+    HasRoleDirective
+  ],
   templateUrl: './nurse-profile-tab.component.html',
-  styleUrl: './nurse-profile-tab.component.css'
+  styleUrl: './nurse-profile-tab.component.css',
 })
-export class NurseProfileTabComponent extends RoleTabHandler<Nurse>
-implements OnInit, OnChanges, OnDestroy
+export class NurseProfileTabComponent
+  extends RoleTabHandler<Nurse>
+  implements OnInit, OnChanges, OnDestroy
 {
-@Input()
-set person(value: Person) {
-  this.mainPerson = value;
-}
+  @Input()
+  set person(value: Person) {
+    this.mainPerson = value;
+  }
 
-@Output() roleCompletion = new EventEmitter<boolean>();
+  @Output() roleCompletion = new EventEmitter<boolean>();
 
-private roleSubscription!: Subscription;
+  private roleSubscription!: Subscription;
 
-constructor() {
-  super(Role.Nurse);
-}
+  constructor() {
+    super(Role.Nurse);
+  }
 
-ngOnInit(): void {
-  this.roleSubscription = this.roleCompletion$.subscribe((isComplete) => {
-    this.roleCompletion.emit(isComplete);
-  });
-}
+  ngOnInit(): void {
+    this.roleSubscription = this.roleCompletion$.subscribe((isComplete) => {
+      this.roleCompletion.emit(isComplete);
+    });
+  }
 
-ngOnChanges({ person }: SimpleChanges): void {
-  if (person && this.mainPerson) {
-    this.getRelation();
+  ngOnChanges({ person }: SimpleChanges): void {
+    if (person && this.mainPerson) {
+      this.getRelation();
+    }
+  }
+
+  ngOnDestroy(): void {
+    if (this.roleSubscription) {
+      this.roleSubscription.unsubscribe();
+    }
   }
 }
-
-ngOnDestroy(): void {
-  if (this.roleSubscription) {
-    this.roleSubscription.unsubscribe();
-  }
-}
-}
-

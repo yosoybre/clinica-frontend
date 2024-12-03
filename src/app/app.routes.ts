@@ -26,6 +26,7 @@ import { DashboardOrdersEditPageComponent } from './dashboard-orders/page/dashbo
 import { DashboardLabAnalysisPageComponent } from './dashboard-lab-analysis/pages/dashboard-lab-analysis-page/dashboard-lab-analysis-page.component';
 import { DashboardLabAnalysisCreatePageComponent } from './dashboard-lab-analysis/pages/dashboard-lab-analysis-create-page/dashboard-lab-analysis-create-page.component';
 import { DashboardLabAnalysisDetailPageComponent } from './dashboard-lab-analysis/pages/dashboard-lab-analysis-detail-page/dashboard-lab-analysis-detail-page.component';
+import { DashboardAccessDeniedComponent } from './dashboard/pages/dashboard-access-denied/dashboard-access-denied.component';
 
 export const routes: Routes = [
   {
@@ -54,6 +55,11 @@ export const routes: Routes = [
         data: { breadcrumb: 'Inicio' },
       },
       {
+        path: 'access-denied',
+        component: DashboardAccessDeniedComponent,
+        data: { breadcrumb: 'Acceso denegado' },
+      },
+      {
         path: 'people',
         data: { breadcrumb: 'Personas', roles: [] },
         children: [
@@ -80,7 +86,7 @@ export const routes: Routes = [
             component: DashboardPersonDetailComponent,
             data: {
               breadcrumb: 'Detalle de Persona',
-              allowedRoles: [Role.Admin],
+              allowedRoles: [Role.Admin, Role.Nurse, Role.Receptionist],
             },
             canActivate: [roleGuard],
           },
@@ -128,7 +134,7 @@ export const routes: Routes = [
                 component: DashboardPeoplePageComponent,
                 data: {
                   breadcrumb: 'Lista',
-                  allowedRoles: [Role.Admin, Role.Receptionist],
+                  allowedRoles: [Role.Admin, Role.Receptionist, Role.Nurse],
                 },
                 canActivate: [roleGuard],
               },
@@ -230,6 +236,35 @@ export const routes: Routes = [
               },
             ],
           },
+          {
+            path: 'cashiers',
+            data: {
+              breadcrumb: 'Cajeros/as',
+              roles: [Role.Cashier],
+            },
+            children: [
+              {
+                path: '',
+                redirectTo: 'list',
+                pathMatch: 'full',
+              },
+              {
+                path: 'list',
+                component: DashboardPeoplePageComponent,
+                data: { breadcrumb: 'Lista', allowedRoles: [Role.Admin] },
+                canActivate: [roleGuard],
+              },
+              {
+                path: 'create',
+                component: DashboardPeopleCreatePageComponent,
+                data: {
+                  breadcrumb: 'Nuevo Cajero/a',
+                  allowedRoles: [Role.Admin],
+                },
+                canActivate: [roleGuard],
+              },
+            ],
+          },
         ],
       },
       {
@@ -244,7 +279,7 @@ export const routes: Routes = [
           {
             path: 'list',
             component: DashboardRoomPageComponent,
-            data: { breadcrumb: 'Lista', allowedRoles: [Role.Admin] },
+            data: { breadcrumb: 'Lista', allowedRoles: [Role.Admin, Role.Nurse] },
             canActivate: [roleGuard],
           },
           {
@@ -261,7 +296,7 @@ export const routes: Routes = [
             component: DashboardRoomDetailPageComponent,
             data: {
               breadcrumb: 'Detalle de Habitación',
-              allowedRoles: [Role.Admin],
+              allowedRoles: [Role.Admin, Role.Nurse],
             },
             canActivate: [roleGuard],
           },
@@ -279,13 +314,13 @@ export const routes: Routes = [
           {
             path: 'list',
             component: DashboardAdmissionListPageComponent,
-            data: { breadcrumb: 'Lista', allowedRoles: [Role.Admin] },
+            data: { breadcrumb: 'Lista', allowedRoles: [Role.Admin, Role.Nurse, Role.Receptionist] },
             canActivate: [roleGuard],
           },
           {
             path: 'create',
             component: DashboardAdmissionCreatePageComponent,
-            data: { breadcrumb: 'Nueva Admisión', allowedRoles: [Role.Admin] },
+            data: { breadcrumb: 'Nueva Admisión', allowedRoles: [Role.Admin, Role.Receptionist] },
             canActivate: [roleGuard],
           },
           {
@@ -293,7 +328,7 @@ export const routes: Routes = [
             component: DashboardAdmissionDetailPageComponent,
             data: {
               breadcrumb: 'Detalle de Admisión',
-              allowedRoles: [Role.Admin],
+              allowedRoles: [Role.Admin, Role.Nurse, Role.Receptionist],
             },
             canActivate: [roleGuard],
           },
@@ -363,7 +398,7 @@ export const routes: Routes = [
           {
             path: 'list',
             component: DashboardOrdersPageComponent,
-            data: { breadcrumb: 'Lista', allowedRoles: [Role.Admin] },
+            data: { breadcrumb: 'Lista', allowedRoles: [Role.Admin, Role.Nurse, Role.Cashier] },
             canActivate: [roleGuard],
           },
           {
@@ -371,7 +406,7 @@ export const routes: Routes = [
             component: DashboardOrdersCreatePageComponent,
             data: {
               breadcrumb: 'Nueva Orden / Petición',
-              allowedRoles: [Role.Admin],
+              allowedRoles: [Role.Admin, Role.Nurse],
             },
             canActivate: [roleGuard],
           },
@@ -380,7 +415,7 @@ export const routes: Routes = [
             component: DashboardOrdersDetailPageComponent,
             data: {
               breadcrumb: 'Detalle de Orden / Petición',
-              allowedRoles: [Role.Admin],
+              allowedRoles: [Role.Admin, Role.Nurse, Role.Cashier],
             },
             canActivate: [roleGuard],
           },
@@ -389,7 +424,7 @@ export const routes: Routes = [
             component: DashboardOrdersEditPageComponent,
             data: {
               breadcrumb: 'Editar Orden / Petición',
-              allowedRoles: [Role.Admin],
+              allowedRoles: [Role.Admin, Role.Nurse],
             },
             canActivate: [roleGuard],
           },
@@ -432,4 +467,5 @@ export const routes: Routes = [
       },
     ],
   },
+  { path: '**', redirectTo: 'dashboard/access-denied' },
 ];

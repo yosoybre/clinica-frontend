@@ -63,8 +63,9 @@ import { HasRoleDirective } from '../../../auth/directives/has-role.directive';
     AgePipe,
     GenderPipe,
     MatMenuModule,
+    HasRoleDirective
   ],
-  providers: [HasRoleDirective],
+  providers: [],
   templateUrl: './people-list.component.html',
   styleUrl: './people-list.component.css',
 })
@@ -225,6 +226,7 @@ export class PeopleListComponent
       [Role.Doctor]: 'doctors',
       [Role.Receptionist]: 'receptionists',
       [Role.Nurse]: 'nurses',
+      [Role.Cashier]: 'cashiers',
     };
 
     let path = 'dashboard/people/';

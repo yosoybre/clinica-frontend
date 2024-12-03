@@ -31,6 +31,10 @@ import { Order, OrderStatus } from '../../../shared/models/order.model';
 import { ShortIdPipe } from '../../../shared/pipes/short-id.pipe';
 import { SnackbarService } from '../../../shared/services/snackbar.service';
 import { OrderHttpService } from '../../services/order-http.service';
+import { HasRoleDirective } from '../../../auth/directives/has-role.directive';
+import { Role } from '../../../core/enums/role.enum';
+import { AuthService } from '../../../auth/services/auth.service';
+import { Profile } from '../../../shared/models/profile.model';
 
 @Component({
   selector: 'app-orders-list',
@@ -52,6 +56,7 @@ import { OrderHttpService } from '../../services/order-http.service';
     RouterModule,
     GeneralStatusComponent,
     MatTooltipModule,
+    HasRoleDirective,
   ],
   templateUrl: './orders-list.component.html',
   styleUrl: './orders-list.component.css',
@@ -84,11 +89,14 @@ export class OrdersListComponent
   override data$!: Observable<Order[]>;
   currentOrderSelected: Order | null = null;
 
+  public readonly hasAdminRole = this.authService.validateSessionRole([Role.Admin])
+
   constructor(
     private readonly orderService: OrderHttpService,
     route: ActivatedRoute,
     router: Router,
     private readonly snackbarService: SnackbarService,
+    private readonly authService: AuthService,
   ) {
     super(orderService, route, router);
   }
@@ -101,8 +109,8 @@ export class OrdersListComponent
   }
 
   ngOnChanges({ useQueryParams, admissionId }: SimpleChanges): void {
-    if(admissionId && this.admissionId) {
-      this.setFilters()
+    if (admissionId && this.admissionId) {
+      this.setFilters();
     }
     if (useQueryParams) {
       this.enableQueryParams = this.useQueryParams;
@@ -128,18 +136,27 @@ export class OrdersListComponent
         sortable: true,
         template: this.statusTemplate,
       },
-      {
-        column: 'total',
-        label: 'Total',
-        sortable: true,
-        template: this.totalTemplate,
-      },
-      {
-        column: 'created_by',
-        label: 'Creada por',
-        sortable: true,
-        template: this.createdByTemplate,
-      },
+      ...(this.authService.validateSessionRole([Role.Admin])
+        ? [
+            {
+              column: 'total',
+              label: 'Total',
+              sortable: true,
+              template: this.totalTemplate,
+            },
+          ]
+        : []),
+
+      ...(this.authService.validateSessionRole([Role.Admin])
+        ? [
+            {
+              column: 'created_by',
+              label: 'Creada por',
+              sortable: true,
+              template: this.createdByTemplate,
+            },
+          ]
+        : []),
       {
         column: 'createdAt',
         label: 'Fecha de registro',
@@ -172,8 +189,9 @@ export class OrdersListComponent
       ? { status: { $in: this.status || [] } }
       : { status: { $ne: 'deleted' } };
 
-    const admissionFilters = this.admissionId ? { admission_id: this.admissionId } : {};
-
+    const admissionFilters = this.admissionId
+      ? { admission_id: this.admissionId }
+      : {};
 
     this.filters = {
       $or: [{ folio: { $regex: '{SEARCH_TERM}', $options: 'i' } }],
@@ -187,7 +205,6 @@ export class OrdersListComponent
     };
 
     this.updateQueryParams();
-
   }
 
   requestGoToCreate() {
@@ -202,14 +219,13 @@ export class OrdersListComponent
 
   goToCreate = () => {
     const path = 'dashboard/orders/create';
-  
+
     const queryParams = this.admissionId
       ? { admissionId: this.admissionId }
       : {};
-  
+
     return this.router.navigate([path], { queryParams });
   };
-  
 
   confirmDelete(order: Order): void {
     if (order.status === 'pending') {
@@ -248,5 +264,9 @@ export class OrdersListComponent
   selectItem(order: Order) {
     this.selectedItem = order;
     this.selectedRow.emit(order);
+  }
+
+  get userProfile(): Profile | null {
+    return this.authService.userProfile;
   }
 }

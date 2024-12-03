@@ -20,6 +20,13 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { InventoryListComponent } from '../../../dashboard-inventory/components/inventory-list/inventory-list.component';
 import { OrdersListComponent } from '../../../dashboard-orders/components/orders-list/orders-list.component';
 import { OrderHttpService } from '../../../dashboard-orders/services/order-http.service';
+import { LabAnalysis } from '../../../shared/models/lab-analysis.model';
+import { TableEmptyComponent } from '../../../shared/components/table-empty/table-empty.component';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { ShortIdPipe } from '../../../shared/pipes/short-id.pipe';
+import { AuthService } from '../../../auth/services/auth.service';
+import { Role } from '../../../core/enums/role.enum';
+import { HasRoleDirective } from '../../../auth/directives/has-role.directive';
 
 @Component({
   selector: 'app-dashboard-admission-detail-page',
@@ -37,6 +44,10 @@ import { OrderHttpService } from '../../../dashboard-orders/services/order-http.
     MatTabsModule,
     InventoryListComponent,
     OrdersListComponent,
+    TableEmptyComponent,
+    MatTableModule,
+    ShortIdPipe,
+    HasRoleDirective,
   ],
   templateUrl: './dashboard-admission-detail-page.component.html',
   styleUrl: './dashboard-admission-detail-page.component.css',
@@ -48,6 +59,11 @@ export class DashboardAdmissionDetailPageComponent
   private destroy$ = new Subject<void>();
   private readonly dialog = inject(MatDialog);
   public totalAmount: number | null = null;
+  public analyses: LabAnalysis[] = []
+  public loadingAnalyses = false;
+  public analysesDisplayedColumns: string[] = ['analysis_id', 'name'];
+  public analysesDataSource: MatTableDataSource<LabAnalysis> = new MatTableDataSource();
+  public hasAdminRole = this.authService.validateSessionRole([Role.Admin])
 
   constructor(
     private readonly router: Router,
@@ -56,12 +72,17 @@ export class DashboardAdmissionDetailPageComponent
     private readonly orderService: OrderHttpService,
     private readonly location: Location,
     private route: ActivatedRoute,
+    private readonly authService: AuthService
   ) {}
 
   ngOnInit(): void {
     this.route.paramMap.pipe(takeUntil(this.destroy$)).subscribe((params) => {
       this.getDetails(params.get('id') || '');
     });
+
+    if(this.hasAdminRole) {
+      this.analysesDisplayedColumns.push('price')
+    }
   }
 
   ngOnDestroy(): void {
@@ -117,6 +138,7 @@ export class DashboardAdmissionDetailPageComponent
       const res = await lastValueFrom(this.admissionService.getById(id));
       this.admission = res;
       await this.getTotal();
+      await this.getAnalyses();
     } catch (e) {
       // @ts-ignore
       const message = e?.error?.message || 'No fue posible obtener el detalle';
@@ -124,7 +146,24 @@ export class DashboardAdmissionDetailPageComponent
     }
   }
 
+  private async getAnalyses(): Promise<void> {
+    this.loadingAnalyses = true;
+    try {
+      const res = await lastValueFrom(this.admissionService.getAnalyses(this.admission._id)) 
+      if(res?.data) {
+        this.analyses = res.data;
+        this.analysesDataSource = new MatTableDataSource(this.analyses);
+      }
+    } catch(e: any) {
+
+    }
+    this.loadingAnalyses = false;
+  }
+
   private async getTotal(): Promise<void> {
+    if(!this.hasAdminRole) {
+      return;
+    }
     try {
       const res = await lastValueFrom(this.orderService.getTotalOfAdmission(this.admission._id)) 
       if(res?.total) {

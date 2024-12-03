@@ -28,7 +28,7 @@
           [personId]="person._id"
           (roleRemoved)="onRoleRemoved()"
         ></app-roles>
-        <button mat-button (click)="openAssignRoleModal()">
+        <button mat-button (click)="openAssignRoleModal()" *appHasRole="['admin']">
           <mat-icon>add</mat-icon> Asignar nuevo rol
         </button>
       </p>

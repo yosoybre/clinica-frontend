@@ -20,7 +20,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { lastValueFrom, Subject, take, takeUntil } from 'rxjs';
+import { lastValueFrom, Subject } from 'rxjs';
 import { SelectableListModalComponent } from '../../../shared/components/selectable-list-modal/selectable-list-modal.component';
 import { OrderAnalysis } from '../../../shared/models/order.model';
 import { ShortIdPipe } from '../../../shared/pipes/short-id.pipe';
@@ -28,6 +28,9 @@ import { CommonModule } from '@angular/common';
 import { MatInputModule } from '@angular/material/input';
 import { TableEmptyComponent } from '../../../shared/components/table-empty/table-empty.component';
 import { LabAnalysis } from '../../../shared/models/lab-analysis.model';
+import { AuthService } from '../../../auth/services/auth.service';
+import { Role } from '../../../core/enums/role.enum';
+import { HasRoleDirective } from '../../../auth/directives/has-role.directive';
 
 @Component({
   selector: 'app-order-analysis-form',
@@ -43,6 +46,7 @@ import { LabAnalysis } from '../../../shared/models/lab-analysis.model';
     ReactiveFormsModule,
     MatInputModule,
     TableEmptyComponent,
+    HasRoleDirective,
   ],
   templateUrl: './order-analysis-form.component.html',
   styleUrl: './order-analysis-form.component.css',
@@ -55,14 +59,16 @@ export class OrderAnalysisFormComponent
 
   private destroy$ = new Subject<void>(); // Usado para completar las suscripciones
 
+  dataSource = new MatTableDataSource<FormGroup>([]);
+  private readonly dialog = inject(MatDialog);
+  private readonly authService = inject(AuthService);
+
   displayedColumns: string[] = [
     'id',
     'name',
-    'price',
+    ...(this.authService.validateSessionRole([Role.Admin]) ? ['price'] : []),
     'actions',
   ];
-  dataSource = new MatTableDataSource<FormGroup>([]);
-  private readonly dialog = inject(MatDialog);
 
   constructor(private fb: FormBuilder) {}
 
@@ -82,13 +88,21 @@ export class OrderAnalysisFormComponent
   addAnalysis(analysis: LabAnalysis) {
     const newAnalysis = this.fb.group({
       analysis_id: [analysis._id, Validators.required],
-      price: [analysis.price, [Validators.required, Validators.min(0)]],
+      price: [
+        analysis.price,
+        [
+          ...(this.authService.validateSessionRole([Role.Admin])
+            ? [Validators.required]
+            : []),
+          Validators.min(0),
+        ],
+      ],
       name: [analysis.name, Validators.required],
     });
 
     this.analysis.push(newAnalysis);
     this.updateTable();
-    this.analysisChanged.emit();    
+    this.analysisChanged.emit();
   }
 
   removeAnalysis(index: number) {
@@ -143,5 +157,4 @@ export class OrderAnalysisFormComponent
       return sum + total;
     }, 0);
   }
-  
 }

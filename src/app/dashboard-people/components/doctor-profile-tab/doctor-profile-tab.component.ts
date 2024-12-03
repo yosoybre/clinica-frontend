@@ -23,6 +23,7 @@ import { MatDividerModule } from '@angular/material/divider';
 import { AgePipe } from '../../../shared/pipes/age.pipe';
 import { Doctor } from '../../../shared/models/doctor.model';
 import { AdmissionsListComponent } from '../../../dashboard-admissions/components/admissions-list/admissions-list.component';
+import { HasRoleDirective } from '../../../auth/directives/has-role.directive';
 
 @Component({
   selector: 'app-doctor-profile-tab',
@@ -37,6 +38,7 @@ import { AdmissionsListComponent } from '../../../dashboard-admissions/component
     MatDividerModule,
     AgePipe,
     AdmissionsListComponent,
+    HasRoleDirective
   ],
   templateUrl: './doctor-profile-tab.component.html',
   styleUrl: './doctor-profile-tab.component.css',

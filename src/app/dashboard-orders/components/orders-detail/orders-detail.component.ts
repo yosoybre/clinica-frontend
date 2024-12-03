@@ -20,7 +20,11 @@ import { AdmissionsListComponent } from '../../../dashboard-admissions/component
 import { OrderHttpService } from '../../../dashboard-orders/services/order-http.service';
 import { FormModalComponent } from '../../../shared/components/form-modal/form-modal.component';
 import { GeneralStatusComponent } from '../../../shared/components/general-status/general-status.component';
-import { Order, OrderAnalysis, OrderProduct } from '../../../shared/models/order.model';
+import {
+  Order,
+  OrderAnalysis,
+  OrderProduct,
+} from '../../../shared/models/order.model';
 import { SnackbarService } from '../../../shared/services/snackbar.service';
 import { Product } from '../../../shared/models/product.model';
 import { ProductHttpService } from '../../../dashboard-products/services/product-http.service';
@@ -32,6 +36,10 @@ import { AdmissionHttpService } from '../../../dashboard-admissions/services/adm
 import { Admission } from '../../../shared/models/admission.model';
 import { LabAnalysis } from '../../../shared/models/lab-analysis.model';
 import { LabAnalysisHttpService } from '../../../dashboard-lab-analysis/services/lab-analysis-http.service';
+import { HasRoleDirective } from '../../../auth/directives/has-role.directive';
+import { AuthService } from '../../../auth/services/auth.service';
+import { Role } from '../../../core/enums/role.enum';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
   selector: 'app-orders-detail',
@@ -50,6 +58,9 @@ import { LabAnalysisHttpService } from '../../../dashboard-lab-analysis/services
     MatTableModule,
     MatSortModule,
     ShortIdPipe,
+    HasRoleDirective,
+    MatTooltipModule,
+  
   ],
   templateUrl: './orders-detail.component.html',
   styleUrl: './orders-detail.component.css',
@@ -99,6 +110,8 @@ export class OrdersDetailComponent implements OnInit, OnDestroy {
   }[] = [];
   public productsDataSource!: MatTableDataSource<Product | OrderProduct>;
   public analysisDataSource!: MatTableDataSource<LabAnalysis | OrderAnalysis>;
+  public hasAdminRole = this.authService.validateSessionRole([Role.Admin]);
+  public hasNurseRole = this.authService.validateSessionRole([Role.Nurse]);
 
   constructor(
     private readonly router: Router,
@@ -107,7 +120,8 @@ export class OrdersDetailComponent implements OnInit, OnDestroy {
     private readonly productService: ProductHttpService,
     private readonly analysisService: LabAnalysisHttpService,
     private readonly admissionService: AdmissionHttpService,
-    private route: ActivatedRoute,
+    private readonly route: ActivatedRoute,
+    private readonly authService: AuthService,
   ) {}
 
   ngOnInit(): void {
@@ -144,22 +158,23 @@ export class OrdersDetailComponent implements OnInit, OnDestroy {
       this.order = res;
       await this.getProducts(this.order.products);
       await this.getAnalysis(this.order.analysis);
-      await this.getAdmissionDetails(this.order.admission_id)
-    } catch (e) {
-      // @ts-ignore
+      await this.getAdmissionDetails(this.order.admission_id);
+    } catch (e: any) {
       const message = e?.error?.message || 'No fue posible obtener el detalle';
       this.snackbarService.openSnackBar(message, 'OK', 'error');
     }
   }
 
   private async getAdmissionDetails(admissionId?: string): Promise<void> {
-    if(!admissionId) return;
+    if (!admissionId) return;
     try {
-      const res = await lastValueFrom(this.admissionService.getById(admissionId));
+      const res = await lastValueFrom(
+        this.admissionService.getById(admissionId),
+      );
       this.admission = res;
-    } catch (e) {
-      // @ts-ignore
-      const message = e?.error?.message || 'No fue posible obtener el detalle de la admisión';
+    } catch (e: any) {
+      const message =
+        e?.error?.message || 'No fue posible obtener el detalle de la admisión';
       this.snackbarService.openSnackBar(message, 'OK', 'error');
     }
   }
@@ -245,18 +260,26 @@ export class OrdersDetailComponent implements OnInit, OnDestroy {
         sortable: false,
         template: this.quantityTemplate,
       },
-      {
-        column: 'price',
-        label: 'Precio',
-        sortable: false,
-        template: this.priceTemplate,
-      },
-      {
-        column: 'total',
-        label: 'Total',
-        sortable: false,
-        template: this.totalTemplate,
-      },
+      ...(this.authService.validateSessionRole([Role.Admin])
+        ? [
+            {
+              column: 'price',
+              label: 'Precio',
+              sortable: false,
+              template: this.priceTemplate,
+            },
+          ]
+        : []),
+      ...(this.authService.validateSessionRole([Role.Admin])
+        ? [
+            {
+              column: 'total',
+              label: 'Total',
+              sortable: false,
+              template: this.totalTemplate,
+            },
+          ]
+        : []),
     ];
   }
 
@@ -274,12 +297,16 @@ export class OrdersDetailComponent implements OnInit, OnDestroy {
         sortable: false,
         template: this.analysisTemplate,
       },
-      {
-        column: 'price',
-        label: 'Precio',
-        sortable: false,
-        template: this.analysisPriceTemplate,
-      },
+      ...(this.authService.validateSessionRole([Role.Admin])
+        ? [
+            {
+              column: 'price',
+              label: 'Precio',
+              sortable: false,
+              template: this.analysisPriceTemplate,
+            },
+          ]
+        : []),
     ];
   }
 
@@ -358,5 +385,32 @@ export class OrdersDetailComponent implements OnInit, OnDestroy {
       default:
         return '';
     }
+  }
+
+  public get canEditOrder(): boolean {
+    return (
+      this.authService.validateSessionRole([Role.Admin]) ||
+      this.order.created_by._id === this.authService.userProfile?.person?._id
+    );
+  }
+
+  public get canSendOrder(): boolean {
+    return (
+      this.authService.validateSessionRole([Role.Admin]) ||
+      this.order.created_by._id === this.authService.userProfile?.person?._id
+    );
+  }
+
+  public get canCancelOrder(): boolean {
+    return (
+      this.authService.validateSessionRole([Role.Admin, Role.Cashier]) ||
+      this.order.created_by._id === this.authService.userProfile?.person?._id
+    );
+  }
+
+  public get canCompleteOrder(): boolean {
+    return (
+      this.authService.validateSessionRole([Role.Admin, Role.Cashier])
+    );
   }
 }

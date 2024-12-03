@@ -5,7 +5,7 @@ import { Order } from '../../shared/models/order.model';
 import { Observable } from 'rxjs/internal/Observable';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class OrderHttpService extends GenericCrudHttpService<Order> {
   private readonly mainPath = 'order';
@@ -14,7 +14,11 @@ export class OrderHttpService extends GenericCrudHttpService<Order> {
     this.setPath(this.mainPath);
   }
 
-  getTotalOfAdmission(admissionId: string):  Observable<{total?: number}> {
+  getTotalOfAdmission(admissionId: string): Observable<{ total?: number }> {
     return this.apiService.get(`order/total/${admissionId}`);
+  }
+
+  count(): Observable<any> {
+    return this.apiService.get(`order/status-count`);
   }
 }

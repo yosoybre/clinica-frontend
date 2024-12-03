@@ -28,6 +28,8 @@ import { ShortIdPipe } from '../../../shared/pipes/short-id.pipe';
 import { SnackbarService } from '../../../shared/services/snackbar.service';
 import { Product } from '../../../shared/models/product.model';
 import { ProductHttpService } from '../../services/product-http.service';
+import { AuthService } from '../../../auth/services/auth.service';
+import { Role } from '../../../core/enums/role.enum';
 
 @Component({
   selector: 'app-products-list',
@@ -86,6 +88,7 @@ export class ProductsListComponent
     route: ActivatedRoute,
     router: Router,
     private readonly snackbarService: SnackbarService,
+    private readonly authService: AuthService,
   ) {
     super(productService, route, router);
   }
@@ -122,24 +125,37 @@ export class ProductsListComponent
         label: 'Descripción',
         sortable: true,
       },
-      {
-        column: 'stock',
-        label: 'Existencias',
-        sortable: true,
-        template: this.stockTemplate,
-      },
-      {
-        column: 'price',
-        label: 'Precio unitario',
-        sortable: true,
-        template: this.priceTemplate,
-      },
-      {
-        column: 'sale_price',
-        label: 'Precio de venta',
-        sortable: true,
-        template: this.salePriceTemplate,
-      },
+      ...(this.authService.validateSessionRole([Role.Admin])
+        ? [
+            {
+              column: 'stock',
+              label: 'Existencias',
+              sortable: true,
+              template: this.stockTemplate,
+            },
+          ]
+        : []),
+      ...(this.authService.validateSessionRole([Role.Admin])
+        ? [
+            {
+              column: 'price',
+              label: 'Precio unitario',
+              sortable: true,
+              template: this.priceTemplate,
+            },
+          ]
+        : []),
+
+      ...(this.authService.validateSessionRole([Role.Admin])
+        ? [
+            {
+              column: 'sale_price',
+              label: 'Precio de venta',
+              sortable: true,
+              template: this.salePriceTemplate,
+            },
+          ]
+        : []),
       ...(this.showCreatedAt
         ? [
             {
@@ -172,7 +188,7 @@ export class ProductsListComponent
   }
 
   private setFilters(): void {
-    const extraFilters = this.filter || {}
+    const extraFilters = this.filter || {};
     this.filters = {
       $or: [
         { code: { $regex: '{SEARCH_TERM}', $options: 'i' } },
@@ -184,7 +200,7 @@ export class ProductsListComponent
           $or: [{ deleted: { $exists: false } }, { deleted: false }],
         },
       ],
-      ...extraFilters
+      ...extraFilters,
     };
 
     this.updateQueryParams();

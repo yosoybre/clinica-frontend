@@ -1,0 +1,42 @@
+@if (admissionsList.length) {
+  <h6>Últimas Admisiones</h6>
+  <table class="table table-sm table-striped">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Paciente</th>
+        <th>Fecha y  hora</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (admission of admissionsList; track $index) {
+        <tr>
+            <td>
+                @if (hasAdminRole || hasNurseRole) {
+                    <a
+                    [routerLink]="
+                      '/dashboard/admissions/' + admission._id + '/detail'
+                    "
+                    >{{ admission._id | shortId }}</a
+                  >
+                  } @else {
+                    {{ admission._id | shortId }}
+                  }
+            </td>
+          <td>
+            <a
+              routerLink="/dashboard/people/{{
+                admission.patient_id._id
+              }}/detail"
+              >{{ admission.patient_id?.full_name }}</a
+            >
+          </td>
+          <td>
+            {{ admission.admissioned_at | date: "dd/MM/yyyy" }}
+            {{ admission.admissioned_time | date: "HH:mm" }}
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

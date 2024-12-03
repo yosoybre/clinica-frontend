@@ -19,6 +19,7 @@ export class PersonTypePipe implements PipeTransform {
       plural: 'Recepcionistas',
     },
     [Role.Nurse]: { singular: 'Enfermero/a', plural: 'Enfermeros/as' },
+    [Role.Cashier]: { singular: 'Cajero/a', plural: 'Cajeros/as' },
   };
 
   transform(roles: Role[], isPlural: boolean = true): string {

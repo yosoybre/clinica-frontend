@@ -4,15 +4,13 @@
   </div>
 } @else if (!roleData) {
   <app-table-empty [type]="'not-found'">
-    <ng-container>
-      <div class="w-100 text-center mt-5">
-        <button mat-flat-button color="primary" (click)="openFormDialog()">
-          <mat-icon>edit_document</mat-icon>
-          Registrar datos
-        </button>
-      </div>
-    </ng-container>
-  </app-table-empty>
+    <div class="w-100 text-center mt-5" bottomTemplate *appHasRole="['admin']">
+      <button mat-flat-button color="primary" (click)="openFormDialog()">
+        <mat-icon>edit_document</mat-icon>
+        Registrar datos
+      </button>
+    </div>
+</app-table-empty>
 } @else {
   <div class="row">
     <div class="col-12 col-lg-3">

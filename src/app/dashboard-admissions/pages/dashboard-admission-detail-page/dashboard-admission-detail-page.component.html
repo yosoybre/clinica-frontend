@@ -20,7 +20,7 @@
 
       <!-- Botón alineado a la derecha -->
       @if (admission?.status === "active") {
-        <button mat-flat-button color="primary" (click)="openDischargeModal()">
+        <button mat-flat-button color="primary" (click)="openDischargeModal()" *appHasRole="['admin', 'receptionist']">
           <mat-icon>check_circle</mat-icon> Dar de alta al paciente
         </button>
       }
@@ -49,10 +49,15 @@
           </div>
           <div class="w-100 mb-3">
             <span class="fw-bold">Doctor</span> <br />
-            <a
+            @if (hasAdminRole) {
+              <a
               routerLink="/dashboard/people/{{ admission?.doctor_id }}/detail"
               >{{ admission?.doctor?.full_name }}</a
             >
+            } @else {
+              {{ admission?.doctor?.full_name }}
+            }
+            
           </div>
           <div class="w-100 mb-3">
             <span class="fw-bold">Habitación</span> <br />
@@ -85,16 +90,16 @@
 
       <div class="row">
         @if (totalAmount !== null) {
-          <div class="col-12 text-end mb-3">
-            <span class="h5">Total de la cuenta</span> <br>
-            <span class="h3">{{totalAmount | currency: 'MXN'}}</span> <br>
+          <div class="col-12 text-end mb-3" *appHasRole="['admin']">
+            <span class="h5">Total de la cuenta</span> <br />
+            <span class="h3">{{ totalAmount | currency: "MXN" }}</span> <br />
             <small>*Solo se suman las órdenes completadas</small>
           </div>
         }
-        
-        <div class="col-12">
+
+        <div class="col-12" *appHasRole="['admin', 'nurse']">
           <mat-tab-group>
-            <mat-tab label="Medicamentos suministrados / Análisis realizados">
+            <mat-tab label="Medicamentos suministrados">
               <div class="p-3">
                 <app-inventory-list
                   [useQueryParams]="false"
@@ -103,8 +108,49 @@
                   [showAddNew]="false"
                   [showProductName]="true"
                   [admissionId]="admission._id"
-                  [pagination]="{limit:100}"
+                  [pagination]="{ limit: 100 }"
                 ></app-inventory-list>
+              </div>
+            </mat-tab>
+            <mat-tab label="Análisis realizados">
+              <div class="p-3">
+                @if (!loadingAnalyses) {
+                  @if (analyses.length) {
+                    <div class="table-container">
+                      <table mat-table [dataSource]="analysesDataSource" class="mat-table">
+
+                        <!-- ID Column -->
+                        <ng-container matColumnDef="analysis_id">
+                          <th mat-header-cell *matHeaderCellDef>ID</th>
+                          <td mat-cell *matCellDef="let element">{{ element.analysis_id | shortId }}</td>
+                        </ng-container>
+                    
+                        <!-- Name Column -->
+                        <ng-container matColumnDef="name">
+                          <th mat-header-cell *matHeaderCellDef>Nombre</th>
+                          <td mat-cell *matCellDef="let element">{{ element.name }}</td>
+                        </ng-container>
+                    
+                        <!-- Price Column -->
+                        <ng-container matColumnDef="price">
+                          <th mat-header-cell *matHeaderCellDef class="text-end">Precio</th>
+                          <td mat-cell *matCellDef="let element" class="text-end">{{ element.price | currency: 'MXN' }}</td>
+                        </ng-container>
+                    
+                        <!-- Header and Row Definitions -->
+                        <tr mat-header-row *matHeaderRowDef="analysesDisplayedColumns"></tr>
+                        <tr mat-row *matRowDef="let row; columns: analysesDisplayedColumns;"></tr>
+                    
+                      </table>
+                    </div>
+                  } @else {
+                    <app-table-empty></app-table-empty>
+                  }
+                } @else {
+                  <div class="spinner-container">
+                    <mat-spinner></mat-spinner>
+                  </div>
+                }
               </div>
             </mat-tab>
             <mat-tab label="Órdenes generadas">
@@ -115,7 +161,7 @@
                   [showSearch]="false"
                   [showAddNew]="admission.status === 'active'"
                   [admissionId]="admission._id"
-                  [pagination]="{limit:100}"
+                  [pagination]="{ limit: 100 }"
                 ></app-orders-list>
               </div>
             </mat-tab>

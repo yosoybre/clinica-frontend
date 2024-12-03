@@ -267,3 +267,9 @@ table {
 .btn-success {
   background-color: green !important;
 }
+
+button:disabled {
+  background-color: rgb(206, 206, 206) !important;
+  cursor: not-allowed;
+  opacity: 0.6;
+}

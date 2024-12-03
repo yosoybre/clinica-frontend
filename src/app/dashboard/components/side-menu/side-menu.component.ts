@@ -43,6 +43,11 @@ export class SideMenuComponent {
       title: 'Personas',
       icon: 'supervisor_account',
       path: 'people',
+      hide: !this.authService.validateSessionRole([
+        Role.Admin,
+        Role.Nurse,
+        Role.Receptionist,
+      ]),
       expanded: this.router.url.includes('people'),
       subItems: [
         {
@@ -63,6 +68,7 @@ export class SideMenuComponent {
           path: 'patients',
           hide: !this.authService.validateSessionRole([
             Role.Admin,
+            Role.Nurse,
             Role.Receptionist,
           ]),
         },
@@ -74,7 +80,7 @@ export class SideMenuComponent {
         },
         {
           title: 'Enfermeros/as',
-          icon: 'medication',
+          icon: 'face_4',
           path: 'nurses',
           hide: !this.authService.validateSessionRole([Role.Admin]),
         },
@@ -84,13 +90,19 @@ export class SideMenuComponent {
           path: 'receptionists',
           hide: !this.authService.validateSessionRole([Role.Admin]),
         },
+        {
+          title: 'Cajeros',
+          icon: 'support_agent',
+          path: 'cashiers',
+          hide: !this.authService.validateSessionRole([Role.Admin]),
+        },
       ],
     },
     {
       title: 'Habitaciones',
-      icon: 'bedroom_parent',
+      icon: 'meeting_room',
       path: 'rooms',
-      hide: !this.authService.validateSessionRole([Role.Admin]),
+      hide: !this.authService.validateSessionRole([Role.Admin, Role.Nurse]),
     },
     {
       title: 'Admisiones',
@@ -99,6 +111,7 @@ export class SideMenuComponent {
       hide: !this.authService.validateSessionRole([
         Role.Admin,
         Role.Receptionist,
+        Role.Nurse,
       ]),
     },
     {
@@ -110,6 +123,11 @@ export class SideMenuComponent {
         this.router.url.includes('inventory') ||
         this.router.url.includes('laboratory') ||
         this.router.url.includes('orders'),
+      hide: !this.authService.validateSessionRole([
+        Role.Admin,
+        Role.Cashier,
+        Role.Nurse,
+      ]),
       subItems: [
         {
           title: 'Productos / Medicamentos',
@@ -131,9 +149,13 @@ export class SideMenuComponent {
         },
         {
           title: 'Órdenes / Peticiones',
-          icon: 'production_quantity_limits',
+          icon: 'receipt_long',
           path: 'dashboard/orders/list',
-          hide: !this.authService.validateSessionRole([Role.Admin]),
+          hide: !this.authService.validateSessionRole([
+            Role.Admin,
+            Role.Cashier,
+            Role.Nurse,
+          ]),
         },
       ],
     },

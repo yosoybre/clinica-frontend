@@ -16,11 +16,12 @@ import { ConfirmationDialogService } from '../../services/confirmation-dialog.se
 import { AuthService } from '../../../auth/services/auth.service';
 import { lastValueFrom } from 'rxjs';
 import { SnackbarService } from '../../services/snackbar.service';
+import { HasRoleDirective } from '../../../auth/directives/has-role.directive';
 
 @Component({
   selector: 'app-roles',
   standalone: true,
-  imports: [CommonModule, MatTooltip, MatButtonModule, MatIconModule],
+  imports: [CommonModule, MatTooltip, MatButtonModule, MatIconModule, HasRoleDirective],
   templateUrl: './roles.component.html',
   styleUrls: ['./roles.component.css'],
 })
@@ -50,6 +51,7 @@ export class RolesComponent implements OnChanges {
       label: 'Receptionista',
     },
     [Role.Nurse]: { color: 'badge-nurse', label: 'Enfermero/a' },
+    [Role.Cashier]: { color: 'badge-cashier', label: 'Cajero/a' },
   };
 
   ngOnInit(): void {}

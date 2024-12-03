@@ -104,7 +104,7 @@
       </ng-container>
 
       <!-- Precio -->
-      <ng-container matColumnDef="price">
+      <ng-container matColumnDef="price" *appHasRole="['admin']">
         <th mat-header-cell *matHeaderCellDef>Precio</th>
         <td
           mat-cell
@@ -143,7 +143,7 @@
     </table>
   </div>
 
-  <div class="w-100 text-end my-3">
+  <div class="w-100 text-end my-3" *appHasRole="['admin']">
     <span class="fw-bold">Total (productos / medicamentos)</span> <br>
     <span class="h4 fw-bold">{{total | currency: 'MXN'}}</span>
   </div>

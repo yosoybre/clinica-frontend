@@ -23,6 +23,8 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatDividerModule } from '@angular/material/divider';
 import { AgePipe } from '../../../shared/pipes/age.pipe';
 import { AdmissionsListComponent } from '../../../dashboard-admissions/components/admissions-list/admissions-list.component';
+import { HasRoleDirective } from '../../../auth/directives/has-role.directive';
+import { AuthService } from '../../../auth/services/auth.service';
 
 @Component({
   selector: 'app-patient-profile-tab',
@@ -36,7 +38,8 @@ import { AdmissionsListComponent } from '../../../dashboard-admissions/component
     MatChipsModule,
     MatDividerModule,
     AgePipe,
-    AdmissionsListComponent
+    AdmissionsListComponent,
+    HasRoleDirective
   ],
   templateUrl: './patient-profile-tab.component.html',
   styleUrl: './patient-profile-tab.component.css',
@@ -52,7 +55,10 @@ export class PatientProfileTabComponent
 
   @Output() roleCompletion = new EventEmitter<boolean>();
 
+  private readonly authService = inject(AuthService)
+
   private roleSubscription!: Subscription;
+  public showPersonLink = this.authService.validateSessionRole([Role.Admin])
 
   constructor() {
     super(Role.Patient);

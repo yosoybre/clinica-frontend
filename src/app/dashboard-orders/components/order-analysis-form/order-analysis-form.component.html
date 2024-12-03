@@ -56,7 +56,7 @@
       <ng-container matColumnDef="actions">
         <th mat-header-cell *matHeaderCellDef>Acciones</th>
         <td mat-cell *matCellDef="let analysis; let i = index">
-          <button type="button" color="warn" (click)="removeAnalysis(i)">
+          <button type="button"  mat-icon-button color="warn" (click)="removeAnalysis(i)">
             <mat-icon>delete</mat-icon>
           </button>
         </td>
@@ -69,7 +69,7 @@
     </table>
   </div>
 
-  <div class="w-100 text-end my-3">
+  <div class="w-100 text-end my-3" *appHasRole="['admin']">
     <span class="fw-bold">Total (análisis)</span> <br>
     <span class="h4 fw-bold">{{total | currency: 'MXN'}}</span>
   </div>

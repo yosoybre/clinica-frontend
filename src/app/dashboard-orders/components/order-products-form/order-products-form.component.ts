@@ -28,6 +28,9 @@ import { ShortIdPipe } from '../../../shared/pipes/short-id.pipe';
 import { CommonModule } from '@angular/common';
 import { MatInputModule } from '@angular/material/input';
 import { TableEmptyComponent } from '../../../shared/components/table-empty/table-empty.component';
+import { AuthService } from '../../../auth/services/auth.service';
+import { Role } from '../../../core/enums/role.enum';
+import { HasRoleDirective } from '../../../auth/directives/has-role.directive';
 
 @Component({
   selector: 'app-order-products-form',
@@ -43,6 +46,7 @@ import { TableEmptyComponent } from '../../../shared/components/table-empty/tabl
     ReactiveFormsModule,
     MatInputModule,
     TableEmptyComponent,
+    HasRoleDirective,
   ],
   templateUrl: './order-products-form.component.html',
   styleUrl: './order-products-form.component.css',
@@ -54,6 +58,7 @@ export class OrderProductsFormComponent
   @Output() productsChanged = new EventEmitter<void>();
 
   private destroy$ = new Subject<void>(); // Usado para completar las suscripciones
+  private readonly authService = inject(AuthService);
 
   displayedColumns: string[] = [
     'id',
@@ -61,8 +66,9 @@ export class OrderProductsFormComponent
     'name',
     'description',
     'quantity',
-    'price',
-    'total',
+    ...(this.authService.validateSessionRole([Role.Admin])
+      ? ['price', 'total']
+      : []),
     'actions',
   ];
   dataSource = new MatTableDataSource<FormGroup>([]);
@@ -77,11 +83,9 @@ export class OrderProductsFormComponent
   ngOnInit() {
     this.updateTable();
 
-    this.products.valueChanges
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(() => {
-        this.productsChanged.emit();
-      });
+    this.products.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
+      this.productsChanged.emit();
+    });
   }
 
   ngOnDestroy() {
@@ -97,8 +101,24 @@ export class OrderProductsFormComponent
         1,
         [Validators.required, Validators.min(1), Validators.max(product.stock)],
       ],
-      price: [product.sale_price, [Validators.required, Validators.min(0)]],
-      total: [product.sale_price, [Validators.required, Validators.min(0)]],
+      price: [
+        product.sale_price,
+        [
+          ...(this.authService.validateSessionRole([Role.Admin])
+            ? [Validators.required]
+            : []),
+          Validators.min(0),
+        ],
+      ],
+      total: [
+        product.sale_price,
+        [
+          ...(this.authService.validateSessionRole([Role.Admin])
+            ? [Validators.required]
+            : []),
+          Validators.min(0),
+        ],
+      ],
       name: [product.name, Validators.required],
       description: [product.description],
     });
@@ -172,5 +192,4 @@ export class OrderProductsFormComponent
       return sum + total;
     }, 0);
   }
-  
 }

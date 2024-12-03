@@ -124,7 +124,7 @@
 
 <ng-template #buttonCreate>
   @if (showAddNew) {
-    <button mat-flat-button color="primary" (click)="goToCreate()">
+    <button mat-flat-button color="primary" (click)="goToCreate()" *appHasRole="['admin']">
       <mat-icon>add</mat-icon> Nuevo
     </button>
   }
@@ -136,9 +136,16 @@
 </ng-template>
 
 <ng-template #productTemplate let-row>
-  <a [routerLink]="'/dashboard/products/' + row.product_id._id + '/detail'">{{
-    row.product_id.name
-  }}</a>
+  @if (hasAdminRole) {
+    <a [routerLink]="'/dashboard/products/' + row.product_id._id + '/detail'">{{
+      row.product_id.name
+    }}</a>
+  } @else {
+    {{
+      row.product_id.name
+    }}
+  }
+  
 </ng-template>
 
 <ng-template #quantityTemplate let-row>
@@ -146,7 +153,9 @@
     @if (row.type === "entry") {
       <strong class="text-success">+{{ row.quantity | number }}</strong>
     } @else {
-      <strong class="text-danger">-{{ row.quantity | number }}</strong>
+      <strong class="text-danger">
+        @if (!admissionId) {-} 
+        {{ row.quantity | number }}</strong>
     }
   </div>
 </ng-template>
@@ -179,6 +188,7 @@
       <mat-icon>visibility</mat-icon> Ver detalles
     </a>
     <button
+    *appHasRole="['admin']"
       [hidden]="true"
       (click)="confirmDelete(row)"
       mat-menu-item

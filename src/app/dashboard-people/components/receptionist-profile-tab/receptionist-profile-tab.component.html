@@ -3,15 +3,13 @@
       <mat-spinner></mat-spinner>
     </div>
     } @else if (!roleData) {
-    <app-table-empty [type]="'not-found'">
-      <ng-container>
-        <div class="w-100 text-center mt-5">
+      <app-table-empty [type]="'not-found'">
+        <div class="w-100 text-center mt-5" bottomTemplate *appHasRole="['admin']">
           <button mat-flat-button color="primary" (click)="openFormDialog()">
             <mat-icon>edit_document</mat-icon>
             Registrar datos
-        </button>
+          </button>
         </div>
-      </ng-container>
     </app-table-empty>
     
     } @else {

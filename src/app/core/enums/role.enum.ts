@@ -4,5 +4,6 @@ export enum Role {
     Patient = 'patient',
     Doctor = 'doctor',
     Receptionist = 'receptionist',
-    Nurse = 'nurse'
+    Nurse = 'nurse',
+    Cashier = 'cashier'
 }

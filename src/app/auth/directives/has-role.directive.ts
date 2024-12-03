@@ -4,7 +4,8 @@ import { AuthService } from '../services/auth.service';
 import { Role } from '../../core/enums/role.enum';
 
 @Directive({
-  selector: '[appHasRole]'
+  selector: '[appHasRole]',
+  standalone: true,
 })
 export class HasRoleDirective {
   private roles: string[] = [];
@@ -14,8 +15,9 @@ export class HasRoleDirective {
   private templateRef = inject(TemplateRef<any>);
 
   @Input()
-  set appHasRole(roles: string[]) {
+  set appHasRole(roles: `${Role}`[]) {
     this.roles = roles;
+    
     this.updateView();
   }
 

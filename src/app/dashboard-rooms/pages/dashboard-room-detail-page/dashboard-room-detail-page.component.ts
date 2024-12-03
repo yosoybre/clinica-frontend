@@ -16,6 +16,9 @@ import { MatDialog } from '@angular/material/dialog';
 import { FormModalComponent } from '../../../shared/components/form-modal/form-modal.component';
 import { Location } from '@angular/common';
 import { AdmissionsListComponent } from '../../../dashboard-admissions/components/admissions-list/admissions-list.component';
+import { HasRoleDirective } from '../../../auth/directives/has-role.directive';
+import { AuthService } from '../../../auth/services/auth.service';
+import { Role } from '../../../core/enums/role.enum';
 @Component({
   selector: 'app-dashboard-room-detail-page',
   standalone: true,
@@ -29,7 +32,8 @@ import { AdmissionsListComponent } from '../../../dashboard-admissions/component
     MatProgressSpinnerModule,
     GeneralStatusComponent,
     MatDividerModule,
-    AdmissionsListComponent
+    AdmissionsListComponent,
+    HasRoleDirective,
   ],
   templateUrl: './dashboard-room-detail-page.component.html',
   styleUrl: './dashboard-room-detail-page.component.css',
@@ -38,12 +42,14 @@ export class DashboardRoomDetailPageComponent implements OnInit, OnDestroy {
   room!: Room;
   private destroy$ = new Subject<void>();
   private readonly dialog = inject(MatDialog);
+  public showPeopleLinks = this.authService.validateSessionRole([Role.Admin])
 
   constructor(
     private readonly router: Router,
     private readonly snackbarService: SnackbarService,
     private readonly roomService: RoomHttpService, private route: ActivatedRoute,
-    private readonly location: Location
+    private readonly location: Location,
+    private readonly authService: AuthService,
   ) {}
 
   ngOnInit(): void {

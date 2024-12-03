@@ -67,6 +67,13 @@
   ></app-receptionist-form>
 </ng-template>
 
+<ng-template #cashierTemplate>
+  <app-cashier-form
+    [personId]="personForm?.data?._id || ''"
+    (formResponse)="handleFormResponse('cashier', $event)"
+  ></app-cashier-form>
+</ng-template>
+
 <ng-template #nurseTemplate>
   <app-nurse-form
     [personId]="personForm?.data?._id || ''"

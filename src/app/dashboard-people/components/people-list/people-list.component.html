@@ -124,6 +124,7 @@
 <ng-template #buttonCreate>
   @if (showAddNew) {
     <button
+    *appHasRole="['admin', 'receptionist']"
       mat-flat-button
       color="primary"
       (click)="requestGoToCreate()"
@@ -171,6 +172,7 @@
       <mat-icon>visibility</mat-icon> Ver perfil
     </a>
     <button
+    *appHasRole="['admin']"
       (click)="confirmDeletePerson(row)"
       mat-menu-item
       matTooltip="Eliminar"

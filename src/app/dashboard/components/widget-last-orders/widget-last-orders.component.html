@@ -1,0 +1,40 @@
+@if (ordersList.length) {
+  <h6>Últimas Órdenes</h6>
+  <table class="table table-sm table-striped">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Creada por</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (order of ordersList; track $index) {
+        <tr>
+          <td>
+            @if (hasAdminRole || hasNurseRole) {
+              <a [routerLink]="'/dashboard/orders/' + order._id + '/detail'">{{
+                order._id | shortId
+              }}</a>
+            } @else {
+              {{ order._id | shortId }}
+            }
+          </td>
+          <td>
+            @if (hasAdminRole) {
+              <a
+                routerLink="/dashboard/people/{{ order.created_by._id }}/detail"
+                >{{ order.created_by?.full_name }}</a
+              >
+            } @else {
+              {{ order.created_by?.full_name }}
+            }
+          </td>
+          <td>
+            <app-general-status [status]="order.status"></app-general-status>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

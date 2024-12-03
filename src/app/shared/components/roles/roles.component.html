@@ -7,10 +7,14 @@
     >
       {{ getRoleLabel(role) }} <!-- Muestra el label del rol -->
       @if (canDelete) {
-        &nbsp;
-        <button class="icon-delete" mat-icon-button matTooltip="Eliminar rol" (click)="openDeleteConfirmation(role)">
-          <mat-icon>close</mat-icon>
-        </button>
+        <ng-container *appHasRole="['admin']">
+          &nbsp;
+          <button class="icon-delete" mat-icon-button matTooltip="Eliminar rol" (click)="openDeleteConfirmation(role)">
+            <mat-icon>close</mat-icon>
+          </button>
+        </ng-container>
+        
+        
       }
     </span>
   </ng-container>

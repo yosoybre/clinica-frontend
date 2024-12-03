@@ -13,7 +13,7 @@ export const roleGuard: CanActivateFn = (route) => {
 
   if (!hasAccess) {
     // TODO
-    router.navigate(['/dashboard']);
+    router.navigate(['/dashboard/access-denied']);
     return false;
   }
   return true;

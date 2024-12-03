@@ -30,6 +30,8 @@ import { GeneralStatusComponent } from '../../../shared/components/general-statu
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { LabAnalysis } from '../../../shared/models/lab-analysis.model';
 import { LabAnalysisHttpService } from '../../services/lab-analysis-http.service';
+import { AuthService } from '../../../auth/services/auth.service';
+import { Role } from '../../../core/enums/role.enum';
 
 @Component({
   selector: 'app-lab-analysis-list',
@@ -85,6 +87,7 @@ export class LabAnalysisListComponent
     route: ActivatedRoute,
     router: Router,
     private readonly snackbarService: SnackbarService,
+    private readonly authService: AuthService,
   ) {
     super(labService, route, router);
     this.limit = 50;
@@ -111,12 +114,16 @@ export class LabAnalysisListComponent
     this.columns = [
       { column: '_id', label: 'ID', sortable: true, template: this.idTemplate },
       { column: 'name', label: 'Nombre', sortable: true },
-      {
-        column: 'price',
-        label: 'Precio',
-        sortable: true,
-        template: this.priceTemplate,
-      },
+      ...(this.authService.validateSessionRole([Role.Admin])
+        ? [
+            {
+              column: 'price',
+              label: 'Precio',
+              sortable: true,
+              template: this.priceTemplate,
+            },
+          ]
+        : []),
       ...(this.showCreatedAt
         ? [
             {
@@ -149,7 +156,7 @@ export class LabAnalysisListComponent
   }
 
   private setFilters(): void {
-    const extraFilters = this.filter || {}
+    const extraFilters = this.filter || {};
     this.filters = {
       $or: [{ name: { $regex: '{SEARCH_TERM}', $options: 'i' } }],
       $and: [
@@ -157,7 +164,7 @@ export class LabAnalysisListComponent
           $or: [{ deleted: { $exists: false } }, { deleted: false }],
         },
       ],
-      ...extraFilters
+      ...extraFilters,
     };
 
     this.updateQueryParams();
@@ -179,8 +186,6 @@ export class LabAnalysisListComponent
   };
 
   confirmDelete(analysis: LabAnalysis): void {
-
-
     this.currentLabAnalysisSelected = analysis;
     this.openConfirmation(
       'Eliminación de análisis',

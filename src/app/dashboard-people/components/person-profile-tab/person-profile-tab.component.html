@@ -1,39 +1,43 @@
 @if (person) {
 <div class="row">
-  <div class="col-12 col-md-4 col-lg-3">
-    <div class="w-100 mb-2">
-      <div class="fw-bold d-flex align-items-center">
-        <mat-icon>call</mat-icon>&nbsp; Teléfono
+  <ng-container *appHasRole="['admin']">
+    <div class="col-12 col-md-4 col-lg-3">
+      <div class="w-100 mb-2">
+        <div class="fw-bold d-flex align-items-center">
+          <mat-icon>call</mat-icon>&nbsp; Teléfono
+        </div>
+        <div class="w-100 text-muted my-2">{{person?.phone || 'Sin asignar'}}</div>
+        <br />
       </div>
-      <div class="w-100 text-muted my-2">{{person?.phone || 'Sin asignar'}}</div>
-      <br />
+  
+      <mat-divider class="my-3" [hidden]="true"></mat-divider>
+  
+      <div class="w-100 mb-2" [hidden]="true">
+        <div class="fw-bold d-flex align-items-center">
+          <mat-icon>mail</mat-icon>&nbsp; Correos electrónicos
+        </div>
+        <div class="w-100 text-muted my-2">Sin asignar</div>
+        <br />
+        <div class="w-100 text-center">
+          <button mat-button color="accent" class="text-muted">
+            <mat-icon>edit</mat-icon> Modificar
+          </button>
+        </div>
+      </div>
+  
+      <mat-divider class="my-3"></mat-divider>
+  
+      <div class="w-100 mb-2">
+        <div class="fw-bold d-flex align-items-center">
+          <mat-icon>home</mat-icon>&nbsp; Dirección
+        </div>
+        <div class="w-100 text-muted my-2">{{person?.address || 'Sin asignar'}}</div>
+        <br />
+      </div>
     </div>
+  </ng-container>
 
-    <mat-divider class="my-3" [hidden]="true"></mat-divider>
-
-    <div class="w-100 mb-2" [hidden]="true">
-      <div class="fw-bold d-flex align-items-center">
-        <mat-icon>mail</mat-icon>&nbsp; Correos electrónicos
-      </div>
-      <div class="w-100 text-muted my-2">Sin asignar</div>
-      <br />
-      <div class="w-100 text-center">
-        <button mat-button color="accent" class="text-muted">
-          <mat-icon>edit</mat-icon> Modificar
-        </button>
-      </div>
-    </div>
-
-    <mat-divider class="my-3"></mat-divider>
-
-    <div class="w-100 mb-2">
-      <div class="fw-bold d-flex align-items-center">
-        <mat-icon>home</mat-icon>&nbsp; Dirección
-      </div>
-      <div class="w-100 text-muted my-2">{{person?.address || 'Sin asignar'}}</div>
-      <br />
-    </div>
-  </div>
+  
 
   <div class="col-12 col-md-8 col-lg-9 divide-left pl-md-4">
     <div class="w-100 mb-2">
@@ -70,6 +74,7 @@
     </div>
 
     <button
+    *appHasRole="['admin']"
       mat-button
       color="accent"
       class="text-muted"
@@ -81,6 +86,7 @@
     <mat-divider class="my-4"></mat-divider>
 
     <button
+    *appHasRole="['admin']"
       mat-button
       color="warn"
       class="text-danger"

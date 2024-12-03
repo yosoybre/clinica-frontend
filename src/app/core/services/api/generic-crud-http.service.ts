@@ -37,7 +37,7 @@ export class GenericCrudHttpService<T> {
   // Obtener todos los registros
   public getAll(
     params: { [key: string]: any } = {},
-    searchTerm?: string
+    searchTerm = ''
   ): Observable<{ data: T[] }> {
     this.isLoading = true;
 

@@ -20,6 +20,9 @@ import { GeneralStatusComponent } from '../../../shared/components/general-statu
 import { TableEmptyComponent } from '../../../shared/components/table-empty/table-empty.component';
 import { Admission } from '../../../shared/models/admission.model';
 import { ShortIdPipe } from '../../../shared/pipes/short-id.pipe';
+import { AuthService } from '../../../auth/services/auth.service';
+import { Role } from '../../../core/enums/role.enum';
+import { HasRoleDirective } from '../../../auth/directives/has-role.directive';
 
 @Component({
   selector: 'app-admissions-list',
@@ -39,7 +42,7 @@ import { ShortIdPipe } from '../../../shared/pipes/short-id.pipe';
     MatMenuModule,
     RouterModule,
     GeneralStatusComponent,
-    MatTooltipModule],
+    MatTooltipModule, HasRoleDirective],
   templateUrl: './admissions-list.component.html',
   styleUrl: './admissions-list.component.css',
 })
@@ -63,6 +66,8 @@ export class AdmissionsListComponent
   @ViewChild('actionsTemplate', { static: true })
   actionsTemplate!: TemplateRef<any>;
 
+  public hasRoleAdmin = this.authService.validateSessionRole([Role.Admin]);
+
   @Input() showAddNew = true;
   @Input() showActions = true;
   @Input() showLinks = true;
@@ -81,7 +86,8 @@ export class AdmissionsListComponent
     private readonly admissionService: AdmissionHttpService,
     route: ActivatedRoute,
     router: Router,
-    private readonly snackbarService: SnackbarService
+    private readonly snackbarService: SnackbarService,
+    private readonly authService: AuthService
   ) {
     super(admissionService, route, router);
   }

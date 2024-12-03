@@ -213,7 +213,7 @@ export class ListHandler<T> {
     }
 
     // Crea la expresión regex insensible a acentos y mayúsculas
-    const searchRegex = createAccentInsensitiveRegex(searchTerm);
+    const searchRegex = createAccentInsensitiveRegex(searchTerm.trim());
 
     const filterString = JSON.stringify(filters);
     const filterStringReplaced = filterString.replaceAll(

@@ -11,6 +11,12 @@
           color="primary"
           class="mx-2 mb-2"
           (click)="openActionModal('Send')"
+          [disabled]="!canSendOrder"
+          matTooltip="{{
+            !canSendOrder
+              ? 'Solo el administrador o el creador de la orden pueden enviarla'
+              : ''
+            }}"
         >
           <mat-icon>send</mat-icon> Enviar Orden
         </button>
@@ -21,6 +27,12 @@
           color="danger"
           class="btn-danger mx-2 mb-2"
           (click)="openActionModal('Cancel')"
+          [disabled]="!canCancelOrder"
+          matTooltip="{{
+            !canCancelOrder
+              ? 'Solo el administrador, el creador de la orden o el cajero pueden cancelarla'
+              : ''
+          }}"
         >
           <mat-icon>block</mat-icon> Cancelar Orden
         </button>
@@ -32,6 +44,12 @@
           color="primary"
           class="btn-success mx-2 mb-2"
           (click)="openActionModal('Complete')"
+          [disabled]="!canCompleteOrder"
+          matTooltip="{{
+            !canCompleteOrder
+              ? 'Solo el administrador o el cajero pueden completar la orden'
+              : ''
+          }}"
         >
           <mat-icon>check_circle</mat-icon> Completar Orden
         </button>
@@ -50,9 +68,14 @@
       <div class="w-100 mb-2">
         <span class="fw-bold">Creada por</span> <br />
         <span>
-          <a routerLink="/dashboard/people/{{ order.created_by._id }}/detail">{{
-            order.created_by?.full_name
-          }}</a>
+          @if (hasAdminRole) {
+            <a
+              routerLink="/dashboard/people/{{ order.created_by._id }}/detail"
+              >{{ order.created_by?.full_name }}</a
+            >
+          } @else {
+            {{ order.created_by?.full_name }}
+          }
         </span>
       </div>
 
@@ -68,12 +91,17 @@
         <div class="w-100 mb-2 alert alert-info">
           <span class="fw-bold">Admisión: </span>
           <span>
-            <a
+            @if (hasAdminRole || hasNurseRole) {
+              <a
               [routerLink]="
                 '/dashboard/admissions/' + order.admission_id + '/detail'
               "
               >{{ order.admission_id | shortId }}</a
             >
+            } @else {
+              {{ order.admission_id | shortId }}
+            }
+            
           </span>
 
           @if (admission) {
@@ -115,12 +143,17 @@
           }
           <br />
           <span>
-            <a
-              routerLink="/dashboard/people/{{
-                order?.status_changed_by?._id
-              }}/detail"
-              >{{ order?.status_changed_by?.full_name }}</a
-            >
+            @if (hasAdminRole) {
+              <a
+                routerLink="/dashboard/people/{{
+                  order?.status_changed_by?._id
+                }}/detail"
+                >{{ order?.status_changed_by?.full_name }}</a
+              >
+            } @else {
+              {{ order?.status_changed_by?.full_name }}
+            }
+
             <br />
             <small class="text-muted">
               {{ order.status_changed_at | date: "dd/MM/yyyy" }}
@@ -144,100 +177,118 @@
             color="accent"
             class="text-muted"
             [routerLink]="'/dashboard/orders/' + order._id + '/edit'"
+            [disabled]="!canEditOrder"
+            matTooltip="{{
+              !canEditOrder
+                ? 'Solo el administrador o el creador de la orden puede editarla'
+                : ''
+            }}"
           >
             <mat-icon>edit</mat-icon> Editar datos
           </a>
+
+          @if (!canEditOrder) {
+            <br />
+            <small class="text-danger"
+              >Solo el administrador o el creador de la orden puede
+              editarla</small
+            >
+          }
         </div>
       }
     </div>
 
-    @if (!loadingProducts) {
-      @if (productsDataSource?.data?.length) {
-        <div class="col-12 col-md-8 col-xl-9 mb-3 divide-left">
-          <div class="w-100 h5 fw-bold mb-3">
-            Lista de Productos / Medicamentos
+    @if (!loadingProducts && !loadingAnalysis) {
+      <div class="col-12 col-md-8 col-xl-9 mb-3 divide-left">
+        @if (productsDataSource?.data?.length) {
+          <div class="w-100 mb-3">
+            <div class="w-100 h5 fw-bold mb-3">
+              Lista de Productos / Medicamentos
+            </div>
+
+            <div class="table-container">
+              <table mat-table [dataSource]="productsDataSource">
+                <ng-container
+                  *ngFor="let column of productListColumns"
+                  [matColumnDef]="column.column"
+                >
+                  <th mat-header-cell *matHeaderCellDef>
+                    {{ column.label }}
+                  </th>
+
+                  <td mat-cell *matCellDef="let row">
+                    <ng-container
+                      *ngIf="column.template; else defaultTemplate"
+                      [ngTemplateOutlet]="column.template"
+                      [ngTemplateOutletContext]="{ $implicit: row }"
+                    >
+                    </ng-container>
+
+                    <ng-template #defaultTemplate>
+                      {{ row[column.column] }}
+                    </ng-template>
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="productColumnNames"></tr>
+                <tr
+                  mat-row
+                  *matRowDef="let row; columns: productColumnNames"
+                ></tr>
+              </table>
+            </div>
           </div>
+        }
 
-          <div class="table-container">
-            <table mat-table [dataSource]="productsDataSource">
-              <ng-container
-                *ngFor="let column of productListColumns"
-                [matColumnDef]="column.column"
-              >
-                <th mat-header-cell *matHeaderCellDef>
-                  {{ column.label }}
-                </th>
+        <br />
 
-                <td mat-cell *matCellDef="let row">
-                  <ng-container
-                    *ngIf="column.template; else defaultTemplate"
-                    [ngTemplateOutlet]="column.template"
-                    [ngTemplateOutletContext]="{ $implicit: row }"
-                  >
-                  </ng-container>
+        @if (analysisDataSource?.data?.length) {
+          <div class="w-100 mb-3">
+            <div class="w-100 h5 fw-bold mb-4">
+              Lista de Análisis realizados
+            </div>
 
-                  <ng-template #defaultTemplate>
-                    {{ row[column.column] }}
-                  </ng-template>
-                </td>
-              </ng-container>
+            <div class="table-container">
+              <table mat-table [dataSource]="analysisDataSource">
+                <ng-container
+                  *ngFor="let column of analysisListColumns"
+                  [matColumnDef]="column.column"
+                >
+                  <th mat-header-cell *matHeaderCellDef>
+                    {{ column.label }}
+                  </th>
 
-              <tr mat-header-row *matHeaderRowDef="productColumnNames"></tr>
-              <tr mat-row *matRowDef="let row; columns: productColumnNames"></tr>
-            </table>
+                  <td mat-cell *matCellDef="let row">
+                    <ng-container
+                      *ngIf="column.template; else defaultTemplate"
+                      [ngTemplateOutlet]="column.template"
+                      [ngTemplateOutletContext]="{ $implicit: row }"
+                    >
+                    </ng-container>
+
+                    <ng-template #defaultTemplate>
+                      {{ row[column.column] }}
+                    </ng-template>
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="analysisColumnNames"></tr>
+                <tr
+                  mat-row
+                  *matRowDef="let row; columns: analysisColumnNames"
+                ></tr>
+              </table>
+            </div>
           </div>
-        </div>
-      }
+        }
+      </div>
     } @else {
       <div class="spinner-container">
         <mat-spinner></mat-spinner>
       </div>
     }
 
-    @if (!loadingAnalysis) {
-      @if (analysisDataSource?.data?.length) {
-        <div class="col-12 col-md-8 col-xl-9 mb-3 divide-left">
-          <div class="w-100 h5 fw-bold mb-3">
-            Lista de Análisis realizados
-          </div>
-
-          <div class="table-container">
-            <table mat-table [dataSource]="analysisDataSource">
-              <ng-container
-                *ngFor="let column of analysisListColumns"
-                [matColumnDef]="column.column"
-              >
-                <th mat-header-cell *matHeaderCellDef>
-                  {{ column.label }}
-                </th>
-
-                <td mat-cell *matCellDef="let row">
-                  <ng-container
-                    *ngIf="column.template; else defaultTemplate"
-                    [ngTemplateOutlet]="column.template"
-                    [ngTemplateOutletContext]="{ $implicit: row }"
-                  >
-                  </ng-container>
-
-                  <ng-template #defaultTemplate>
-                    {{ row[column.column] }}
-                  </ng-template>
-                </td>
-              </ng-container>
-
-              <tr mat-header-row *matHeaderRowDef="analysisColumnNames"></tr>
-              <tr mat-row *matRowDef="let row; columns: analysisColumnNames"></tr>
-            </table>
-          </div>
-        </div>
-      }
-    } @else {
-      <div class="spinner-container">
-        <mat-spinner></mat-spinner>
-      </div>
-    }
-
-    <div class="w-100 text-end my-3">
+    <div class="w-100 text-end my-3" *appHasRole="['admin']">
       <span class="fw-bold">Total</span> <br />
       <span class="h3 fw-bold">{{ order.total | currency: "MXN" }}</span>
     </div>

@@ -37,6 +37,9 @@ import { RoleFormModalComponent } from '../../../dashboard-people/components/rol
 import { FormModalComponent } from '../../../shared/components/form-modal/form-modal.component';
 import { FormResponse } from '../../../shared/models/form-response.model';
 import { template } from 'lodash';
+import { HasRoleDirective } from '../../../auth/directives/has-role.directive';
+import { AuthService } from '../../../auth/services/auth.service';
+import { Role } from '../../../core/enums/role.enum';
 
 @Component({
   selector: 'app-inventory-list',
@@ -58,6 +61,7 @@ import { template } from 'lodash';
     RouterModule,
     GeneralStatusComponent,
     MatTooltipModule,
+    HasRoleDirective,
   ],
   templateUrl: './inventory-list.component.html',
   styleUrl: './inventory-list.component.css',
@@ -96,12 +100,16 @@ export class InventoryListComponent
   override data$!: Observable<Inventory[]>;
   currentInventorySelected: Inventory | null = null;
   protected readonly dialog = inject(MatDialog);
+  public readonly hasAdminRole = this.authService.validateSessionRole([
+    Role.Admin,
+  ]);
 
   constructor(
     private readonly inventoryService: InventoryHttpService,
     route: ActivatedRoute,
     router: Router,
     private readonly snackbarService: SnackbarService,
+    private readonly authService: AuthService,
   ) {
     super(inventoryService, route, router);
   }
@@ -117,12 +125,12 @@ export class InventoryListComponent
     this.unsubscribe();
   }
 
-  ngOnChanges({productId, admissionId, useQueryParams}: SimpleChanges): void {
-    if((productId && this.productId) || (admissionId && this.admissionId) ) {
+  ngOnChanges({ productId, admissionId, useQueryParams }: SimpleChanges): void {
+    if ((productId && this.productId) || (admissionId && this.admissionId)) {
       this.setFilters();
     }
 
-    if(useQueryParams) {
+    if (useQueryParams) {
       this.enableQueryParams = this.useQueryParams;
     }
   }
@@ -137,7 +145,14 @@ export class InventoryListComponent
     this.columns = [
       { column: '_id', label: 'ID', sortable: true, template: this.idTemplate },
       ...(this.showProductName
-        ? [{ column: 'product_id.name', label: 'Producto', sortable: true, template: this.productTemplate }]
+        ? [
+            {
+              column: 'product_id.name',
+              label: 'Producto',
+              sortable: true,
+              template: this.productTemplate,
+            },
+          ]
         : []),
       {
         column: 'quantity',
@@ -151,12 +166,17 @@ export class InventoryListComponent
         sortable: true,
         template: this.admissionTemplate,
       },
-      {
-        column: 'created_by.full_name',
-        label: 'Registrado por',
-        sortable: true,
-        template: this.createdByTemplate,
-      },
+      ...(this.hasAdminRole
+        ? [
+            {
+              column: 'created_by.full_name',
+              label: 'Registrado por',
+              sortable: true,
+              template: this.createdByTemplate,
+            },
+          ]
+        : []),
+
       {
         column: 'createdAt',
         label: 'Fecha de registro',
@@ -186,7 +206,9 @@ export class InventoryListComponent
 
   private setFilters(): void {
     const productFilters = this.productId ? { product_id: this.productId } : {};
-    const admissionFilters = this.admissionId ? { admission_id: this.admissionId } : {};
+    const admissionFilters = this.admissionId
+      ? { admission_id: this.admissionId }
+      : {};
 
     this.filters = {
       $and: [
@@ -221,15 +243,15 @@ export class InventoryListComponent
     }
   };
 
-  goToDetail = async (id:string) => {
+  goToDetail = async (id: string) => {
     const dialogRef = this.dialog.open(FormModalComponent, {
       data: {
         id,
         type: 'inventory-detail',
       },
-      minWidth: '500px'
+      minWidth: '500px',
     });
-  }
+  };
 
   private reloadList() {
     this.setFilters();

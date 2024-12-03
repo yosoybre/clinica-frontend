@@ -14,6 +14,7 @@ import { GenderPipe } from '../../../shared/pipes/gender.pipe';
 import { SnackbarService } from '../../../shared/services/snackbar.service';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { RoleFormModalComponent } from '../role-form-modal/role-form-modal.component';
+import { HasRoleDirective } from '../../../auth/directives/has-role.directive';
 
 @Component({
   selector: 'app-person-profile-tab',
@@ -26,6 +27,7 @@ import { RoleFormModalComponent } from '../role-form-modal/role-form-modal.compo
     AgePipe,
     GenderPipe,
     MatDialogModule,
+    HasRoleDirective,
   ],
   templateUrl: './person-profile-tab.component.html',
   styleUrl: './person-profile-tab.component.css',

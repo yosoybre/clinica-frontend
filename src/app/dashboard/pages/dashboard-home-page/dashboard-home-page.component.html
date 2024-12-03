@@ -1,1 +1,221 @@
-<p>dashboard-home-page works!</p>
+<div class="container-fluid dashboard-home">
+  <div class="row">
+    <!-- Main Content -->
+    <main class="col-12 p-3">
+      <!-- Header Section -->
+      <section class="mb-4">
+        <h3 class="mb-3">Bienvenido al Panel de Control</h3>
+        <p>
+          Revisa las métricas clave y accede rápidamente a las funcionalidades
+          más utilizadas.
+        </p>
+      </section>
+
+      <div class="row mb-4">
+        <div class="col-12 fw-bold h5">Accesos rápidos</div>
+        <div class="col mb-3">
+          <div class="card kpi-card">
+            <div class="card-body text-center">
+              <h6>Nuevo Paciente</h6>
+              <button
+                mat-icon-button
+                class="btn-icon-big mt-3"
+                (click)="requestGoToCreate(['people', 'patients', 'create'])"
+              >
+                <mat-icon class="icon-large">personal_injury</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="col mb-3">
+          <div class="card kpi-card">
+            <div class="card-body text-center">
+              <h6>Nueva Admisión</h6>
+              <button
+                mat-icon-button
+                class="btn-icon-big mt-3"
+                (click)="requestGoToCreate(['admissions', 'create'])"
+              >
+                <mat-icon class="icon-large">list_alt</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="col mb-3">
+          <div class="card kpi-card">
+            <div class="card-body text-center">
+              <h6>Nueva Orden</h6>
+              <button
+                mat-icon-button
+                class="btn-icon-big mt-3"
+                (click)="requestGoToCreate(['orders', 'create'])"
+              >
+                <mat-icon class="icon-large">receipt_long</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="col mb-3">
+          <div class="card kpi-card">
+            <div class="card-body text-center">
+              <h6>Ver Inventario</h6>
+              <button
+                mat-icon-button
+                class="btn-icon-big mt-3"
+                (click)="navigate(['inventory'])"
+              >
+                <mat-icon class="icon-large">inventory</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="col mb-3">
+          <div class="card kpi-card">
+            <div class="card-body text-center">
+              <h6>Ver Productos</h6>
+              <button
+                mat-icon-button
+                class="btn-icon-big mt-3"
+                (click)="navigate(['products'])"
+              >
+                <mat-icon class="icon-large">vaccines</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="col mb-3">
+          <div class="card kpi-card">
+            <div class="card-body text-center">
+              <h6>Ver Habitaciones</h6>
+              <button
+                mat-icon-button
+                class="btn-icon-big mt-3"
+                (click)="navigate(['rooms'])"
+              >
+                <mat-icon class="icon-large">meeting_room</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Section -->
+      <section class="row mb-4">
+        <div class="col-12 col-md-3">
+          <div class="card kpi-card">
+            <div class="card-body text-center">
+              <h6>Pacientes en Admisión</h6>
+              <h3>{{ occuppiedRooms | number }}</h3>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-md-3">
+          <div class="card kpi-card">
+            <div class="card-body text-center">
+              <h6>Órdenes Pendientes</h6>
+              <h3>{{ pendingOrdersCount | number }}</h3>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-md-3">
+          <div class="card kpi-card">
+            <div class="card-body text-center">
+              <h6>Habitaciones Disponibles</h6>
+              <h3>{{ availableRooms | number }}</h3>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-md-3">
+          <div class="card kpi-card">
+            <div class="card-body text-center">
+              <h6>Admisiones Hoy</h6>
+              <h3>{{ totalAdmissionsToday | number }}</h3>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Charts Section -->
+      <section class="row mb-4">
+        @if (ordersChartIsReady) {
+          <div class="col-12 col-lg-6">
+            <div class="card chart-card">
+              <div class="card-body">
+                <h6>Admisiones y Altas Mensuales</h6>
+                <canvas
+                class="w-100"
+                  baseChart
+                  [data]="admissionsChartData"
+                  [options]="admissionsChartOptions"
+                  [plugins]="admissionsChartPlugins"
+                  [legend]="admissionsChartLegend"
+                  [type]="'bar'"
+                >
+                </canvas>
+              </div>
+            </div>
+          </div>
+        }
+        
+        @if (ordersChartIsReady) {
+          <div class="col-12 col-lg-6">
+            <div class="card chart-card">
+              <div class="card-body">
+                <h6>Órdenes por Estatus</h6>
+                <canvas
+                  id="ordersChart"
+                  baseChart
+                  [type]="'pie'"
+                  [datasets]="orderChartDatasets"
+                  [labels]="ordersChartLabels"
+                  [options]="ordersChartOptions"
+                  [plugins]="orderChartPlugins"
+                  [legend]="orderChartLegend"
+                >
+                </canvas>
+              </div>
+            </div>
+          </div>
+        }
+      </section>
+
+      <!-- Tables Section -->
+      <section class="row mb-4">
+        <div class="col-12 col-md-6">
+          <div class="card table-card">
+            <div class="card-body">
+              <app-widget-last-admissions></app-widget-last-admissions>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-md-6">
+          <div class="card table-card">
+            <div class="card-body">
+              <app-widget-last-orders></app-widget-last-orders>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Notifications Section -->
+      <section [hidden]="true">
+        <div class="card">
+          <div class="card-body">
+            <h6>Notificaciones</h6>
+            <ul class="list-group">
+              <li class="list-group-item">
+                <strong>Medicamento agotado:</strong> Paracetamol
+              </li>
+              <li class="list-group-item">
+                <strong>Habitación ocupada:</strong> Habitación 203
+              </li>
+              <li class="list-group-item">
+                <strong>Cita pendiente:</strong> Juan Pérez - 14:30
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>

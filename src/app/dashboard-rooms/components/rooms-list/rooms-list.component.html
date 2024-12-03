@@ -123,7 +123,7 @@
 
 <ng-template #buttonCreate>
   @if (showAddNew) {
-    <button mat-flat-button color="primary" (click)="requestGoToCreate()">
+    <button mat-flat-button color="primary" (click)="requestGoToCreate()" *appHasRole="['admin']">
       <mat-icon>add</mat-icon> Nuevo
     </button>
   }
@@ -159,6 +159,7 @@
       <mat-icon>visibility</mat-icon> Ver detalles
     </a>
     <button
+    *appHasRole="['admin']"
       (click)="confirmDelete(row)"
       mat-menu-item
       matTooltip="{{

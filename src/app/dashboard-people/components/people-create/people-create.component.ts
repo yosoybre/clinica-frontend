@@ -10,13 +10,7 @@ import {
 import { Role } from '../../../core/enums/role.enum';
 import { CommonModule } from '@angular/common';
 import { MatStepper, MatStepperModule } from '@angular/material/stepper';
-import {
-  FormBuilder,
-  FormGroup,
-  FormsModule,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
@@ -31,6 +25,7 @@ import { NurseFormComponent } from '../nurse-form/nurse-form.component';
 import { MatIconModule } from '@angular/material/icon';
 import { Router } from '@angular/router';
 import { AdmissionFormComponent } from '../../../dashboard-admissions/components/admission-form/admission-form.component';
+import { CashierFormComponent } from '../cashier-form/cashier-form.component';
 
 interface RoleStep {
   role: `${Role}` | 'admission';
@@ -57,6 +52,7 @@ interface RoleStep {
     DoctorFormComponent,
     NurseFormComponent,
     ReceptionistFormComponent,
+    CashierFormComponent,
     MatIconModule,
     AdmissionFormComponent,
   ],
@@ -71,6 +67,8 @@ export class PeopleCreateComponent implements OnInit, AfterViewInit {
   doctorTemplate!: TemplateRef<any>;
   @ViewChild('receptionistTemplate', { static: true })
   receptionistTemplate!: TemplateRef<any>;
+  @ViewChild('cashierTemplate', { static: true })
+  cashierTemplate!: TemplateRef<any>;
   @ViewChild('nurseTemplate', { static: true })
   nurseTemplate!: TemplateRef<any>;
   @ViewChild('admissionTemplate', { static: true })
@@ -105,7 +103,10 @@ export class PeopleCreateComponent implements OnInit, AfterViewInit {
             this.stepper.next();
 
             // Este codigo salta el formulatio de Recepcionista (revisar on init de receptionist-form)
-            if (this.currentRole === Role.Receptionist) {
+            if (
+              this.currentRole === Role.Receptionist ||
+              this.currentRole === Role.Cashier
+            ) {
               setTimeout(() => this.stepper.next(), 5);
             }
           }, 5);
@@ -166,6 +167,11 @@ export class PeopleCreateComponent implements OnInit, AfterViewInit {
           template = this.receptionistTemplate; // Asegúrate de tener el template definido en el HTML
           icon = 'person_apron';
           break;
+        case 'cashier':
+          label = 'Datos del cajero';
+          template = this.cashierTemplate; // Asegúrate de tener el template definido en el HTML
+          icon = 'face_4';
+          break;
         case 'nurse':
           label = 'Datos del enfermero/a';
           template = this.nurseTemplate; // Asegúrate de tener el template definido en el HTML
@@ -194,7 +200,8 @@ export class PeopleCreateComponent implements OnInit, AfterViewInit {
 
     if (
       this.roles.includes(Role.Nurse) ||
-      this.roles.includes(Role.Receptionist)
+      this.roles.includes(Role.Receptionist) ||
+      this.roles.includes(Role.Cashier)
     ) {
       this.roleSteps.push({
         role: 'user',

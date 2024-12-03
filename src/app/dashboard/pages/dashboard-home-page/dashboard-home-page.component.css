@@ -1,0 +1,52 @@
+.dashboard-home .kpi-card {
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  background-color: #f8f9fa;
+}
+
+.chart-card {
+  min-height: 300px;
+}
+
+.table-card {
+  overflow-x: auto;
+}
+
+.sidebar {
+  border-right: 1px solid #e0e0e0;
+}
+
+.card h6 {
+  font-size: 1rem;
+  margin-bottom: 1rem;
+}
+
+.card-body h3 {
+  font-size: 2.5rem;
+  font-weight: bold;
+}
+
+/* Estilo para el botón con ícono grande */
+.btn-icon-big {
+  color: #e2f1e7; /* Color del ícono */
+  width: 80px; /* Ancho del botón */
+  height: 80px; /* Altura del botón */
+  border-radius: 50%; /* Redondea el botón */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0 auto; /* Centra el botón horizontalmente */
+  display: block; /* Cambia a bloque para aplicar margin:auto */
+  background-color: #629584;
+  -webkit-box-shadow: 0px 0px 7px 0px rgba(0, 0, 0, 0.17);
+  -moz-box-shadow: 0px 0px 7px 0px rgba(0, 0, 0, 0.17);
+  box-shadow: 0px 0px 7px 0px rgba(0, 0, 0, 0.17);
+}
+
+.icon-large {
+  font-size: 36pt;
+  height: 36pt;
+  width: 36pt;
+  margin-left: 2pt;
+  margin-top: 2pt;
+}

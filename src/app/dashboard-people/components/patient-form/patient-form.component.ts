@@ -23,7 +23,6 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { lastValueFrom, Subscription } from 'rxjs';
 import { PeopleFormHandler } from '../../../core/classes/people-form-handler.class';
 import { LoginMethodsComponent } from '../../../shared/components/login-methods/login-methods.component';
 import { FormResponse } from '../../../shared/models/form-response.model';
@@ -47,7 +46,6 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
     MatOptionModule,
     MatSelectModule,
     MatChipsModule,
-    LoginMethodsComponent,
     MatIconModule,
     MatProgressSpinnerModule
   ],
@@ -154,5 +152,15 @@ export class PatientFormComponent
     }
 
     this.onOmitClicked()
+  }
+
+  async submit() {
+    // Si hay un valor pendiente en allergyInput, lo agregamos al array.
+    const allergy = this.allergyInput.value?.trim();
+    if (allergy && !this.form.value.allergies.includes(allergy)) {
+      this.addAllergy();
+    }
+    // Luego llamamos al método genérico de la clase padre para enviar los datos.
+    await super.onSubmit();
   }
 }

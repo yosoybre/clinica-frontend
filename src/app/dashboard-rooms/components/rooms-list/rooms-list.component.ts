@@ -30,6 +30,7 @@ import { ShortIdPipe } from '../../../shared/pipes/short-id.pipe';
 import { MatMenuModule } from '@angular/material/menu';
 import { GeneralStatusComponent } from '../../../shared/components/general-status/general-status.component';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { HasRoleDirective } from '../../../auth/directives/has-role.directive';
 
 @Component({
   selector: 'app-rooms-list',
@@ -51,6 +52,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
     RouterModule,
     GeneralStatusComponent,
     MatTooltipModule,
+    HasRoleDirective
   ],
   templateUrl: './rooms-list.component.html',
   styleUrl: './rooms-list.component.css',
