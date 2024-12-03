@@ -2,13 +2,14 @@ import { CommonModule, Location } from '@angular/common';
 import {
   Component,
   Input,
+  OnDestroy,
   OnInit,
   TemplateRef,
   ViewChild,
   inject,
 } from '@angular/core';
 import { PersonHttpService } from '../../services/person-http.service';
-import { lastValueFrom } from 'rxjs';
+import { lastValueFrom, Subject, takeUntil } from 'rxjs';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { Person } from '../../../shared/models/person.model';
 import { MatTabsModule } from '@angular/material/tabs';
@@ -63,7 +64,7 @@ interface RoleTab {
   templateUrl: './person-profile.component.html',
   styleUrl: './person-profile.component.css',
 })
-export class PersonProfileComponent implements OnInit {
+export class PersonProfileComponent implements OnInit, OnDestroy {
   @ViewChild('userTemplate', { static: true }) userTemplate!: TemplateRef<any>;
   @ViewChild('patientTemplate', { static: true })
   patientTemplate!: TemplateRef<any>;
@@ -75,6 +76,7 @@ export class PersonProfileComponent implements OnInit {
   nurseTemplate!: TemplateRef<any>;
 
   @Input() personId: string = '';
+  private destroy$ = new Subject<void>();
 
   private readonly personService = inject(PersonHttpService);
   private readonly location = inject(Location);
@@ -87,6 +89,11 @@ export class PersonProfileComponent implements OnInit {
 
   ngOnInit(): void {
     this.getPersonProfile();
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   private async getPersonProfile(): Promise<void> {
@@ -179,7 +186,7 @@ export class PersonProfileComponent implements OnInit {
       minWidth: '50wh',
     });
 
-    dialogRef.afterClosed().subscribe((result) => {
+    dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((result) => {
       if (result?.status) {
         this.getPersonProfile();
       }

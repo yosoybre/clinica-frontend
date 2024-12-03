@@ -90,12 +90,7 @@ implements OnChanges, OnDestroy
   }
 
   ngOnDestroy(): void {
-    if (this.formResponseSubscription) {
-      this.formResponseSubscription.unsubscribe();
-    }
-    if (this.roleDataSubscription) {
-      this.roleDataSubscription.unsubscribe();
-    }
+    this.subscriptions.forEach((subscription) => subscription.unsubscribe());
   }
 
   private setForm() {
@@ -138,16 +133,16 @@ implements OnChanges, OnDestroy
   }
 
   private subscribeToEvents() {
-    this.formResponseSubscription = this.formResponse$.subscribe((response) => {
+    this.subscriptions.push(this.formResponse$.subscribe((response) => {
       if (response) {
         this.formResponse.emit(response);
       }
-    });
-    this.roleDataSubscription = this.roleDataFound$.subscribe((data) => {
+    })) 
+    this.subscriptions.push(this.roleDataFound$.subscribe((data) => {
       if (data) {
         this.fillFormForEdition(data);
       }
-    });
+    }));
   }
 
   

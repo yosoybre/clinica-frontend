@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Input, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnDestroy, Output } from '@angular/core';
 import { Person } from '../../../shared/models/person.model';
 import { MatDividerModule } from '@angular/material/divider';
 import { CommonModule } from '@angular/common';
@@ -8,7 +8,7 @@ import { DATE_FORMAT } from '../../../core/constants/date-format';
 import { AgePipe } from '../../../shared/pipes/age.pipe';
 import { ConfirmationDialogService } from '../../../shared/services/confirmation-dialog.service';
 import { PersonHttpService } from '../../services/person-http.service';
-import { lastValueFrom } from 'rxjs';
+import { lastValueFrom, Subject, takeUntil } from 'rxjs';
 import { Location } from '@angular/common';
 import { GenderPipe } from '../../../shared/pipes/gender.pipe';
 import { SnackbarService } from '../../../shared/services/snackbar.service';
@@ -32,7 +32,7 @@ import { HasRoleDirective } from '../../../auth/directives/has-role.directive';
   templateUrl: './person-profile-tab.component.html',
   styleUrl: './person-profile-tab.component.css',
 })
-export class PersonProfileTabComponent {
+export class PersonProfileTabComponent implements OnDestroy {
   @Input() person!: Person;
   @Output() reloadResource = new EventEmitter<boolean>();
 
@@ -40,11 +40,17 @@ export class PersonProfileTabComponent {
   private snackbarService = inject(SnackbarService);
   private readonly location = inject(Location);
   readonly dialog = inject(MatDialog);
+  private destroy$ = new Subject<void>();
 
   constructor(
     private readonly confirmDialogService: ConfirmationDialogService,
     private readonly peopleService: PersonHttpService
   ) {}
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
 
   confirmDeletePerson(): void {
     this.openConfirmation(
@@ -85,7 +91,7 @@ export class PersonProfileTabComponent {
         message,
         confirmText,
         cancelText,
-      })
+      }).pipe(takeUntil(this.destroy$))
       .subscribe((confirmed) => {
         if (confirmed && actionConfirm) {
           actionConfirm();
@@ -101,7 +107,7 @@ export class PersonProfileTabComponent {
       },
     });
 
-    dialogRef.afterClosed().subscribe((result) => {
+    dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((result) => {
       if(result?.status) {
         this.reloadResource.emit(true)
 

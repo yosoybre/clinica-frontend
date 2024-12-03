@@ -36,8 +36,9 @@ export class ListHandler<T> {
   searchSubject = new BehaviorSubject<string>('');
   selectedItem!: T;
 
+  protected subscriptions: Subscription[] = [];
+
   private confirmationDialogService = inject(ConfirmationDialogService);
-  protected queryParamsSubscription!: Subscription;
 
   constructor(
     private service: {
@@ -51,39 +52,43 @@ export class ListHandler<T> {
 
   init(): void {
     if (this.enableQueryParams) {
-      this.searchSubject
-        .pipe(
-          debounceTime(300), // Espera 300 ms después de que el usuario deja de escribir
-          switchMap((query) => {
-            //this.replaceSearchTermInFilters(this.filters, query)
-            return this.fetchData();
+      this.subscriptions.push(
+        this.searchSubject
+          .pipe(
+            debounceTime(300), // Espera 300 ms después de que el usuario deja de escribir
+            switchMap((query) => {
+              //this.replaceSearchTermInFilters(this.filters, query)
+              return this.fetchData();
+            }),
+          )
+          .subscribe((data) => {
+            this.data$ = of(data.data);
+            this.updateQueryParams(); // Actualizar parámetros de búsqueda en la URL
           }),
-        )
-        .subscribe((data) => {
-          this.data$ = of(data.data);
-          this.updateQueryParams(); // Actualizar parámetros de búsqueda en la URL
-        });
+      );
 
-      this.queryParamsSubscription = this.route.queryParams
-        .pipe(
-          switchMap((params) => {
-            this.page = params['page'] ? +params['page'] : this.page;
-            this.limit = params['limit'] ? +params['limit'] : this.limit;
-            this.sortBy = params['sortBy'] || this.sortBy;
-            this.order = params['order'] || this.order;
-            this.searchQuery = params['search'] || this.searchQuery;
-            if (this.searchQuery) {
-              this.searchSubject.next(this.searchQuery);
-            }
-            this.filters = params['filters']
-              ? JSON.parse(params['filters'])
-              : this.filters;
-            return this.fetchData();
+      this.subscriptions.push(
+        this.route.queryParams
+          .pipe(
+            switchMap((params) => {
+              this.page = params['page'] ? +params['page'] : this.page;
+              this.limit = params['limit'] ? +params['limit'] : this.limit;
+              this.sortBy = params['sortBy'] || this.sortBy;
+              this.order = params['order'] || this.order;
+              this.searchQuery = params['search'] || this.searchQuery;
+              if (this.searchQuery) {
+                this.searchSubject.next(this.searchQuery);
+              }
+              this.filters = params['filters']
+                ? JSON.parse(params['filters'])
+                : this.filters;
+              return this.fetchData();
+            }),
+          )
+          .subscribe((data) => {
+            this.data$ = of(data.data);
           }),
-        )
-        .subscribe((data) => {
-          this.data$ = of(data.data);
-        });
+      );
     } else {
       this.data$ = this.fetchData().pipe(
         map((response) => response.data), // Extrae la propiedad 'data' del objeto
@@ -110,7 +115,7 @@ export class ListHandler<T> {
   }
 
   protected updateQueryParams(): void {
-    if(this.enableQueryParams) {
+    if (this.enableQueryParams) {
       this.router.navigate([], {
         relativeTo: this.route,
         queryParams: {
@@ -124,7 +129,6 @@ export class ListHandler<T> {
         queryParamsHandling: 'merge',
       });
     }
-    
   }
 
   // Método para actualizar el término de búsqueda y trigger debounce
@@ -234,17 +238,19 @@ export class ListHandler<T> {
     cancelText: string,
     actionConfirm?: () => any,
   ): void {
-    this.confirmationDialogService
-      .confirm({
-        title,
-        message,
-        confirmText,
-        cancelText,
-      })
-      .subscribe((confirmed) => {
-        if (confirmed && actionConfirm) {
-          actionConfirm();
-        }
-      });
+    this.subscriptions.push(
+      this.confirmationDialogService
+        .confirm({
+          title,
+          message,
+          confirmText,
+          cancelText,
+        })
+        .subscribe((confirmed) => {
+          if (confirmed && actionConfirm) {
+            actionConfirm();
+          }
+        }),
+    );
   }
 }

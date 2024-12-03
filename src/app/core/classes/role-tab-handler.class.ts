@@ -4,7 +4,7 @@ import { PersonHttpService } from '../../dashboard-people/services/person-http.s
 import { Person } from '../../shared/models/person.model';
 import { SnackbarService } from '../../shared/services/snackbar.service';
 import { Role } from '../enums/role.enum';
-import { BehaviorSubject, lastValueFrom, Subscription } from 'rxjs';
+import { BehaviorSubject, lastValueFrom, Subject, Subscription } from 'rxjs';
 import { RoleFormModalComponent } from '../../dashboard-people/components/role-form-modal/role-form-modal.component';
 
 export class RoleTabHandler<T> {
@@ -15,6 +15,8 @@ export class RoleTabHandler<T> {
   protected readonly dialog = inject(MatDialog);
   private role!: Role;
   protected roleCompletion$ = new BehaviorSubject<boolean>(false)
+  protected subscriptions: Subscription[] = [];
+
 
 
   constructor(role: Role) {
@@ -45,10 +47,11 @@ export class RoleTabHandler<T> {
       },
     });
 
-    dialogRef.afterClosed().subscribe((result) => {
+    this.subscriptions.push(dialogRef.afterClosed().subscribe((result) => {
       if (result?.status) {
         this.getRelation();
       }
-    });
+    }))
+    
   }
 }

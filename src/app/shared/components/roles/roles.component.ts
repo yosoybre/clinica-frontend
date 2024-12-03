@@ -4,6 +4,7 @@ import {
   inject,
   Input,
   OnChanges,
+  OnDestroy,
   Output,
   SimpleChanges,
 } from '@angular/core';
@@ -14,7 +15,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { ConfirmationDialogService } from '../../services/confirmation-dialog.service';
 import { AuthService } from '../../../auth/services/auth.service';
-import { lastValueFrom } from 'rxjs';
+import { lastValueFrom, Subject, takeUntil } from 'rxjs';
 import { SnackbarService } from '../../services/snackbar.service';
 import { HasRoleDirective } from '../../../auth/directives/has-role.directive';
 
@@ -25,12 +26,14 @@ import { HasRoleDirective } from '../../../auth/directives/has-role.directive';
   templateUrl: './roles.component.html',
   styleUrls: ['./roles.component.css'],
 })
-export class RolesComponent implements OnChanges {
+export class RolesComponent implements OnChanges, OnDestroy {
   @Input() roles: Role[] = [];
   @Input() maxRoles: number = 5; // Cantidad máxima de roles a mostrar
   @Input() order: Role[] = []; // Opcional: orden de roles a mostrar
   @Input() canDelete = false;
   @Input() personId!: string;
+  private destroy$ = new Subject<void>();
+
 
   @Output() roleRemoved = new EventEmitter<boolean>();
 
@@ -58,6 +61,12 @@ export class RolesComponent implements OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     this.updateRoles();
+  }
+
+  ngOnDestroy(): void {
+    // Completa el Subject para liberar las suscripciones pendientes
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   private updateRoles(): void {
@@ -93,6 +102,7 @@ export class RolesComponent implements OnChanges {
         confirmText: 'Sí, eliminar',
         cancelText: 'Cancelar',
       })
+      .pipe(takeUntil(this.destroy$))
       .subscribe(async (confirmed) => {
         if (confirmed) {
           try {

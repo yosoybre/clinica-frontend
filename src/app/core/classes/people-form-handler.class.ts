@@ -1,4 +1,4 @@
-import {  inject } from '@angular/core';
+import { inject } from '@angular/core';
 import { FormResponse } from '../../shared/models/form-response.model';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormGroup } from '@angular/forms';
@@ -15,21 +15,20 @@ export class PeopleFormHandler<T> {
   roleData!: T;
 
   public form!: FormGroup;
-  public isEdition = false
+  public isEdition = false;
 
   protected snackbarService = inject(SnackbarService);
   protected personService = inject(PersonHttpService);
-  protected confirmationDialogService = inject(ConfirmationDialogService)
+  protected confirmationDialogService = inject(ConfirmationDialogService);
 
   protected formResponse$ = new BehaviorSubject<FormResponse | null>(null);
-  protected roleDataFound$ = new BehaviorSubject<T | null>(null)
-  protected formResponseSubscription!: Subscription;
-  protected roleDataSubscription!: Subscription;
+  protected roleDataFound$ = new BehaviorSubject<T | null>(null);
+  protected subscriptions: Subscription[] = [];
 
   constructor(
     private service: any,
     protected route: ActivatedRoute,
-    protected router: Router
+    protected router: Router,
   ) {}
 
   get isLoading(): boolean {
@@ -39,10 +38,10 @@ export class PeopleFormHandler<T> {
   protected init(role: Role | 'person') {
     this.role = role;
     this.form?.get('person_id')?.setValue(this.resourceId);
-    if(role === 'person') {
+    if (role === 'person') {
       this.getPerson();
-    } else if(role !== 'user') {
-      this.getRelation()
+    } else if (role !== 'user') {
+      this.getRelation();
     }
   }
 
@@ -52,18 +51,21 @@ export class PeopleFormHandler<T> {
         const res = await lastValueFrom(
           this.isEdition
             ? this.service.update(this.subResourceId, this.form.value)
-            : this.service.create(this.form.value)
+            : this.service.create(this.form.value),
         );
         // @ts-ignore
         this.snackbarService.openSnackBar(res.message as string,
           'OK',
-          'success'
+          'success',
         );
         // @ts-ignore
         this.formResponse$.next({ ...res, status: true });
-      } catch (e) {
-        // @ts-ignore
-        const message =  e?.error?.message || (this.isEdition ? 'No fue posible realizar la edición': 'No fue posible realizar el registro');
+      } catch (e: any) {
+        const message =
+          e?.error?.message ||
+          (this.isEdition
+            ? 'No fue posible realizar la edición'
+            : 'No fue posible realizar el registro');
         this.snackbarService.openSnackBar(message, 'OK', 'error');
         this.formResponse$.next({ status: false });
       }
@@ -73,7 +75,7 @@ export class PeopleFormHandler<T> {
   protected async getRelation() {
     try {
       const roleData = await lastValueFrom(
-        this.personService.getRelation(this.resourceId, this.role as Role)
+        this.personService.getRelation(this.resourceId, this.role as Role),
       );
       this.roleData = roleData;
       this.roleDataFound$.next(roleData);
@@ -88,7 +90,7 @@ export class PeopleFormHandler<T> {
   private async getPerson(): Promise<void> {
     try {
       const roleData = await lastValueFrom(
-        this.personService.getById(this.resourceId)
+        this.personService.getById(this.resourceId),
       );
       this.roleData = roleData as T;
       this.roleDataFound$.next(roleData as T);
@@ -106,39 +108,34 @@ export class PeopleFormHandler<T> {
       'Puede agregar los datos más adelante en el perfil de la persona. Para un correcto funcionamiento se recomienda completar el registro.',
       'Sí, omitir',
       'Voy a completarlo',
-      this.goToProfile
+      this.goToProfile,
     );
   }
 
   protected goToProfile = () => {
-    this.router.navigate([
-      'dashboard',
-      'people',
-      this.resourceId,
-      'detail',
-    ]);
-    
-  }
+    this.router.navigate(['dashboard', 'people', this.resourceId, 'detail']);
+  };
 
   openConfirmation(
     title: string,
     message: string,
     confirmText: string,
     cancelText: string,
-    actionConfirm: () => any
+    actionConfirm: () => any,
   ): void {
-    this.confirmationDialogService
-      .confirm({
-        title,
-        message,
-        confirmText,
-        cancelText,
-      })
-      .subscribe((confirmed) => {
-        if (confirmed && actionConfirm) {
-          actionConfirm();
-        }
-      });
+    this.subscriptions.push(
+      this.confirmationDialogService
+        .confirm({
+          title,
+          message,
+          confirmText,
+          cancelText,
+        })
+        .subscribe((confirmed) => {
+          if (confirmed && actionConfirm) {
+            actionConfirm();
+          }
+        }),
+    );
   }
-
 }

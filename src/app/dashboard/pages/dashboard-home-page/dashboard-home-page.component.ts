@@ -1,11 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { ConfirmationDialogService } from '../../../shared/services/confirmation-dialog.service';
 import { Router } from '@angular/router';
 import { PatientHttpService } from '../../../dashboard-people/services/patient-http.service';
-import { lastValueFrom } from 'rxjs';
+import { lastValueFrom, Subject, takeUntil } from 'rxjs';
 import { OrderStatus } from '../../../shared/models/order.model';
 import { OrderHttpService } from '../../../dashboard-orders/services/order-http.service';
 import { RoomStatus } from '../../../shared/models/room.model';
@@ -23,7 +23,7 @@ import { WidgetLastOrdersComponent } from '../../components/widget-last-orders/w
   templateUrl: './dashboard-home-page.component.html',
   styleUrl: './dashboard-home-page.component.css',
 })
-export class DashboardHomePageComponent implements OnInit {
+export class DashboardHomePageComponent implements OnInit, OnDestroy {
   private readonly confirmationDialogService = inject(
     ConfirmationDialogService,
   );
@@ -32,6 +32,7 @@ export class DashboardHomePageComponent implements OnInit {
   private readonly orderService = inject(OrderHttpService);
   private readonly roomService = inject(RoomHttpService);
   private readonly admissionService = inject(AdmissionHttpService);
+  private destroy$ = new Subject<void>();
 
   public totalPatients = 0;
   public totalAdmissionsToday = 0;
@@ -81,6 +82,12 @@ export class DashboardHomePageComponent implements OnInit {
     this.getData();
   }
 
+  ngOnDestroy(): void {
+    // Completa el Subject para liberar las suscripciones pendientes
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
   requestGoToCreate(path: string[]) {
     this.openConfirmation(
       '¿Crear nuevo registro?',
@@ -104,7 +111,7 @@ export class DashboardHomePageComponent implements OnInit {
         message,
         confirmText,
         cancelText,
-      })
+      }).pipe(takeUntil(this.destroy$))
       .subscribe((confirmed) => {
         if (confirmed && actionConfirm) {
           actionConfirm();

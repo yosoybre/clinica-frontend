@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import {
   ActivatedRoute,
@@ -7,7 +7,7 @@ import {
   Router,
   RouterModule,
 } from '@angular/router';
-import { filter } from 'rxjs';
+import { filter, Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-dashboard-breadcrumbs',
@@ -16,17 +16,24 @@ import { filter } from 'rxjs';
   templateUrl: './dashboard-breadcrumbs.component.html',
   styleUrl: './dashboard-breadcrumbs.component.css',
 })
-export class DashboardBreadcrumbsComponent {
+export class DashboardBreadcrumbsComponent implements OnInit, OnDestroy {
   breadcrumbs: Array<{ label: string; url: string }> = [];
+  private destroy$ = new Subject<void>();
 
   constructor(private router: Router, private activatedRoute: ActivatedRoute) {}
 
   ngOnInit(): void {
     this.router.events
-      .pipe(filter((event) => event instanceof NavigationEnd))
+      .pipe(filter((event) => event instanceof NavigationEnd), takeUntil(this.destroy$))
       .subscribe(() => {
         this.breadcrumbs = this.createBreadcrumbs(this.activatedRoute.root);
       });
+  }
+
+  ngOnDestroy(): void {
+    // Completa el Subject para liberar las suscripciones pendientes
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   private createBreadcrumbs(

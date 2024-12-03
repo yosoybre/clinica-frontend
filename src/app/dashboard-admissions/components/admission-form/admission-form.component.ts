@@ -95,7 +95,7 @@ export class AdmissionFormComponent
     private fb: FormBuilder,
     router: Router,
     route: ActivatedRoute,
-    private readonly admissionService: AdmissionHttpService
+    private readonly admissionService: AdmissionHttpService,
   ) {
     super(admissionService, route, router);
   }
@@ -114,12 +114,7 @@ export class AdmissionFormComponent
   }
 
   ngOnDestroy(): void {
-    if (this.formResponseSubscription) {
-      this.formResponseSubscription.unsubscribe();
-    }
-    if (this.dataSubscription) {
-      this.dataSubscription.unsubscribe();
-    }
+    this.subscriptions.forEach((subscription) => subscription.unsubscribe());
   }
 
   private setForm() {
@@ -135,16 +130,20 @@ export class AdmissionFormComponent
   }
 
   private subscribeToEvents() {
-    this.formResponseSubscription = this.formResponse$.subscribe((response) => {
-      if (response) {
-        this.formResponse.emit(response);
-      }
-    });
-    this.dataSubscription = this.dataFound$.subscribe((data) => {
-      if (data) {
-        this.fillFormForEdition(data);
-      }
-    });
+    this.subscriptions.push(
+      this.formResponse$.subscribe((response) => {
+        if (response) {
+          this.formResponse.emit(response);
+        }
+      }),
+    );
+    this.subscriptions.push(
+      this.dataFound$.subscribe((data) => {
+        if (data) {
+          this.fillFormForEdition(data);
+        }
+      }),
+    );
   }
 
   private fillFormForEdition({
@@ -180,7 +179,7 @@ export class AdmissionFormComponent
       },
       minWidth: '90vw',
       maxWidth: '95vw',
-      minHeight: '90vh'
+      minHeight: '90vh',
     });
 
     dialogRef
@@ -218,18 +217,22 @@ export class AdmissionFormComponent
         const res = await lastValueFrom(
           this.isEdition
             ? this.admissionService.update(this.resourceId, this.form.value)
-            : this.admissionService.register(this.form.value.patient_id, this.form.value)
+            : this.admissionService.register(
+                this.form.value.patient_id,
+                this.form.value,
+              ),
         );
         // @ts-ignore
-        this.snackbarService.openSnackBar(res.message as string,
+        this.snackbarService.openSnackBar(
+          res.message as string,
           'OK',
-          'success'
+          'success',
         );
         // @ts-ignore
         this.formResponse$.next({ ...res, status: true });
-      } catch (e) {
-        // @ts-ignore
-        const message = e?.error?.message ||
+      } catch (e: any) {
+        const message =
+          e?.error?.message ||
           (this.isEdition
             ? 'No fue posible realizar la edición'
             : 'No fue posible realizar el registro');
@@ -240,7 +243,7 @@ export class AdmissionFormComponent
   }
 
   private setPersonIfExists() {
-    if(this.patient) {
+    if (this.patient) {
       this.selectedPatient = this.patient;
       this.form.get('patient_id')?.setValue(this.patient._id);
     }

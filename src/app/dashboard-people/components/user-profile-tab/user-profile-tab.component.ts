@@ -9,7 +9,7 @@ import {
   Output,
   SimpleChanges,
 } from '@angular/core';
-import { lastValueFrom, Subscription } from 'rxjs';
+import { lastValueFrom, Subject, Subscription, takeUntil } from 'rxjs';
 import { Role } from '../../../core/enums/role.enum';
 import { Person } from '../../../shared/models/person.model';
 import { RoleTabHandler } from '../../../core/classes/role-tab-handler.class';
@@ -63,6 +63,7 @@ export class UserProfileTabComponent
   @Output() roleCompletion = new EventEmitter<boolean>();
 
   private roleSubscription!: Subscription;
+  private destroy$ = new Subject<void>();
 
   private readonly authService = inject(AuthService);
 
@@ -93,6 +94,9 @@ export class UserProfileTabComponent
     if (this.roleSubscription) {
       this.roleSubscription.unsubscribe();
     }
+    this.destroy$.next();
+    this.destroy$.complete();
+    this.subscriptions.forEach((subscription) => subscription.unsubscribe());
   }
 
   private setActivationStatus(): void {
@@ -165,7 +169,7 @@ export class UserProfileTabComponent
         message,
         confirmText,
         cancelText,
-      })
+      }).pipe(takeUntil(this.destroy$))
       .subscribe((confirmed) => {
         if (confirmed && actionConfirm) {
           actionConfirm();
@@ -181,7 +185,7 @@ export class UserProfileTabComponent
       width: '500px',
     });
 
-    dialogRef.afterClosed().subscribe((result) => {
+    dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((result) => {
       if (result?.status) {
         this.getRelation();
       }
@@ -196,7 +200,7 @@ export class UserProfileTabComponent
       width: '500px',
     });
 
-    dialogRef.afterClosed().subscribe((result) => {
+    dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((result) => {
       if (result?.status) {
         this.getRelation();
       }
@@ -211,7 +215,7 @@ export class UserProfileTabComponent
       width: '500px',
     });
 
-    dialogRef.afterClosed().subscribe((result) => {
+    dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((result) => {
       if (result?.status) {
         this.getRelation();
       }

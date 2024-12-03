@@ -47,7 +47,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
     MatSelectModule,
     MatChipsModule,
     MatIconModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
   ],
   templateUrl: './patient-form.component.html',
   styleUrl: './patient-form.component.css',
@@ -68,7 +68,7 @@ export class PatientFormComponent
     private fb: FormBuilder,
     router: Router,
     route: ActivatedRoute,
-    private patientService: PatientHttpService
+    private patientService: PatientHttpService,
   ) {
     super(patientService, route, router);
   }
@@ -86,12 +86,7 @@ export class PatientFormComponent
   }
 
   ngOnDestroy(): void {
-    if (this.formResponseSubscription) {
-      this.formResponseSubscription.unsubscribe();
-    }
-    if (this.roleDataSubscription) {
-      this.roleDataSubscription.unsubscribe();
-    }
+    this.subscriptions.forEach((subscription) => subscription.unsubscribe());
   }
 
   private setForm() {
@@ -123,16 +118,20 @@ export class PatientFormComponent
   }
 
   private subscribeToEvents() {
-    this.formResponseSubscription = this.formResponse$.subscribe((response) => {
-      if (response) {
-        this.formResponse.emit(response);
-      }
-    });
-    this.roleDataSubscription = this.roleDataFound$.subscribe((data) => {
-      if (data) {
-        this.fillFormForEdition(data);
-      }
-    });
+    this.subscriptions.push(
+      this.formResponse$.subscribe((response) => {
+        if (response) {
+          this.formResponse.emit(response);
+        }
+      }),
+    );
+    this.subscriptions.push(
+      this.roleDataFound$.subscribe((data) => {
+        if (data) {
+          this.fillFormForEdition(data);
+        }
+      }),
+    );
   }
 
   private fillFormForEdition({
@@ -147,11 +146,11 @@ export class PatientFormComponent
   }
 
   onCancelClick() {
-    if(this.isEdition || this.router.url.includes('detail')) {
+    if (this.isEdition || this.router.url.includes('detail')) {
       return this.cancelClicked.emit(true);
     }
 
-    this.onOmitClicked()
+    this.onOmitClicked();
   }
 
   async submit() {

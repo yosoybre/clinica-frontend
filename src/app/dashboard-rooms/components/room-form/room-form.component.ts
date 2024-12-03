@@ -55,7 +55,7 @@ export class RoomFormComponent
     private fb: FormBuilder,
     router: Router,
     route: ActivatedRoute,
-    roomService: RoomHttpService
+    roomService: RoomHttpService,
   ) {
     super(roomService, route, router);
   }
@@ -73,12 +73,7 @@ export class RoomFormComponent
   }
 
   ngOnDestroy(): void {
-    if (this.formResponseSubscription) {
-      this.formResponseSubscription.unsubscribe();
-    }
-    if (this.dataSubscription) {
-      this.dataSubscription.unsubscribe();
-    }
+    this.subscriptions.forEach((subscription) => subscription.unsubscribe());
   }
 
   private setForm() {
@@ -89,16 +84,20 @@ export class RoomFormComponent
   }
 
   private subscribeToEvents() {
-    this.formResponseSubscription = this.formResponse$.subscribe((response) => {
-      if (response) {
-        this.formResponse.emit(response);
-      }
-    });
-    this.dataSubscription = this.dataFound$.subscribe((data) => {
-      if (data) {
-        this.fillFormForEdition(data);
-      }
-    });
+    this.subscriptions.push(
+      this.formResponse$.subscribe((response) => {
+        if (response) {
+          this.formResponse.emit(response);
+        }
+      }),
+    );
+    this.subscriptions.push(
+      this.dataFound$.subscribe((data) => {
+        if (data) {
+          this.fillFormForEdition(data);
+        }
+      }),
+    );
   }
 
   private fillFormForEdition({ number, description }: Room): void {

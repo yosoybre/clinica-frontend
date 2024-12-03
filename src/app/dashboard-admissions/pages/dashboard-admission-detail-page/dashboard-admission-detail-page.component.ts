@@ -107,7 +107,7 @@ export class DashboardAdmissionDetailPageComponent
       },
     });
 
-    dialogRef.afterClosed().subscribe((result) => {
+    dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((result) => {
       if (result?.status) {
         this.getDetails(result?.data?._id);
       }
@@ -122,7 +122,7 @@ export class DashboardAdmissionDetailPageComponent
       minWidth: '50wh',
     });
 
-    dialogRef.afterClosed().subscribe((result) => {
+    dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((result) => {
       if (result?.status) {
         this.getDetails(result?.data?._id);
       }

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
@@ -13,6 +13,8 @@ import { DashboardBreadcrumbsComponent } from '../dashboard-breadcrumbs/dashboar
 import { MatDividerModule } from '@angular/material/divider';
 import { AuthService } from '../../../auth/services/auth.service';
 import { Profile } from '../../../shared/models/profile.model';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'app-dashboard-layout',
@@ -33,9 +35,10 @@ import { Profile } from '../../../shared/models/profile.model';
   templateUrl: './dashboard-layout.component.html',
   styleUrl: './dashboard-layout.component.scss',
 })
-export class DashboardLayoutComponent {
+export class DashboardLayoutComponent implements OnInit, OnDestroy {
   isSmallScreen = false;
   profile: Profile | null = null!;
+  private destroy$ = new Subject<void>();
 
   constructor(
     private breakpointObserver: BreakpointObserver,
@@ -46,7 +49,7 @@ export class DashboardLayoutComponent {
     this.profile = this.authService.userProfile;
 
     this.breakpointObserver
-      .observe([Breakpoints.Handset, Breakpoints.Tablet])
+      .observe([Breakpoints.Handset, Breakpoints.Tablet]).pipe(takeUntil(this.destroy$))
       .subscribe((result) => {
         this.isSmallScreen = result.matches;
 
@@ -61,6 +64,12 @@ export class DashboardLayoutComponent {
           }
         }
       });
+  }
+
+  ngOnDestroy(): void {
+    // Completa el Subject para liberar las suscripciones pendientes
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   public logout() {

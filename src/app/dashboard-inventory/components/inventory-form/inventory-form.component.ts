@@ -29,7 +29,7 @@ import { Inventory } from '../../../shared/models/inventory.model';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { ProductHttpService } from '../../../dashboard-products/services/product-http.service';
 import { Product } from '../../../shared/models/product.model';
-import { lastValueFrom, Observable, take } from 'rxjs';
+import { lastValueFrom, Observable, Subscription, take } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
 import { SelectableListModalComponent } from '../../../shared/components/selectable-list-modal/selectable-list-modal.component';
 import { Admission } from '../../../shared/models/admission.model';
@@ -91,12 +91,8 @@ export class InventoryFormComponent
   }
 
   ngOnDestroy(): void {
-    if (this.formResponseSubscription) {
-      this.formResponseSubscription.unsubscribe();
-    }
-    if (this.dataSubscription) {
-      this.dataSubscription.unsubscribe();
-    }
+    this.subscriptions.forEach((subscription) => subscription.unsubscribe());
+
   }
 
   private async getProduct(id: string): Promise<void> {
@@ -122,16 +118,16 @@ export class InventoryFormComponent
   }
 
   private subscribeToEvents() {
-    this.formResponseSubscription = this.formResponse$.subscribe((response) => {
+    this.subscriptions.push(this.formResponse$.subscribe((response) => {
       if (response) {
         this.formResponse.emit(response);
       }
-    });
-    this.dataSubscription = this.dataFound$.subscribe((data) => {
+    }));
+    this.subscriptions.push(this.dataFound$.subscribe((data) => {
       if (data) {
         this.fillFormForEdition(data);
       }
-    });
+    }));
   }
 
   private fillFormForEdition({
@@ -153,7 +149,8 @@ export class InventoryFormComponent
   }
 
   private subscribeToFormChanges() {
-    this.form.get('type')?.valueChanges.subscribe((type) => {
+    
+    const subscription = this.form.get('type')?.valueChanges.subscribe((type) => {
       const quantityControl = this.form.get('quantity');
 
       if (type === 'exit') {
@@ -176,6 +173,10 @@ export class InventoryFormComponent
       // Revalida el campo después de cambiar los validadores
       quantityControl?.updateValueAndValidity();
     });
+
+    this.subscriptions.push(
+      subscription as Subscription
+    );
   }
 
   openList(listType: 'admission') {

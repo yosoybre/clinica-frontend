@@ -73,12 +73,7 @@ export class ProductFormComponent
   }
 
   ngOnDestroy(): void {
-    if (this.formResponseSubscription) {
-      this.formResponseSubscription.unsubscribe();
-    }
-    if (this.dataSubscription) {
-      this.dataSubscription.unsubscribe();
-    }
+    this.subscriptions.forEach((subscription) => subscription.unsubscribe());
   }
 
   private setForm() {
@@ -92,16 +87,16 @@ export class ProductFormComponent
   }
 
   private subscribeToEvents() {
-    this.formResponseSubscription = this.formResponse$.subscribe((response) => {
+    this.subscriptions.push(this.formResponse$.subscribe((response) => {
       if (response) {
         this.formResponse.emit(response);
       }
-    });
-    this.dataSubscription = this.dataFound$.subscribe((data) => {
+    }));
+    this.subscriptions.push(this.dataFound$.subscribe((data) => {
       if (data) {
         this.fillFormForEdition(data);
       }
-    });
+    }));
   }
 
   private fillFormForEdition({

@@ -16,14 +16,14 @@ export class FormHandler<T> {
   protected snackbarService = inject(SnackbarService);
   protected confirmationDialogService = inject(ConfirmationDialogService);
   protected formResponse$ = new BehaviorSubject<FormResponse | null>(null);
-  protected formResponseSubscription!: Subscription;
-  protected dataSubscription!: Subscription;
+  protected subscriptions: Subscription[] = [];
+
   protected dataFound$ = new BehaviorSubject<T | null>(null);
 
   constructor(
     private service: any,
     protected route: ActivatedRoute,
-    protected router: Router
+    protected router: Router,
   ) {}
 
   get isLoading(): boolean {
@@ -43,18 +43,19 @@ export class FormHandler<T> {
         const res = await lastValueFrom(
           this.isEdition
             ? this.service.update(this.resourceId, this.form.value)
-            : this.service.create(this.form.value)
+            : this.service.create(this.form.value),
         );
         // @ts-ignore
         this.snackbarService.openSnackBar(res.message as string,
           'OK',
-          'success'
+          'success',
         );
         // @ts-ignore
         this.formResponse$.next({ ...res, status: true });
-      } catch (e) {
+      } catch (e: any) {
         // @ts-ignore
-        const message = e?.error?.message ||
+        const message =
+          e?.error?.message ||
           (this.isEdition
             ? 'No fue posible realizar la edición'
             : 'No fue posible realizar el registro');
@@ -81,7 +82,7 @@ export class FormHandler<T> {
       'Puede agregar los datos más adelante en el perfil de la persona. Para un correcto funcionamiento se recomienda completar el registro.',
       'Sí, omitir',
       'Voy a completarlo',
-      this.goToProfile
+      this.goToProfile,
     );
   }
 
@@ -94,19 +95,21 @@ export class FormHandler<T> {
     message: string,
     confirmText: string,
     cancelText: string,
-    actionConfirm: () => any
+    actionConfirm: () => any,
   ): void {
-    this.confirmationDialogService
-      .confirm({
-        title,
-        message,
-        confirmText,
-        cancelText,
-      })
-      .subscribe((confirmed) => {
-        if (confirmed && actionConfirm) {
-          actionConfirm();
-        }
-      });
+    this.subscriptions.push(
+      this.confirmationDialogService
+        .confirm({
+          title,
+          message,
+          confirmText,
+          cancelText,
+        })
+        .subscribe((confirmed) => {
+          if (confirmed && actionConfirm) {
+            actionConfirm();
+          }
+        }),
+    );
   }
 }

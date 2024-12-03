@@ -9,11 +9,7 @@ import {
 } from '@angular/core';
 import { PeopleFormHandler } from '../../../core/classes/people-form-handler.class';
 import { FormResponse } from '../../../shared/models/form-response.model';
-import {
-  FormBuilder,
-  FormsModule,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -43,82 +39,75 @@ import { ReceptionistHttpService } from '../../services/receptionist-http.servic
     MatIconModule,
   ],
   templateUrl: './receptionist-form.component.html',
-  styleUrl: './receptionist-form.component.css'
+  styleUrl: './receptionist-form.component.css',
 })
-export class ReceptionistFormComponent extends PeopleFormHandler<Receptionist>
-implements OnChanges
+export class ReceptionistFormComponent
+  extends PeopleFormHandler<Receptionist>
+  implements OnChanges
 {
-@Input() personId!: string;
-@Output() formResponse = new EventEmitter<FormResponse>();
-@Output() cancelClicked = new EventEmitter<boolean>();
-public medicalSpecialities: string[] = [];
+  @Input() personId!: string;
+  @Output() formResponse = new EventEmitter<FormResponse>();
+  @Output() cancelClicked = new EventEmitter<boolean>();
+  public medicalSpecialities: string[] = [];
 
-constructor(
-  private fb: FormBuilder,
-  router: Router,
-  route: ActivatedRoute,
-  private receptionistService: ReceptionistHttpService
-) {
-  super(receptionistService, route, router);
-}
-
-ngOnInit(): void {
-              // Este codigo salta el formulatio de Recepcionista 
-  this.formResponse.emit({status: true});
-  return;
-  this.setForm();
-  this.subscribeToEvents();
-}
-
-ngOnChanges({ personId }: SimpleChanges): void {
-  if (personId && this.personId) {
-    this.resourceId = this.personId;
-    this.init(Role.Receptionist);
+  constructor(
+    private fb: FormBuilder,
+    router: Router,
+    route: ActivatedRoute,
+    private receptionistService: ReceptionistHttpService,
+  ) {
+    super(receptionistService, route, router);
   }
-}
 
-ngOnDestroy(): void {
-  if (this.formResponseSubscription) {
-    this.formResponseSubscription.unsubscribe();
+  ngOnInit(): void {
+    // Este codigo salta el formulatio de Recepcionista
+    this.formResponse.emit({ status: true });
+    return;
+    this.setForm();
+    this.subscribeToEvents();
   }
-  if (this.roleDataSubscription) {
-    this.roleDataSubscription.unsubscribe();
-  }
-}
 
-private setForm() {
-  this.form = this.fb.group({
-    
-  });
-}
-
-
-
-private subscribeToEvents() {
-  this.formResponseSubscription = this.formResponse$.subscribe((response) => {
-    if (response) {
-      this.formResponse.emit(response);
+  ngOnChanges({ personId }: SimpleChanges): void {
+    if (personId && this.personId) {
+      this.resourceId = this.personId;
+      this.init(Role.Receptionist);
     }
-  });
-  this.roleDataSubscription = this.roleDataFound$.subscribe((data) => {
-    if (data) {
-      this.fillFormForEdition(data);
-    }
-  });
-}
-
-private fillFormForEdition({
-
-}: Receptionist): void {
-  //this.form.get('person_id')?.setValue(this.resourceId);
-  
-}
-
-onCancelClick() {
-  if (this.isEdition || this.router.url.includes('detail')) {
-    return this.cancelClicked.emit(true);
   }
 
-  this.onOmitClicked();
-}
+  ngOnDestroy(): void {
+    this.subscriptions.forEach((subscription) => subscription.unsubscribe());
+  }
+
+  private setForm() {
+    this.form = this.fb.group({});
+  }
+
+  private subscribeToEvents() {
+    this.subscriptions.push(
+      this.formResponse$.subscribe((response) => {
+        if (response) {
+          this.formResponse.emit(response);
+        }
+      }),
+    );
+    this.subscriptions.push(
+      this.roleDataFound$.subscribe((data) => {
+        if (data) {
+          this.fillFormForEdition(data);
+        }
+      }),
+    );
+  }
+
+  private fillFormForEdition({}: Receptionist): void {
+    //this.form.get('person_id')?.setValue(this.resourceId);
+  }
+
+  onCancelClick() {
+    if (this.isEdition || this.router.url.includes('detail')) {
+      return this.cancelClicked.emit(true);
+    }
+
+    this.onOmitClicked();
+  }
 }

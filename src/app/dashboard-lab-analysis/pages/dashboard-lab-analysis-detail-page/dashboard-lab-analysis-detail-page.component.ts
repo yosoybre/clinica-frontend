@@ -77,7 +77,7 @@ export class DashboardLabAnalysisDetailPageComponent
       },
     });
 
-    dialogRef.afterClosed().subscribe((result) => {
+    dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((result) => {
       if (result?.status) {
         this.getDetails(result?.data?._id);
       }

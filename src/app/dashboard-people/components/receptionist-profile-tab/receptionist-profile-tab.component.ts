@@ -67,5 +67,6 @@ export class ReceptionistProfileTabComponent
     if (this.roleSubscription) {
       this.roleSubscription.unsubscribe();
     }
+    this.subscriptions.forEach((subscription) => subscription.unsubscribe());
   }
 }

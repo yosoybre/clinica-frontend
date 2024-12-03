@@ -136,9 +136,8 @@ export class InventoryListComponent
   }
 
   private unsubscribe() {
-    if (this.queryParamsSubscription) {
-      this.queryParamsSubscription.unsubscribe();
-    }
+    this.subscriptions.forEach((subscription) => subscription.unsubscribe());
+
   }
 
   private setColumns() {

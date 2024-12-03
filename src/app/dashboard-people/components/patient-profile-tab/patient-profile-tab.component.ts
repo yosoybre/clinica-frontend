@@ -84,5 +84,6 @@ export class PatientProfileTabComponent
     if (this.roleSubscription) {
       this.roleSubscription.unsubscribe();
     }
+    this.subscriptions.forEach((subscription) => subscription.unsubscribe());
   }
 }

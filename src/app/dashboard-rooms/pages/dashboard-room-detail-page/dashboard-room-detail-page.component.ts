@@ -42,19 +42,20 @@ export class DashboardRoomDetailPageComponent implements OnInit, OnDestroy {
   room!: Room;
   private destroy$ = new Subject<void>();
   private readonly dialog = inject(MatDialog);
-  public showPeopleLinks = this.authService.validateSessionRole([Role.Admin])
+  public showPeopleLinks = this.authService.validateSessionRole([Role.Admin]);
 
   constructor(
     private readonly router: Router,
     private readonly snackbarService: SnackbarService,
-    private readonly roomService: RoomHttpService, private route: ActivatedRoute,
+    private readonly roomService: RoomHttpService,
+    private route: ActivatedRoute,
     private readonly location: Location,
     private readonly authService: AuthService,
   ) {}
 
   ngOnInit(): void {
     this.route.paramMap.pipe(takeUntil(this.destroy$)).subscribe((params) => {
-      this.getDetails(params.get('id') || '')
+      this.getDetails(params.get('id') || '');
     });
   }
 
@@ -69,22 +70,25 @@ export class DashboardRoomDetailPageComponent implements OnInit, OnDestroy {
   }
 
   public goBack() {
-this.location.back();
+    this.location.back();
   }
 
   public openFormEditionModal() {
     const dialogRef = this.dialog.open(FormModalComponent, {
       data: {
         id: this.room._id,
-        type: 'room'
+        type: 'room',
       },
     });
 
-    dialogRef.afterClosed().subscribe((result) => {
-      if (result?.status) {
-        this.getDetails(result?.data?._id);
-      }
-    });
+    dialogRef
+      .afterClosed()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((result) => {
+        if (result?.status) {
+          this.getDetails(result?.data?._id);
+        }
+      });
   }
 
   public get isLoading(): boolean {
@@ -93,9 +97,9 @@ this.location.back();
 
   private async getDetails(id: string): Promise<void> {
     try {
-      const res = await lastValueFrom(this.roomService.getById(id))
+      const res = await lastValueFrom(this.roomService.getById(id));
       this.room = res;
-    } catch(e) {
+    } catch (e) {
       // @ts-ignore
       const message = e?.error?.message || 'No fue posible obtener el detalle';
       this.snackbarService.openSnackBar(message, 'OK', 'error');

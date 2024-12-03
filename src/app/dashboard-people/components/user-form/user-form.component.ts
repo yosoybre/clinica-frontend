@@ -3,6 +3,7 @@ import {
   EventEmitter,
   Input,
   OnChanges,
+  OnDestroy,
   Output,
   SimpleChanges,
 } from '@angular/core';
@@ -20,7 +21,7 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Router, ActivatedRoute } from '@angular/router';
-import { lastValueFrom, Subscription } from 'rxjs';
+import { lastValueFrom, Subject, Subscription } from 'rxjs';
 import { FormResponse } from '../../../shared/models/form-response.model';
 import { AuthService } from '../../../auth/services/auth.service';
 import { MatOptionModule } from '@angular/material/core';
@@ -55,7 +56,7 @@ import { userCodeValidator } from '../../validators/user-code.validator';
 })
 export class UserFormComponent
   extends PeopleFormHandler<Person>
-  implements OnChanges
+  implements OnChanges, OnDestroy
 {
   @Input() personId: string = '';
   @Output() formResponse = new EventEmitter<FormResponse>();
@@ -63,6 +64,7 @@ export class UserFormComponent
 
   private loginMethodsSubscription!: Subscription;
   isPasswordVisible = false;
+  private destroy$ = new Subject<void>();
 
   public loginMethods = LOGIN_METHODS;
 
@@ -86,26 +88,27 @@ export class UserFormComponent
       this.resourceId = this.personId;
       this.init(Role.User);
     }
+
   }
 
   ngOnDestroy(): void {
-    if (this.formResponseSubscription) {
-      this.formResponseSubscription.unsubscribe();
-    }
+    this.subscriptions.forEach((subscription) => subscription.unsubscribe());
+
     if (this.loginMethodsSubscription) {
       this.loginMethodsSubscription.unsubscribe();
     }
-    if (this.roleDataSubscription) {
-      this.roleDataSubscription.unsubscribe();
-    }
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   private subscribeToEvents() {
-    this.formResponseSubscription = this.formResponse$.subscribe((response) => {
-      if (response) {
-        this.formResponse.emit(response);
-      }
-    });
+    this.subscriptions.push(
+      this.formResponse$.subscribe((response) => {
+        if (response) {
+          this.formResponse.emit(response);
+        }
+      }),
+    );
 
     // Suscribirse a los cambios en login_methods para gestionar campos adicionales
     // @ts-ignore
@@ -114,20 +117,23 @@ export class UserFormComponent
       ?.valueChanges.subscribe((methods: string[]) => {
         this.toggleConditionalFields(methods);
       });
-
   }
 
   private setForm() {
     this.form = this.fb.group({
       login_methods: [['code'], Validators.required],
-      code: ['', [Validators.pattern(/^\d{6}$/)], userCodeValidator(this.authService)], // Validación para un código de 6 dígitos
+      code: [
+        '',
+        [Validators.pattern(/^\d{6}$/)],
+        userCodeValidator(this.authService),
+      ], // Validación para un código de 6 dígitos
       email: ['', [Validators.email]],
       password: [''],
       person_id: [this.resourceId || '', Validators.required],
     });
 
-    if(!this.isEdition) {
-      this.setDefaultValuesForCreation()
+    if (!this.isEdition) {
+      this.setDefaultValuesForCreation();
     } else {
       // Set Values for edition
     }
@@ -176,11 +182,10 @@ export class UserFormComponent
   }
 
   onCancelClick() {
-    if(this.isEdition || this.router.url.includes('detail')) {
+    if (this.isEdition || this.router.url.includes('detail')) {
       return this.cancelClicked.emit(true);
     }
 
-    this.onOmitClicked()
+    this.onOmitClicked();
   }
 }
-
