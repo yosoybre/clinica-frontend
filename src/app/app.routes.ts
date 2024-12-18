@@ -27,6 +27,9 @@ import { DashboardLabAnalysisPageComponent } from './dashboard-lab-analysis/page
 import { DashboardLabAnalysisCreatePageComponent } from './dashboard-lab-analysis/pages/dashboard-lab-analysis-create-page/dashboard-lab-analysis-create-page.component';
 import { DashboardLabAnalysisDetailPageComponent } from './dashboard-lab-analysis/pages/dashboard-lab-analysis-detail-page/dashboard-lab-analysis-detail-page.component';
 import { DashboardAccessDeniedComponent } from './dashboard/pages/dashboard-access-denied/dashboard-access-denied.component';
+import { DashboardSaleListPageComponent } from './dashboard-sales/pages/dashboard-sale-list-page/dashboard-sale-list-page.component';
+import { DashboardSaleCreatePageComponent } from './dashboard-sales/pages/dashboard-sale-create-page/dashboard-sale-create-page.component';
+import { DashboardSaleDetailPageComponent } from './dashboard-sales/pages/dashboard-sale-detail-page/dashboard-sale-detail-page.component';
 
 export const routes: Routes = [
   {
@@ -279,7 +282,10 @@ export const routes: Routes = [
           {
             path: 'list',
             component: DashboardRoomPageComponent,
-            data: { breadcrumb: 'Lista', allowedRoles: [Role.Admin, Role.Nurse] },
+            data: {
+              breadcrumb: 'Lista',
+              allowedRoles: [Role.Admin, Role.Nurse],
+            },
             canActivate: [roleGuard],
           },
           {
@@ -314,13 +320,19 @@ export const routes: Routes = [
           {
             path: 'list',
             component: DashboardAdmissionListPageComponent,
-            data: { breadcrumb: 'Lista', allowedRoles: [Role.Admin, Role.Nurse, Role.Receptionist] },
+            data: {
+              breadcrumb: 'Lista',
+              allowedRoles: [Role.Admin, Role.Nurse, Role.Receptionist],
+            },
             canActivate: [roleGuard],
           },
           {
             path: 'create',
             component: DashboardAdmissionCreatePageComponent,
-            data: { breadcrumb: 'Nueva Admisión', allowedRoles: [Role.Admin, Role.Receptionist] },
+            data: {
+              breadcrumb: 'Nueva Admisión',
+              allowedRoles: [Role.Admin, Role.Receptionist],
+            },
             canActivate: [roleGuard],
           },
           {
@@ -398,7 +410,10 @@ export const routes: Routes = [
           {
             path: 'list',
             component: DashboardOrdersPageComponent,
-            data: { breadcrumb: 'Lista', allowedRoles: [Role.Admin, Role.Nurse, Role.Cashier] },
+            data: {
+              breadcrumb: 'Lista',
+              allowedRoles: [Role.Admin, Role.Nurse, Role.Cashier],
+            },
             canActivate: [roleGuard],
           },
           {
@@ -459,6 +474,44 @@ export const routes: Routes = [
             component: DashboardLabAnalysisDetailPageComponent,
             data: {
               breadcrumb: 'Detalle de Análisis',
+              allowedRoles: [Role.Admin],
+            },
+            canActivate: [roleGuard],
+          },
+        ],
+      },
+      {
+        path: 'sales',
+        data: { breadcrumb: 'Ventas / Cobros' },
+        children: [
+          {
+            path: '',
+            redirectTo: 'list',
+            pathMatch: 'full',
+          },
+          {
+            path: 'list',
+            component: DashboardSaleListPageComponent,
+            data: {
+              breadcrumb: 'Lista',
+              allowedRoles: [Role.Admin],
+            },
+            canActivate: [roleGuard],
+          },
+          {
+            path: 'create',
+            component: DashboardSaleCreatePageComponent,
+            data: {
+              breadcrumb: 'Nuevo Cobro',
+              allowedRoles: [Role.Admin],
+            },
+            canActivate: [roleGuard],
+          },
+          {
+            path: ':id/detail',
+            component: DashboardSaleDetailPageComponent,
+            data: {
+              breadcrumb: 'Detalle de Venta / Cobro',
               allowedRoles: [Role.Admin],
             },
             canActivate: [roleGuard],

@@ -159,6 +159,24 @@ export class SideMenuComponent {
         },
       ],
     },
+    {
+      title: 'Caja',
+      icon: 'attach_money',
+      path: '',
+      expanded:
+        this.router.url.includes('sale'),
+      hide: !this.authService.validateSessionRole([
+        Role.Admin,
+      ]),
+      subItems: [
+        {
+          title: 'Ventas / Cobros',
+          icon: 'payments',
+          path: 'dashboard/sales/list',
+          hide: !this.authService.validateSessionRole([Role.Admin]),
+        },
+      ],
+    },
   ];
 
   constructor(

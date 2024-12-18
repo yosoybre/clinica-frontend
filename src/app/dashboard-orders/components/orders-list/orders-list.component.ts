@@ -128,7 +128,7 @@ export class OrdersListComponent
 
   private setColumns() {
     this.columns = [
-      { column: 'folio', label: 'folio', sortable: true },
+      { column: 'folio', label: 'Folio', sortable: true },
       {
         column: 'status',
         label: 'Estatus',

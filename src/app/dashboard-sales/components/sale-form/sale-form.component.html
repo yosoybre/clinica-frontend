@@ -1,0 +1,257 @@
+@if (form && !isLoading) {
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="container">
+    <div class="row">
+      <div
+        class="col-12 mb-4 d-flex align-items-center justify-content-between"
+      >
+        <span>
+          <span class="fw-bold"
+            ><span class="h4">Admisión</span> <br />
+            <small class="text-muted">(Opcional)</small></span
+          >
+        </span>
+
+        <button mat-stroked-button type="button" (click)="openAdmissionList()">
+          {{
+            form?.get("admissionId")?.value
+              ? "Seleccionar otra admisión"
+              : "Seleccionar admisión"
+          }}
+        </button>
+      </div>
+
+      @if (admission) {
+        <div class="col-12 my-3">
+          <div class="alert alert-primary w-100" role="alert">
+            <div class="w-100 fw-bold">
+              Datos de la admisión
+              <mat-divider class="my-2"></mat-divider>
+            </div>
+            <div class="w-100">
+              <span class="fw-bold">Paciente:</span>
+              {{ admission.patient_id.full_name }} <br />
+              <span class="fw-bold">Habitación:</span>
+              {{ admission.room_id.number }} <br />
+              <span class="fw-bold">Médico asignado:</span>
+              {{ admission.doctor_id.full_name }} <br />
+              <span class="fw-bold">Fecha de admisión:</span>
+              {{ admission.admissioned_at | date: "dd/MM/yyyy" }}
+              {{ admission.admissioned_time | date: "HH:mm" }} <br />
+              @if (admission.status === "finished") {
+                <span class="fw-bold">Fecha de alta:</span>
+                {{ admission.finished_at | date: "dd/MM/yyyy" }}
+                {{ admission.finished_time | date: "HH:mm" }} <br />
+              }
+            </div>
+          </div>
+        </div>
+      } @else {
+        <div class="col-12 my-3">Ninguna admisión seleccionada</div>
+      }
+
+      <div class="col-12 mb-4">
+        <mat-divider></mat-divider>
+      </div>
+    </div>
+
+    @if (admission) {
+      @if (saleCheckout) {
+        <div class="w-100 h3 fw-bold mb-3">Detalle de la cuenta</div>
+        <div class="row my-2">
+          <div class="col-12">
+            <table class="table table-striped">
+              <thead>
+                <tr>
+                  <th scope="col">Cantidad</th>
+                  <th scope="col">Producto / Análisis / Medicamento</th>
+                  <th scope="col">Precio unitario</th>
+                  <th scope="col">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of saleCheckout?.items; track $index) {
+                  <tr>
+                    <th>{{ item.quantity }}</th>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.unit_price | currency: "MXN" }}</td>
+                    <td>{{ item.total | currency: "MXN" }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          @if (saleCheckout.totalAmount) {
+            <div class="col-12 text-end mb-3">
+              <span class="h5">Total de la cuenta</span> <br />
+              <span class="h3">{{
+                saleCheckout.totalAmount | currency: "MXN"
+              }}</span>
+              <br />
+            </div>
+          }
+        </div>
+      }
+
+      <div
+        formArrayName="paymentMethods"
+        class="row"
+        *ngIf="saleCheckout?.items?.length"
+      >
+        <div class="w-100 h3 fw-bold mb-3">Métodos de pago</div>
+
+        <div
+          *ngFor="let paymentMethod of paymentMethods.controls; let i = index"
+          [formGroupName]="i"
+          class="col-12 mb-3"
+        >
+          <div class="row align-items-center">
+            <!-- Método de Pago -->
+            <div class="col-md-5 col-12">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Método de pago</mat-label>
+                <mat-select formControlName="method">
+                  <mat-option value="cash">Efectivo</mat-option>
+                  <mat-option value="credit_card"
+                    >Tarjeta de crédito</mat-option
+                  >
+                  <mat-option value="debit_card">Tarjeta de débito</mat-option>
+                  <mat-option value="transfer">Transferencia</mat-option>
+                </mat-select>
+                <mat-error
+                  *ngIf="paymentMethod.get('method')?.hasError('required')"
+                >
+                  El método de pago es requerido
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <!-- Monto -->
+            <div class="col-md-5 col-10">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Monto a pagar</mat-label>
+                <input
+                  matInput
+                  type="number"
+                  formControlName="amount"
+                  placeholder="0.00"
+                />
+                <mat-error
+                  *ngIf="paymentMethod.get('amount')?.hasError('required')"
+                >
+                  El monto es requerido
+                </mat-error>
+                <mat-error *ngIf="paymentMethod.get('amount')?.hasError('min')">
+                  El monto debe ser mayor a cero
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <!-- Botón para eliminar un método de pago -->
+            <div class="col-md-2 col-2 text-end">
+              <button
+                mat-icon-button
+                color="warn"
+                type="button"
+                (click)="removePaymentMethod(i)"
+                *ngIf="paymentMethods.length > 1"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botón para agregar un método de pago -->
+      <div class="row mb-4">
+        <div class="col-12 text-end">
+          <button
+            mat-button
+            color="primary"
+            type="button"
+            (click)="addPaymentMethod()"
+          >
+            <mat-icon>add</mat-icon> Agregar otro método de pago
+          </button>
+        </div>
+      </div>
+
+        <div class="col-12 mt-4 mb-4">
+        <div class="w-100 h3 fw-bold mb-3">Resumen del Pago</div>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span
+              ><strong>Monto Total:</strong> ${{
+                saleCheckout?.totalAmount | number: "1.2-2"
+              }}</span
+            >
+            <span
+              ><strong>Asignado:</strong> ${{
+                assignedAmount | number: "1.2-2"
+              }}</span
+            >
+            <span
+              ><strong>Pendiente:</strong> ${{
+                remainingAmount | number: "1.2-2"
+              }}</span
+            >
+          </div>
+
+          <div class="progress" style="height: 30px">
+            <!-- Asignado -->
+            <div
+              class="progress-bar bg-success"
+              role="progressbar"
+              [style.width.%]="assignedPercentage"
+              [attr.aria-valuenow]="assignedAmount"
+              [attr.aria-valuemin]="0"
+              [attr.aria-valuemax]="saleCheckout?.totalAmount || 0"
+            >
+              Asignado: {{ assignedPercentage | number: "1.0-0" }}%
+            </div>
+
+            <!-- Pendiente -->
+            <div
+              class="progress-bar bg-warning"
+              role="progressbar"
+              [style.width.%]="remainingPercentage"
+              [attr.aria-valuenow]="remainingAmount"
+              [attr.aria-valuemin]="0"
+              [attr.aria-valuemax]="saleCheckout?.totalAmount || 0"
+            >
+              Pendiente: {{ remainingPercentage | number: "1.0-0" }}%
+            </div>
+          </div>
+        </div>
+      </div>
+
+      
+    }
+
+    <div class="row">
+      <div class="col-12 text-end">
+        <button
+          mat-stroked-button
+          type="button"
+          [disabled]="isLoading"
+          (click)="onCancelClick()"
+        >
+          Cancelar
+        </button>
+        &nbsp;
+
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          [disabled]="form.invalid || isLoading"
+        >
+          {{ resourceId ? "Editar" : "Guardar" }}
+        </button>
+      </div>
+    </div>
+  </form>
+} @else {
+  <div class="spinner-container">
+    <mat-spinner></mat-spinner>
+  </div>
+}
