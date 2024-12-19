@@ -1,0 +1,54 @@
+<div class="w-100 mb-2">
+  <button mat-button (click)="goBack()">
+    <mat-icon>arrow_back</mat-icon> Regresar
+  </button>
+</div>
+
+<mat-card>
+  <mat-card-header>
+    <div class="table-title mb-3">Editar Orden Completada</div>
+  </mat-card-header>
+  <mat-card-content>
+    @if (orderId) {
+      <div class="row my-3">
+        <div class="col-12">
+          <div class="w-100 alert alert-warning">
+            Esta es una orden ya completada. Sólo el administrador puede agregar
+            productos faltantes. Una vez guardadas estas modificaciones, los
+            productos o medicamentos serán descontados del inventario.
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-12 mb-4">
+          <span class="fw-bold h4">Productos / Medicamentos </span><br />
+          <app-order-products-form
+            [products]="products"
+          ></app-order-products-form>
+        </div>
+
+        <div class="col-12 text-end">
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="isLoading"
+              (click)="goBack()"
+            >
+              Cancelar
+            </button>
+            &nbsp;
+    
+            <button
+              mat-flat-button
+              color="primary"
+              type="button"
+              (click)="submitProducts()"
+              [disabled]="form.invalid || isLoading || saving"
+            >
+              {{"Guardar" }}
+            </button>
+          </div>
+      </div>
+    }
+  </mat-card-content>
+</mat-card>

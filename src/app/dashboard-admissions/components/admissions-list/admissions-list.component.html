@@ -188,6 +188,10 @@
   <app-general-status [status]="row.status"></app-general-status>
 </ng-template>
 
+<ng-template #paymentStatusTemplate let-row>
+  <app-general-status [status]="row.payment_status"></app-general-status>
+</ng-template>
+
 <ng-template #actionsTemplate let-row>
   <button mat-icon-button [matMenuTriggerFor]="menu">
     <mat-icon>more_vert</mat-icon>

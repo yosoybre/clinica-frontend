@@ -53,7 +53,31 @@ export class GeneralStatusComponent implements OnInit {
       'canceled': {
         label: 'Cancelada',
         badgeClass: 'bg-danger'
-      }
+      },
+      'cash': {
+        label: 'Efectivo',
+        badgeClass: 'bg-success'
+      },
+      'debit_card': {
+        label: 'Tarjeta de débito',
+        badgeClass: 'bg-warning'
+      },
+      'credit_card': {
+        label: 'Tarjeta de crédito',
+        badgeClass: 'bg-secondary'
+      },
+      'transfer': {
+        label: 'Transferencia',
+        badgeClass: 'bg-info'
+      },
+      'paid': {
+        label: 'Pagado',
+        badgeClass: 'bg-success'
+      },
+      'unpaid': {
+        label: 'Sin pagar',
+        badgeClass: 'bg-secondary'
+      },
     }
 
     let data = catalog[this.status || ''];

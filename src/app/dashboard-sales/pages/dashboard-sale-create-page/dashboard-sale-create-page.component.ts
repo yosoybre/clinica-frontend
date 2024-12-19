@@ -39,6 +39,7 @@ export class DashboardSaleCreatePageComponent {
   }
 
   private navigateToProfile(resourceId: string) {
+    
     this.router.navigate(['dashboard', 'sales', resourceId, 'detail']);
   }
 }

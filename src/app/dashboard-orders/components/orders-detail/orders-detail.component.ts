@@ -1,4 +1,4 @@
-import { CommonModule, Location } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import {
   Component,
   inject,
@@ -15,10 +15,9 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RouterModule, Router, ActivatedRoute } from '@angular/router';
-import { Subject, takeUntil, lastValueFrom } from 'rxjs';
+import { Subject, lastValueFrom } from 'rxjs';
 import { AdmissionsListComponent } from '../../../dashboard-admissions/components/admissions-list/admissions-list.component';
 import { OrderHttpService } from '../../../dashboard-orders/services/order-http.service';
-import { FormModalComponent } from '../../../shared/components/form-modal/form-modal.component';
 import { GeneralStatusComponent } from '../../../shared/components/general-status/general-status.component';
 import {
   Order,

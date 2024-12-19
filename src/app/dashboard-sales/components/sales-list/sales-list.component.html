@@ -21,7 +21,7 @@
           appearance="outline"
           class="table-search-input w-100 w-md-50 mb-2 mb-md-0"
         >
-          <mat-label>Buscar por número...</mat-label>
+          <mat-label>Buscar por nombre del paciente...</mat-label>
           <input
             matInput
             type="text"
@@ -134,8 +134,22 @@
     {{ row._id | shortId }}
   </ng-template>
   
-  <ng-template #numberTemplate let-row>
-    {{ row.number }}
+  <ng-template #patientTemplate let-row>
+    @if (hasAdminRole) {
+      <a
+        routerLink="/dashboard/people/{{ row.admission_id.patient_id._id }}/detail"
+        > {{ row.admission_id.patient_id.full_name }}</a
+      >
+    } @else {
+      {{ row.admission_id.patient_id.full_name }}
+    }
+   
+  </ng-template>
+
+  <ng-template #totalAmountTemplate let-row>
+    <div class="fw-bold">
+      {{ row.total_amount | currency: 'MXN' }}
+    </div>
   </ng-template>
   
   <ng-template #createdAtTemplate let-row>
@@ -159,6 +173,7 @@
         <mat-icon>visibility</mat-icon> Ver detalles
       </a>
       <button
+      [hidden]="true"
       *appHasRole="['admin']"
         (click)="confirmDelete(row)"
         mat-menu-item

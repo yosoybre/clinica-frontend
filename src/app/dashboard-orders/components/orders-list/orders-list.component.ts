@@ -71,6 +71,8 @@ export class OrdersListComponent
   createdByTemplate!: TemplateRef<any>;
   @ViewChild('statusTemplate', { static: true })
   statusTemplate!: TemplateRef<any>;
+  @ViewChild('paymentStatusTemplate', { static: true })
+  paymentStatusTemplate!: TemplateRef<any>;
   @ViewChild('createdAtTemplate', { static: true })
   createdAtTemplate!: TemplateRef<any>;
   @ViewChild('actionsTemplate', { static: true })
@@ -135,6 +137,16 @@ export class OrdersListComponent
         sortable: true,
         template: this.statusTemplate,
       },
+      ...(this.authService.validateSessionRole([Role.Admin])
+      ? [
+          {
+            column: 'payment_status',
+            label: 'Estatus del pago',
+            sortable: true,
+            template: this.paymentStatusTemplate,
+          },
+        ]
+      : []),
       ...(this.authService.validateSessionRole([Role.Admin])
         ? [
             {
@@ -227,7 +239,7 @@ export class OrdersListComponent
   };
 
   confirmDelete(order: Order): void {
-    if (order.status === 'pending') {
+    if (order.status === 'completed') {
       return;
     }
 

@@ -21,6 +21,8 @@ import { Sale } from '../../../shared/models/sale.model';
 import { ShortIdPipe } from '../../../shared/pipes/short-id.pipe';
 import { SnackbarService } from '../../../shared/services/snackbar.service';
 import { SaleHttpService } from '../../services/sale-http.service';
+import { AuthService } from '../../../auth/services/auth.service';
+import { Role } from '../../../core/enums/role.enum';
 
 @Component({
   selector: 'app-sales-list',
@@ -51,10 +53,10 @@ export class SalesListComponent extends ListHandler<Sale>
 implements OnInit, OnDestroy
 {
 @ViewChild('idTemplate', { static: true }) idTemplate!: TemplateRef<any>;
-@ViewChild('numberTemplate', { static: true })
-numberTemplate!: TemplateRef<any>;
-@ViewChild('statusTemplate', { static: true })
-statusTemplate!: TemplateRef<any>;
+@ViewChild('patientTemplate', { static: true })
+patientTemplate!: TemplateRef<any>;
+@ViewChild('totalAmountTemplate', { static: true })
+totalAmountTemplate!: TemplateRef<any>;
 @ViewChild('createdAtTemplate', { static: true })
 createdAtTemplate!: TemplateRef<any>;
 @ViewChild('actionsTemplate', { static: true })
@@ -68,12 +70,14 @@ actionsTemplate!: TemplateRef<any>;
 
 override data$!: Observable<Sale[]>;
 currentSaleSelected: Sale | null = null;
+public hasAdminRole = this.authService.validateSessionRole([Role.Admin]);
 
 constructor(
   private readonly saleService: SaleHttpService,
   route: ActivatedRoute,
   router: Router,
   private readonly snackbarService: SnackbarService,
+  private readonly authService: AuthService,
 ) {
   super(saleService, route, router);
   this.limit = 50;
@@ -97,14 +101,9 @@ private unsubscribe() {
 
 private setColumns() {
   this.columns = [
-    { column: '_id', label: 'ID', sortable: true, template: this.idTemplate },
-    { column: 'number', label: 'Número', sortable: true },
-    {
-      column: 'status',
-      label: 'Estatus',
-      sortable: true,
-      template: this.statusTemplate,
-    },
+    { column: '_id', label: 'ID', sortable: false, template: this.idTemplate },
+    { column: 'patient_name', label: 'Paciente', sortable: false, template: this.patientTemplate },
+    { column: 'total_amount', label: 'Monto total', sortable: true, template: this.totalAmountTemplate },
     {
       column: 'createdAt',
       label: 'Fecha de registro',
@@ -136,12 +135,13 @@ private setFilters(): void {
 
 
   this.filters = {
-    $or: [{ number: { $regex: '{SEARCH_TERM}', $options: 'i' } }],
+    /*$or: [{ "admission_id.patient_id.full_name": { $regex: '{SEARCH_TERM}', $options: 'i' } }],
+    
     $and: [
       {
         $or: [{ deleted: { $exists: false } }, { deleted: false }],
       },
-    ],
+    ],*/
   };
 
   this.updateQueryParams();

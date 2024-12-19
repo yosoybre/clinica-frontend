@@ -155,6 +155,10 @@
   <app-general-status [status]="row.status"></app-general-status>
 </ng-template>
 
+<ng-template #paymentStatusTemplate let-row>
+  <app-general-status [status]="row.payment_status"></app-general-status>
+</ng-template>
+
 <ng-template #actionsTemplate let-row>
   <button mat-icon-button [matMenuTriggerFor]="menu">
     <mat-icon>more_vert</mat-icon>
@@ -186,6 +190,7 @@
     }
 
     <button
+    [hidden]="true"
       *appHasRole="['admin']"
       (click)="confirmDelete(row)"
       mat-menu-item
@@ -194,7 +199,7 @@
           ? 'No se puede eliminar una orden que no está pendiente o creada'
           : 'Eliminar'
       }}"
-      [disabled]="row.status !== 'pending' && row.status !== 'created'"
+      [disabled]="row.status === 'pending' && row.status === 'created'"
     >
       <mat-icon>delete</mat-icon> Eliminar
     </button>

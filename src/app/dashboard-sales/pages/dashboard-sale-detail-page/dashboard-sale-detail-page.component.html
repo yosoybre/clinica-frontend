@@ -1,1 +1,151 @@
-<p>dashboard-sale-detail-page works!</p>
+<div class="w-100 mb-2">
+  <button mat-button (click)="goBack()">
+    <mat-icon>arrow_back</mat-icon> Regresar
+  </button>
+</div>
+
+<mat-card>
+  <mat-card-header>
+    <div class="table-title mb-3">Detalle de Venta / Cobro</div>
+  </mat-card-header>
+  <mat-card-content>
+    @if (!isLoading && sale) {
+      <div class="row">
+        <div class="col-12 col-md-4 col-lg-3">
+          <div class="w-100 mb-2">
+            <span class="fw-bold">ID</span> <br />
+            <span>{{ sale._id | shortId }}</span>
+          </div>
+          <div class="w-100 mb-2">
+            <span class="fw-bold">Paciente</span> <br />
+            <span>
+              @if (hasAdminRole) {
+                <a
+                  routerLink="/dashboard/people/{{
+                    sale.admission_id['patient_id']._id
+                  }}/detail"
+                >
+                  {{ sale.admission_id["patient_id"].full_name }}</a
+                >
+              } @else {
+                {{ sale.admission_id["patient_id"].full_name }}
+              }
+            </span>
+          </div>
+
+          <div class="w-100 mb-2">
+            <span class="fw-bold">Admisión</span> <br />
+            <span>
+              @if (hasAdminRole) {
+                <a
+                  routerLink="/dashboard/admissions/{{
+                    sale.admission_id['_id']
+                  }}/detail"
+                >
+                  {{ sale.admission_id['_id'] | shortId}}</a
+                >
+              } @else {
+                {{ sale.admission_id['_id'] | shortId }}
+              }
+            </span>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-8 col-lg-9 divide-left">
+            <mat-divider class="my-3 d-lg-none"></mat-divider>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <!-- Título alineado a la izquierda -->
+              <div class="h3 fw-bold">Ticket de cobro</div>
+          
+              <!-- Botón de menú alineado a la derecha -->
+              <button mat-flat-button color="primary" [matMenuTriggerFor]="printMenu">
+                <mat-icon class="me-2">download</mat-icon> Descargar ticket
+              </button>
+          
+              <!-- Menú desplegable -->
+              <mat-menu #printMenu="matMenu">
+                <button mat-menu-item (click)="downloadReport('pdf')">
+                  <mat-icon>picture_as_pdf</mat-icon>
+                  <span>PDF</span>
+                </button>
+                <button mat-menu-item (click)="downloadReport('excel')" [hidden]="true">
+                  <mat-icon>grid_on</mat-icon>
+                  <span>Excel</span>
+                </button>
+              </mat-menu>
+            </div>
+
+            <div class="w-100">
+              <div class="h5 fw-bold">Método(s) de pago</div>
+
+              <div class="w-50 mb-3">
+                <table class="table table-striped">
+                    <thead>
+                      <tr>
+                        <th scope="col">Método de pago</th>
+                        <th scope="col">Cantidad cubierta</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (item of sale.payment_methods; track $index) {
+                        <tr>
+                          <th>
+                            <app-general-status [status]="item.method"></app-general-status>
+                          </th>
+                          <td>{{ item.amount | currency: 'MXN' }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              
+
+            <div class="w-100 mt-5">
+              <div class="h5 fw-bold">Detalle de cuenta</div>
+
+                <div class="row my-2">
+                    <div class="col-12">
+                      <table class="table table-striped">
+                        <thead>
+                          <tr>
+                            <th scope="col">Cantidad</th>
+                            <th scope="col">Producto / Análisis / Medicamento</th>
+                            <th scope="col">Precio unitario</th>
+                            <th scope="col">Total</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          @for (item of sale?.items; track $index) {
+                            <tr>
+                              <th>{{ item.quantity }}</th>
+                              <td>{{ item.name }}</td>
+                              <td>{{ item.unit_price | currency: "MXN" }}</td>
+                              <td>{{ item.total | currency: "MXN" }}</td>
+                            </tr>
+                          }
+                        </tbody>
+                      </table>
+                    </div>
+          
+                    <div class="col-12 text-end mb-3">
+                        <span class="h5">Total de la cuenta</span> <br />
+                        <span class="h3">{{
+                          sale.total_amount | currency: "MXN"
+                        }}</span>
+                        <br />
+                      </div>
+                  </div>
+            </div>
+          </div>
+
+          
+      </div>
+    } @else {
+      <div class="spinner-container">
+        <mat-spinner></mat-spinner>
+      </div>
+    }
+  </mat-card-content>
+</mat-card>

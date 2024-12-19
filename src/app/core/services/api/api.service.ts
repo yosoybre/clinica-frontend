@@ -18,11 +18,19 @@ export class ApiService {
     });
   }
 
-  get<T>(endpoint: string, options?: { params?: HttpParams }): Observable<T> {
-    return this.http.get<T>(`${this.baseUrl}/${endpoint}`, {
+  get<T>(endpoint: string, options?: { params?: HttpParams, responseType?: string }): Observable<T> {
+    const httpOptions: any = {
       headers: this.createHeaders(),
       params: options?.params,  // Incluye `params` en la solicitud si están definidos
-    });
+    };
+  
+    // Solo agrega responseType si se pasa en las opciones
+    if (options?.responseType) {
+      httpOptions.responseType = options.responseType;
+    }
+  
+    // @ts-ignore
+    return this.http.get<T>(`${this.baseUrl}/${endpoint}`, httpOptions);
   }
 
   post<T>(endpoint: string, body: any): Observable<T> {

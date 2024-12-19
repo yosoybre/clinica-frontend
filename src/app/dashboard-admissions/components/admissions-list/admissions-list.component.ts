@@ -1,4 +1,13 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  TemplateRef,
+  ViewChild,
+} from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Observable, lastValueFrom } from 'rxjs';
 import { ListHandler } from '../../../core/classes/list-handler.class';
@@ -27,7 +36,8 @@ import { HasRoleDirective } from '../../../auth/directives/has-role.directive';
 @Component({
   selector: 'app-admissions-list',
   standalone: true,
-  imports: [CommonModule,
+  imports: [
+    CommonModule,
     MatProgressSpinnerModule,
     MatButtonModule,
     MatIconModule,
@@ -42,7 +52,9 @@ import { HasRoleDirective } from '../../../auth/directives/has-role.directive';
     MatMenuModule,
     RouterModule,
     GeneralStatusComponent,
-    MatTooltipModule, HasRoleDirective],
+    MatTooltipModule,
+    HasRoleDirective,
+  ],
   templateUrl: './admissions-list.component.html',
   styleUrl: './admissions-list.component.css',
 })
@@ -63,6 +75,8 @@ export class AdmissionsListComponent
   finishedAtTemplate!: TemplateRef<any>;
   @ViewChild('statusTemplate', { static: true })
   statusTemplate!: TemplateRef<any>;
+  @ViewChild('paymentStatusTemplate', { static: true })
+  paymentStatusTemplate!: TemplateRef<any>;
   @ViewChild('actionsTemplate', { static: true })
   actionsTemplate!: TemplateRef<any>;
 
@@ -87,13 +101,13 @@ export class AdmissionsListComponent
     route: ActivatedRoute,
     router: Router,
     private readonly snackbarService: SnackbarService,
-    private readonly authService: AuthService
+    private readonly authService: AuthService,
   ) {
     super(admissionService, route, router);
   }
 
   ngOnInit(): void {
-    this.setPaginationSettings()
+    this.setPaginationSettings();
     this.init();
     this.setColumns();
     this.setFilters();
@@ -106,13 +120,10 @@ export class AdmissionsListComponent
 
   private unsubscribe() {
     this.subscriptions.forEach((subscription) => subscription.unsubscribe());
-
   }
 
-  
-
   private setPaginationSettings() {
-    if(this.pagination?.limit) {
+    if (this.pagination?.limit) {
       this.limit = this.pagination.limit;
     }
 
@@ -146,6 +157,16 @@ export class AdmissionsListComponent
         sortable: true,
         template: this.statusTemplate,
       },
+      ...(this.hasRoleAdmin
+        ? [
+            {
+              column: 'payment_status',
+              label: 'Estatus del pago',
+              sortable: true,
+              template: this.paymentStatusTemplate,
+            },
+          ]
+        : []),
       {
         column: 'admissioned_at',
         label: 'Fecha de admisión',
@@ -172,14 +193,14 @@ export class AdmissionsListComponent
   }
 
   private setFilters(): void {
-    const extraFilters = this.filter || {}
+    const extraFilters = this.filter || {};
 
     this.filters = {
-      status: { $ne: "deleted" },
-      ...(this.patientId ? {patient_id: this.patientId} : {}),
-      ...(this.doctorId ? {doctor_id: this.doctorId} : {}),
-      ...(this.roomId ? {room_id: this.roomId} : {}),
-      ...extraFilters
+      status: { $ne: 'deleted' },
+      ...(this.patientId ? { patient_id: this.patientId } : {}),
+      ...(this.doctorId ? { doctor_id: this.doctorId } : {}),
+      ...(this.roomId ? { room_id: this.roomId } : {}),
+      ...extraFilters,
     };
 
     this.updateQueryParams();
@@ -191,7 +212,7 @@ export class AdmissionsListComponent
       'Antes de crear un registro, por favor verifique que no existe, esta confirmación ayuda a no crear registros duplicados.',
       'Sí, crear nuevo',
       'Voy a buscar',
-      this.goToCreate
+      this.goToCreate,
     );
   }
 
@@ -211,24 +232,24 @@ export class AdmissionsListComponent
       `¿Está seguro de dar de alta al paciente ${admission.patient_id}?`,
       'Sí, dar de alta',
       'Cancelar',
-      this.deleteAdmission
+      this.deleteAdmission,
     );
   }
 
   deleteAdmission = async () => {
     try {
       await lastValueFrom(
-        this.admissionService.delete(this.currentAdmissionSelected?._id || '')
+        this.admissionService.delete(this.currentAdmissionSelected?._id || ''),
       );
       this.init();
       this.snackbarService.openSnackBar(
         'Habitación eliminada con éxito',
         'OK',
-        'success'
+        'success',
       );
-    } catch (e) {
-      // @ts-ignore
-      const message =  e?.error?.message || 'No fue posible realizar la eliminación';
+    } catch (e: any) {
+      const message =
+        e?.error?.message || 'No fue posible realizar la eliminación';
       this.snackbarService.openSnackBar(message, 'OK', 'error');
     }
     this.currentAdmissionSelected = null;

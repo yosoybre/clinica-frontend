@@ -128,6 +128,11 @@
         <app-general-status [status]="order?.status"></app-general-status>
       </div>
 
+      <div class="w-100 mb-3">
+        <span class="fw-bold">Estatus del pago</span> <br />
+        <app-general-status [status]="order?.payment_status"></app-general-status>
+      </div>
+
       @if (order?.status_changed_by) {
         <div class="w-100 mb-3">
           @switch (order?.status) {
@@ -185,6 +190,34 @@
             }}"
           >
             <mat-icon>edit</mat-icon> Editar datos
+          </a>
+
+          @if (!canEditOrder) {
+            <br />
+            <small class="text-danger"
+              >Solo el administrador o el creador de la orden puede
+              editarla</small
+            >
+          }
+        </div>
+      }
+
+      @if (order?.status === "completed" && order?.payment_status !== 'paid') {
+        <div class="w-100 text-center mt-4">
+          <small class="text-muted">¿Faltó agregar algo más?</small> <br>
+          <a
+            mat-button
+            color="accent"
+            class="text-muted"
+            [routerLink]="'/dashboard/orders/' + order._id + '/edit-completed'"
+            [disabled]="!canEditOrder"
+            matTooltip="{{
+              !canEditOrder
+                ? 'Solo el administrador puede editarla'
+                : ''
+            }}"
+          >
+            <mat-icon>add</mat-icon> Agregar productos / medicamentos
           </a>
 
           @if (!canEditOrder) {

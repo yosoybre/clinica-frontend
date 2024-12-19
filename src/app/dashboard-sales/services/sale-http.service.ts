@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import { SaleCheckout } from '../../shared/models/sale-checkout.model';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class SaleHttpService extends GenericCrudHttpService<Sale> {
   private readonly mainPath = 'sale';
@@ -16,5 +16,15 @@ export class SaleHttpService extends GenericCrudHttpService<Sale> {
 
   getSaleCheckout(admissionId: string): Observable<SaleCheckout> {
     return this.apiService.get(`sale/checkout/${admissionId}`);
+  }
+
+  downloadSaleReport(
+    saleId: string,
+    format: 'pdf' | 'excel',
+  ): Observable<Blob> {
+    return this.apiService.get(
+      `sale/${saleId}/generate-report?format=${format}`,
+      { responseType: 'blob' },
+    );
   }
 }

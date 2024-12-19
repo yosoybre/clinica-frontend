@@ -2,6 +2,7 @@ import { Person } from "./person.model";
 import { Room } from "./room.model";
 
 export type AdmissionStatus = 'active' | 'finished' | 'deleted';
+export type PaymentStatus = 'paid' | 'unpaid';
 
 export interface Admission {
   _id: string;
@@ -13,6 +14,7 @@ export interface Admission {
   reason: string;
   observations?: string;
   status: AdmissionStatus;
+  payment_status: PaymentStatus;
   patient: Person;
   doctor: Person,
   room: Room;

@@ -30,6 +30,7 @@ import { DashboardAccessDeniedComponent } from './dashboard/pages/dashboard-acce
 import { DashboardSaleListPageComponent } from './dashboard-sales/pages/dashboard-sale-list-page/dashboard-sale-list-page.component';
 import { DashboardSaleCreatePageComponent } from './dashboard-sales/pages/dashboard-sale-create-page/dashboard-sale-create-page.component';
 import { DashboardSaleDetailPageComponent } from './dashboard-sales/pages/dashboard-sale-detail-page/dashboard-sale-detail-page.component';
+import { DashboardOrdersEditCompletedPageComponent } from './dashboard-orders/page/dashboard-orders-edit-completed-page/dashboard-orders-edit-completed-page.component';
 
 export const routes: Routes = [
   {
@@ -440,6 +441,15 @@ export const routes: Routes = [
             data: {
               breadcrumb: 'Editar Orden / Petición',
               allowedRoles: [Role.Admin, Role.Nurse],
+            },
+            canActivate: [roleGuard],
+          },
+          {
+            path: ':id/edit-completed',
+            component: DashboardOrdersEditCompletedPageComponent,
+            data: {
+              breadcrumb: 'Editar Orden / Petición Completada',
+              allowedRoles: [Role.Admin],
             },
             canActivate: [roleGuard],
           },

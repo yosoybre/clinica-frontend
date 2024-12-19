@@ -211,21 +211,17 @@ export class OrdersFormComponent
   }
 
   private subscribeToEvents() {
-    this.subscriptions.push(
-      this.formResponse$.subscribe((response) => {
-        if (response) {
-          this.formResponse.emit(response);
-        }
-      }),
-    );
-    this.subscriptions.push(
-      this.dataFound$.subscribe((data) => {
-        if (data) {
-          this.canEditOrder(data);
-          void this.fillFormForEdition(data);
-        }
-      }),
-    );
+    this.subscriptions.push(this.formResponse$.subscribe((response) => {
+      if (response) {
+        this.formResponse.emit(response);
+      }
+    })) ;
+    this.subscriptions.push(this.dataFound$.subscribe((data) => {
+      if (data) {
+        this.canEditOrder(data)
+        void this.fillFormForEdition(data);
+      }
+    }));
   }
 
   private async fillFormForEdition({

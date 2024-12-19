@@ -4,7 +4,6 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterModule, Router, ActivatedRoute } from '@angular/router';
-import { Room } from '../../../shared/models/room.model';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { GeneralStatusComponent } from '../../../shared/components/general-status/general-status.component';
 import { lastValueFrom, Subject, takeUntil } from 'rxjs';
@@ -64,6 +63,7 @@ export class DashboardAdmissionDetailPageComponent
   public analysesDisplayedColumns: string[] = ['analysis_id', 'name'];
   public analysesDataSource: MatTableDataSource<LabAnalysis> = new MatTableDataSource();
   public hasAdminRole = this.authService.validateSessionRole([Role.Admin])
+  public canFinishAdmission = false;
 
   constructor(
     private readonly router: Router,
@@ -83,6 +83,7 @@ export class DashboardAdmissionDetailPageComponent
     if(this.hasAdminRole) {
       this.analysesDisplayedColumns.push('price')
     }
+
   }
 
   ngOnDestroy(): void {
@@ -115,6 +116,8 @@ export class DashboardAdmissionDetailPageComponent
   }
 
   public openDischargeModal() {
+    if(!this.canFinishAdmission) return;
+
     const dialogRef = this.dialog.open(AdmissionDischargeModalComponent, {
       data: {
         admission: this.admission,
@@ -139,6 +142,18 @@ export class DashboardAdmissionDetailPageComponent
       this.admission = res;
       await this.getTotal();
       await this.getAnalyses();
+      await this.getordersByStatus()
+    } catch (e) {
+      // @ts-ignore
+      const message = e?.error?.message || 'No fue posible obtener el detalle';
+      this.snackbarService.openSnackBar(message, 'OK', 'error');
+    }
+  }
+
+  private async getordersByStatus(): Promise<void> {
+    try {
+      const count = await lastValueFrom(this.admissionService.countOrdersByStatus(this.admission._id, ['created', 'pending']));
+      this.canFinishAdmission = count === 0
     } catch (e) {
       // @ts-ignore
       const message = e?.error?.message || 'No fue posible obtener el detalle';

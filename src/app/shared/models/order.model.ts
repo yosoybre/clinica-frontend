@@ -1,3 +1,5 @@
+export type PaymentStatus = 'paid' | 'unpaid';
+
 export interface OrderProduct {
   product_id: string;
   quantity: number;
@@ -18,6 +20,7 @@ export interface Order {
   products: OrderProduct[];
   analysis: OrderAnalysis[];
   status: OrderStatus;
+  payment_status: PaymentStatus;
   cancellation_reason?: string;
   total: number;
   created_by: { _id: string; full_name: string };

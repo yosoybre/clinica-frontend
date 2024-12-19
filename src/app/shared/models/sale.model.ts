@@ -19,8 +19,8 @@ export interface PaymentMethod {
   amount: number; // Monto correspondiente a este método de pago
 }
 
-export interface Sale extends Document {
-  _id?: string;
+export interface Sale {
+  _id: string;
   admission_id: { [key: string]: any };
   total_amount: number; // Monto total de la venta
   payment_methods: PaymentMethod[]; // Métodos de pago utilizados

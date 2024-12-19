@@ -175,7 +175,7 @@ export class SaleFormComponent
   }
 
   private getFilters(): object {
-    return { status: 'finished' };
+    return { status: 'finished', payment_status: 'unpaid' };
   }
 
   private setAdmission(admission: Admission) {
