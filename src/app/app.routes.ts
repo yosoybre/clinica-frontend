@@ -269,6 +269,35 @@ export const routes: Routes = [
               },
             ],
           },
+          {
+            path: 'ceucondi',
+            data: {
+              breadcrumb: 'CEUCONDI',
+              roles: [Role.CEUCONDI],
+            },
+            children: [
+              {
+                path: '',
+                redirectTo: 'list',
+                pathMatch: 'full',
+              },
+              {
+                path: 'list',
+                component: DashboardPeoplePageComponent,
+                data: { breadcrumb: 'Lista', allowedRoles: [Role.Admin] },
+                canActivate: [roleGuard],
+              },
+              {
+                path: 'create',
+                component: DashboardPeopleCreatePageComponent,
+                data: {
+                  breadcrumb: 'Nuevo Cajero/a',
+                  allowedRoles: [Role.Admin],
+                },
+                canActivate: [roleGuard],
+              },
+            ],
+          },
         ],
       },
       {
@@ -413,7 +442,7 @@ export const routes: Routes = [
             component: DashboardOrdersPageComponent,
             data: {
               breadcrumb: 'Lista',
-              allowedRoles: [Role.Admin, Role.Nurse, Role.Cashier],
+              allowedRoles: [Role.Admin, Role.Nurse, Role.CEUCONDI],
             },
             canActivate: [roleGuard],
           },
@@ -431,7 +460,7 @@ export const routes: Routes = [
             component: DashboardOrdersDetailPageComponent,
             data: {
               breadcrumb: 'Detalle de Orden / Petición',
-              allowedRoles: [Role.Admin, Role.Nurse, Role.Cashier],
+              allowedRoles: [Role.Admin, Role.Nurse, Role.CEUCONDI],
             },
             canActivate: [roleGuard],
           },
@@ -504,7 +533,7 @@ export const routes: Routes = [
             component: DashboardSaleListPageComponent,
             data: {
               breadcrumb: 'Lista',
-              allowedRoles: [Role.Admin],
+              allowedRoles: [Role.Admin, Role.Cashier],
             },
             canActivate: [roleGuard],
           },
@@ -513,7 +542,7 @@ export const routes: Routes = [
             component: DashboardSaleCreatePageComponent,
             data: {
               breadcrumb: 'Nuevo Cobro',
-              allowedRoles: [Role.Admin],
+              allowedRoles: [Role.Admin, Role.Cashier],
             },
             canActivate: [roleGuard],
           },
@@ -522,7 +551,7 @@ export const routes: Routes = [
             component: DashboardSaleDetailPageComponent,
             data: {
               breadcrumb: 'Detalle de Venta / Cobro',
-              allowedRoles: [Role.Admin],
+              allowedRoles: [Role.Admin, Role.Cashier],
             },
             canActivate: [roleGuard],
           },

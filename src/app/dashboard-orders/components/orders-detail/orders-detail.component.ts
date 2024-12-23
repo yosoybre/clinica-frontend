@@ -402,14 +402,14 @@ export class OrdersDetailComponent implements OnInit, OnDestroy {
 
   public get canCancelOrder(): boolean {
     return (
-      this.authService.validateSessionRole([Role.Admin, Role.Cashier]) ||
+      this.authService.validateSessionRole([Role.Admin, Role.CEUCONDI]) ||
       this.order.created_by._id === this.authService.userProfile?.person?._id
     );
   }
 
   public get canCompleteOrder(): boolean {
     return (
-      this.authService.validateSessionRole([Role.Admin, Role.Cashier])
+      this.authService.validateSessionRole([Role.Admin, Role.CEUCONDI])
     );
   }
 }

@@ -74,6 +74,13 @@
   ></app-cashier-form>
 </ng-template>
 
+<ng-template #ceucondiTemplate>
+  <app-ceucondi-form
+    [personId]="personForm?.data?._id || ''"
+    (formResponse)="handleFormResponse('ceucondi', $event)"
+  ></app-ceucondi-form>
+</ng-template>
+
 <ng-template #nurseTemplate>
   <app-nurse-form
     [personId]="personForm?.data?._id || ''"

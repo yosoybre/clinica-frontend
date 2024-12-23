@@ -123,7 +123,7 @@
   
   <ng-template #buttonCreate>
     @if (showAddNew) {
-      <button mat-flat-button color="primary" (click)="requestGoToCreate()" *appHasRole="['admin']">
+      <button mat-flat-button color="primary" (click)="requestGoToCreate()" *appHasRole="['admin', 'cashier']">
         <mat-icon>add</mat-icon> Nuevo
       </button>
     }

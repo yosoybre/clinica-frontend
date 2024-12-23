@@ -96,6 +96,12 @@ export class SideMenuComponent {
           path: 'cashiers',
           hide: !this.authService.validateSessionRole([Role.Admin]),
         },
+        {
+          title: 'CEUCONDI',
+          icon: 'contacts',
+          path: 'ceucondi',
+          hide: !this.authService.validateSessionRole([Role.Admin]),
+        },
       ],
     },
     {
@@ -125,7 +131,7 @@ export class SideMenuComponent {
         this.router.url.includes('orders'),
       hide: !this.authService.validateSessionRole([
         Role.Admin,
-        Role.Cashier,
+        Role.CEUCONDI,
         Role.Nurse,
       ]),
       subItems: [
@@ -153,7 +159,7 @@ export class SideMenuComponent {
           path: 'dashboard/orders/list',
           hide: !this.authService.validateSessionRole([
             Role.Admin,
-            Role.Cashier,
+            Role.CEUCONDI,
             Role.Nurse,
           ]),
         },
@@ -166,14 +172,14 @@ export class SideMenuComponent {
       expanded:
         this.router.url.includes('sale'),
       hide: !this.authService.validateSessionRole([
-        Role.Admin,
+        Role.Admin, Role.Cashier
       ]),
       subItems: [
         {
           title: 'Ventas / Cobros',
           icon: 'payments',
           path: 'dashboard/sales/list',
-          hide: !this.authService.validateSessionRole([Role.Admin]),
+          hide: !this.authService.validateSessionRole([Role.Admin, Role.Cashier]),
         },
       ],
     },

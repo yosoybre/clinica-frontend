@@ -203,7 +203,7 @@
       }
 
       @if (order?.status === "completed" && order?.payment_status !== 'paid') {
-        <div class="w-100 text-center mt-4">
+        <div class="w-100 text-center mt-4" *appHasRole="['admin']">
           <small class="text-muted">¿Faltó agregar algo más?</small> <br>
           <a
             mat-button
@@ -219,14 +219,6 @@
           >
             <mat-icon>add</mat-icon> Agregar productos / medicamentos
           </a>
-
-          @if (!canEditOrder) {
-            <br />
-            <small class="text-danger"
-              >Solo el administrador o el creador de la orden puede
-              editarla</small
-            >
-          }
         </div>
       }
     </div>

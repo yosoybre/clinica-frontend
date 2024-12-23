@@ -15,6 +15,8 @@ import { AuthService } from '../../../auth/services/auth.service';
 import { Profile } from '../../../shared/models/profile.model';
 import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
+import { RolesComponent } from '../../../shared/components/roles/roles.component';
+import { Role } from '../../../core/enums/role.enum';
 
 @Component({
   selector: 'app-dashboard-layout',
@@ -31,6 +33,7 @@ import { Subject } from 'rxjs';
     AvatarComponent,
     SideMenuComponent,
     DashboardBreadcrumbsComponent,
+    RolesComponent
   ],
   templateUrl: './dashboard-layout.component.html',
   styleUrl: './dashboard-layout.component.scss',
@@ -74,5 +77,13 @@ export class DashboardLayoutComponent implements OnInit, OnDestroy {
 
   public logout() {
     this.authService.logout();
+  }
+
+  get Role(): typeof Role {
+    return Role
+  }
+
+  get userRoles(): Role[] {
+    return (this.profile?.person?.roles || []).filter(role => role !== Role.User)
   }
 }

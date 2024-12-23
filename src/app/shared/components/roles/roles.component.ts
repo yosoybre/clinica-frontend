@@ -55,6 +55,7 @@ export class RolesComponent implements OnChanges, OnDestroy {
     },
     [Role.Nurse]: { color: 'badge-nurse', label: 'Enfermero/a' },
     [Role.Cashier]: { color: 'badge-cashier', label: 'Cajero/a' },
+    [Role.CEUCONDI]: {color: 'badge-ceucondi', label: 'CEUCONDI'}
   };
 
   ngOnInit(): void {}

@@ -11,10 +11,10 @@
         </p>
       </section>
 
-      <div class="row mb-4">
+      <div class="row mb-4" >
         <div class="col-12 fw-bold h5">Accesos rápidos</div>
-        <div class="col mb-3">
-          <div class="card kpi-card">
+        <div class="col mb-3" *appHasRole="['admin', 'receptionist']">
+          <div class="card kpi-card"  >
             <div class="card-body text-center">
               <h6>Nuevo Paciente</h6>
               <button
@@ -27,8 +27,8 @@
             </div>
           </div>
         </div>
-        <div class="col mb-3">
-          <div class="card kpi-card">
+        <div class="col mb-3"  *appHasRole="['admin', 'receptionist']">
+          <div class="card kpi-card" >
             <div class="card-body text-center">
               <h6>Nueva Admisión</h6>
               <button
@@ -41,8 +41,8 @@
             </div>
           </div>
         </div>
-        <div class="col mb-3">
-          <div class="card kpi-card">
+        <div class="col mb-3" *appHasRole="['admin', 'nurse']">
+          <div class="card kpi-card" >
             <div class="card-body text-center">
               <h6>Nueva Orden</h6>
               <button
@@ -55,7 +55,7 @@
             </div>
           </div>
         </div>
-        <div class="col mb-3">
+        <div class="col mb-3"  *appHasRole="['admin']">
           <div class="card kpi-card">
             <div class="card-body text-center">
               <h6>Ver Inventario</h6>
@@ -69,7 +69,7 @@
             </div>
           </div>
         </div>
-        <div class="col mb-3">
+        <div class="col mb-3"  *appHasRole="['admin']">
           <div class="card kpi-card">
             <div class="card-body text-center">
               <h6>Ver Productos</h6>
@@ -83,8 +83,8 @@
             </div>
           </div>
         </div>
-        <div class="col mb-3">
-          <div class="card kpi-card">
+        <div class="col mb-3" *appHasRole="['admin']">
+          <div class="card kpi-card" >
             <div class="card-body text-center">
               <h6>Ver Habitaciones</h6>
               <button
@@ -109,7 +109,7 @@
             </div>
           </div>
         </div>
-        <div class="col-12 col-md-3">
+        <div class="col-12 col-md-3"  *appHasRole="['admin', 'nurse']">
           <div class="card kpi-card">
             <div class="card-body text-center">
               <h6>Órdenes Pendientes</h6>
@@ -138,7 +138,7 @@
       <!-- Charts Section -->
       <section class="row mb-4">
         @if (ordersChartIsReady) {
-          <div class="col-12 col-lg-6">
+          <div class="col-12 col-lg-6"  *appHasRole="['admin']">
             <div class="card chart-card">
               <div class="card-body">
                 <h6>Admisiones y Altas Mensuales</h6>
@@ -158,8 +158,8 @@
         }
         
         @if (ordersChartIsReady) {
-          <div class="col-12 col-lg-6">
-            <div class="card chart-card">
+          <div class="col-12 col-lg-6" *appHasRole="['admin']">
+            <div class="card chart-card" >
               <div class="card-body">
                 <h6>Órdenes por Estatus</h6>
                 <canvas
@@ -181,14 +181,14 @@
 
       <!-- Tables Section -->
       <section class="row mb-4">
-        <div class="col-12 col-md-6">
+        <div class="col-12 col-md-6"  *appHasRole="['admin', 'receptionist']" >
           <div class="card table-card">
             <div class="card-body">
               <app-widget-last-admissions></app-widget-last-admissions>
             </div>
           </div>
         </div>
-        <div class="col-12 col-md-6">
+        <div class="col-12 col-md-6"  *appHasRole="['admin', 'nurse', 'ceucondi']">
           <div class="card table-card">
             <div class="card-body">
               <app-widget-last-orders></app-widget-last-orders>

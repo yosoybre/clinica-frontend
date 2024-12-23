@@ -11,16 +11,20 @@
   <mat-drawer-content class="dashboard-content">
     <mat-toolbar [class.mat-elevation-z2]="true">
       @if (isSmallScreen) {
-      <button
-        mat-icon-button
-        (click)="drawer.toggle()"
-        aria-label="Toggle sidenav"
-      >
-        <mat-icon>menu</mat-icon>
-      </button>
+        <button
+          mat-icon-button
+          (click)="drawer.toggle()"
+          aria-label="Toggle sidenav"
+        >
+          <mat-icon>menu</mat-icon>
+        </button>
       }
       <span>Bienvenido/a</span>
-      <mat-divider class="mx-3" style="height: 60%;  background-color: #919191 !important;" [vertical]="true"></mat-divider>
+      <mat-divider
+        class="mx-3"
+        style="height: 60%; background-color: #919191 !important"
+        [vertical]="true"
+      ></mat-divider>
 
       <app-dashboard-breadcrumbs></app-dashboard-breadcrumbs>
 
@@ -30,11 +34,12 @@
           class="float-start"
           [name]="[
             profile?.person?.name || '',
-            profile?.person?.last_name || ''
+            profile?.person?.last_name || '',
           ]"
           [size]="28"
         ></app-avatar>
         &nbsp; {{ profile?.person?.full_name }}
+
         <!-- Variable para mostrar el nombre del usuario -->
       </button>
 
@@ -48,13 +53,14 @@
           <span>Cerrar sesión</span>
         </button>
       </mat-menu>
+
+      <app-roles class="m-3 float-end" [roles]="userRoles"></app-roles>
+
     </mat-toolbar>
     <!-- Contenido principal -->
 
     <div class="p-1 p-md-4 w-100">
       <router-outlet></router-outlet>
-
     </div>
-
   </mat-drawer-content>
 </mat-drawer-container>

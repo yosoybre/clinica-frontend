@@ -114,7 +114,7 @@ export class PersonProfileComponent implements OnInit, OnDestroy {
   }
 
   private initializeTabs(): void {
-    let excludedRoles = ['receptionist', 'cashier']; // Se exluyen porque estos roles no tienen perfil
+    let excludedRoles = ['receptionist', 'cashier', 'ceucondi']; // Se exluyen porque estos roles no tienen perfil
 
     if (!this.authService.validateSessionRole([Role.Admin])) {
       excludedRoles = [...excludedRoles, Role.User, Role.Doctor, Role.Nurse];

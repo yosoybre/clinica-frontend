@@ -26,6 +26,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { Router } from '@angular/router';
 import { AdmissionFormComponent } from '../../../dashboard-admissions/components/admission-form/admission-form.component';
 import { CashierFormComponent } from '../cashier-form/cashier-form.component';
+import { CeucondiFormComponent } from '../ceucondi-form/ceucondi-form.component';
 
 interface RoleStep {
   role: `${Role}` | 'admission';
@@ -55,6 +56,7 @@ interface RoleStep {
     CashierFormComponent,
     MatIconModule,
     AdmissionFormComponent,
+    CeucondiFormComponent
   ],
   templateUrl: './people-create.component.html',
   styleUrl: './people-create.component.css',
@@ -69,6 +71,8 @@ export class PeopleCreateComponent implements OnInit, AfterViewInit {
   receptionistTemplate!: TemplateRef<any>;
   @ViewChild('cashierTemplate', { static: true })
   cashierTemplate!: TemplateRef<any>;
+  @ViewChild('ceucondiTemplate', { static: true })
+  ceucondiTemplate!: TemplateRef<any>;
   @ViewChild('nurseTemplate', { static: true })
   nurseTemplate!: TemplateRef<any>;
   @ViewChild('admissionTemplate', { static: true })
@@ -105,7 +109,8 @@ export class PeopleCreateComponent implements OnInit, AfterViewInit {
             // Este codigo salta el formulatio de Recepcionista (revisar on init de receptionist-form)
             if (
               this.currentRole === Role.Receptionist ||
-              this.currentRole === Role.Cashier
+              this.currentRole === Role.Cashier ||
+              this.currentRole === Role.CEUCONDI
             ) {
               setTimeout(() => this.stepper.next(), 5);
             }
@@ -172,6 +177,11 @@ export class PeopleCreateComponent implements OnInit, AfterViewInit {
           template = this.cashierTemplate; // Asegúrate de tener el template definido en el HTML
           icon = 'face_4';
           break;
+          case 'ceucondi':
+          label = 'Datos del CEUCONDI';
+          template = this.ceucondiTemplate; // Asegúrate de tener el template definido en el HTML
+          icon = 'face_4';
+          break;
         case 'nurse':
           label = 'Datos del enfermero/a';
           template = this.nurseTemplate; // Asegúrate de tener el template definido en el HTML
@@ -201,7 +211,8 @@ export class PeopleCreateComponent implements OnInit, AfterViewInit {
     if (
       this.roles.includes(Role.Nurse) ||
       this.roles.includes(Role.Receptionist) ||
-      this.roles.includes(Role.Cashier)
+      this.roles.includes(Role.Cashier) || 
+      this.roles.includes(Role.CEUCONDI)
     ) {
       this.roleSteps.push({
         role: 'user',

@@ -15,11 +15,20 @@ import { BaseChartDirective } from 'ng2-charts';
 import { ChartConfiguration, ChartOptions } from 'chart.js';
 import { WidgetLastAdmissionsComponent } from '../../components/widget-last-admissions/widget-last-admissions.component';
 import { WidgetLastOrdersComponent } from '../../components/widget-last-orders/widget-last-orders.component';
+import { HasRoleDirective } from '../../../auth/directives/has-role.directive';
 
 @Component({
   selector: 'app-dashboard-home-page',
   standalone: true,
-  imports: [CommonModule, MatIconModule, MatButtonModule, BaseChartDirective, WidgetLastAdmissionsComponent, WidgetLastOrdersComponent],
+  imports: [
+    CommonModule,
+    MatIconModule,
+    MatButtonModule,
+    BaseChartDirective,
+    WidgetLastAdmissionsComponent,
+    WidgetLastOrdersComponent,
+    HasRoleDirective,
+  ],
   templateUrl: './dashboard-home-page.component.html',
   styleUrl: './dashboard-home-page.component.css',
 })
@@ -42,22 +51,20 @@ export class DashboardHomePageComponent implements OnInit, OnDestroy {
   public ordersChartIsReady = false;
   public admissionsChartIsReady = false;
 
-
   public admissionsChartLegend = true;
   public admissionsChartPlugins = [];
 
   public admissionsChartData: ChartConfiguration<any>['data'] = {
-    labels: [ '2006', '2007', '2008', '2009', '2010', '2011', '2012' ],
+    labels: ['2006', '2007', '2008', '2009', '2010', '2011', '2012'],
     datasets: [
-      { data: [ 65, 59, 80, 81, 56, 55, 40 ], label: 'Series A' },
-      { data: [ 28, 48, 40, 19, 86, 27, 90 ], label: 'Series B' }
-    ]
+      { data: [65, 59, 80, 81, 56, 55, 40], label: 'Series A' },
+      { data: [28, 48, 40, 19, 86, 27, 90], label: 'Series B' },
+    ],
   };
 
   public admissionsChartOptions: ChartConfiguration<any>['options'] = {
     responsive: true,
   };
-
 
   // Pie
   public ordersChartOptions: ChartOptions<'pie'> = {
@@ -71,12 +78,11 @@ export class DashboardHomePageComponent implements OnInit, OnDestroy {
   ];
   public orderChartDatasets = [
     {
-      data: [0,0,0,0],
+      data: [0, 0, 0, 0],
     },
   ];
   public orderChartLegend = true;
   public orderChartPlugins = [];
-
 
   ngOnInit(): void {
     this.getData();
@@ -111,7 +117,8 @@ export class DashboardHomePageComponent implements OnInit, OnDestroy {
         message,
         confirmText,
         cancelText,
-      }).pipe(takeUntil(this.destroy$))
+      })
+      .pipe(takeUntil(this.destroy$))
       .subscribe((confirmed) => {
         if (confirmed && actionConfirm) {
           actionConfirm();
@@ -186,7 +193,12 @@ export class DashboardHomePageComponent implements OnInit, OnDestroy {
   private setOrdersPieChart() {
     this.orderChartDatasets = [
       {
-        data: [this.createdOrdersCount, this.pendingOrdersCount, this.completedOrdersCount, this.canceledOrdersCount],
+        data: [
+          this.createdOrdersCount,
+          this.pendingOrdersCount,
+          this.completedOrdersCount,
+          this.canceledOrdersCount,
+        ],
       },
     ];
     this.ordersChartIsReady = true;
@@ -194,28 +206,41 @@ export class DashboardHomePageComponent implements OnInit, OnDestroy {
 
   private setAdmissionsChart(datasets: any[]) {
     this.admissionsChartData = {
-      labels: this.getLast4Months(),  // Obtener los últimos 4 meses
-      datasets
+      labels: this.getLast4Months(), // Obtener los últimos 4 meses
+      datasets,
     };
     this.admissionsChartIsReady = true;
   }
 
   private getLast4Months() {
     const today = new Date();
-    
+
     // Array para almacenar los nombres de los meses
-    const monthNames = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-    
+    const monthNames = [
+      'Ene',
+      'Feb',
+      'Mar',
+      'Abr',
+      'May',
+      'Jun',
+      'Jul',
+      'Ago',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dic',
+    ];
+
     // Generar los últimos 4 meses (incluyendo el actual)
     const months = [];
-    
+
     // Agregar los últimos 4 meses a la lista de meses
     for (let i = 3; i >= 0; i--) {
       const month = new Date(today);
-      month.setMonth(today.getMonth() - i);  // Restamos i meses
-      months.push(monthNames[month.getMonth()]);  // Agregamos el nombre del mes
+      month.setMonth(today.getMonth() - i); // Restamos i meses
+      months.push(monthNames[month.getMonth()]); // Agregamos el nombre del mes
     }
-    
+
     return months;
   }
 }

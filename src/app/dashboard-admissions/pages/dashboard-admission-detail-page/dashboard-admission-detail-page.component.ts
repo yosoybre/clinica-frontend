@@ -157,7 +157,7 @@ export class DashboardAdmissionDetailPageComponent
     } catch (e) {
       // @ts-ignore
       const message = e?.error?.message || 'No fue posible obtener el detalle';
-      this.snackbarService.openSnackBar(message, 'OK', 'error');
+      //this.snackbarService.openSnackBar(message, 'OK', 'error');
     }
   }
 

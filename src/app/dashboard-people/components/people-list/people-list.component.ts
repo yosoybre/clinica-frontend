@@ -226,6 +226,7 @@ export class PeopleListComponent
       [Role.Receptionist]: 'receptionists',
       [Role.Nurse]: 'nurses',
       [Role.Cashier]: 'cashiers',
+      [Role.CEUCONDI]: 'ceucondi'
     };
 
     let path = 'dashboard/people/';
